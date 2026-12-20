@@ -1,5 +1,5 @@
 const cacheName = 'jurnal-maya-1'
-const files = ['./','./backup.js','./firebase.js','./fonts/nunito-latin-800-normal.woff2','./fonts/nunito-latin-ext-800-normal.woff2']
+const files = ['./','./coperta.png','./export.js','./pdf-lib.js','./backup.js','./firebase.js','./fonts/nunito-latin-800-normal.woff2','./fonts/nunito-latin-ext-800-normal.woff2']
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(files)).then(()=>self.skipWaiting()))
 })
