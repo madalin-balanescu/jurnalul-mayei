@@ -1,0 +1,25 @@
+const cacheName = 'jurnal-maya-1'
+const files = ['./','./fonts/nunito-latin-800-normal.woff2','./fonts/nunito-latin-ext-800-normal.woff2']
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(files)).then(()=>self.skipWaiting()))
+})
+self.addEventListener('activate', event => event.waitUntil(self.clients.claim()))
+self.addEventListener('fetch', event => {
+  const url = new URL(event.request.url)
+  if (url.origin !== location.origin || event.request.method !== 'GET') return
+  const path = url.pathname === new URL('index.html',self.registration.scope).pathname ? new URL(self.registration.scope).pathname : url.pathname
+  if (!files.some(file => new URL(file,location.href).pathname === path)) return
+  event.respondWith((async () => {
+    const cache = await caches.open(cacheName)
+    try {
+      const response = await fetch(event.request,{signal:AbortSignal.timeout(4500)})
+      if (response.ok) {
+        await cache.put(path,response.clone())
+        return response
+      }
+      return await cache.match(path) || response
+    } catch {
+      return await cache.match(path) || Response.error()
+    }
+  })())
+})

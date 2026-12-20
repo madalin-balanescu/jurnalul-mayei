@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="ro">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jurnalul Mayei</title>
+<style>
+@font-face{font-family:Nunito;src:url('fonts/nunito-latin-800-normal.woff2')}
+@font-face{font-family:Nunito;src:url('fonts/nunito-latin-ext-800-normal.woff2');unicode-range:U+0100-024F}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f2fc;color:#29254d;font:17px Nunito,Arial,sans-serif;--purple:#6646ce}
+main{width:min(1120px,94%);margin:0 auto 24px}
+header,nav,footer,.row,button,label{display:flex;align-items:center;gap:12px}
+header,footer{justify-content:space-between;padding:15px 0}
+h1,h2,p{margin:0}
+h1{font-size:clamp(21px,2.4vw,30px);letter-spacing:-.8px}
+button,select,label{cursor:pointer;font:inherit;color:inherit;border:0;border-radius:14px;background:white;min-height:46px;padding:0 15px;justify-content:center;touch-action:manipulation}
+button:hover:enabled,label:hover{background:#eee9ff}
+button:disabled{opacity:.35;cursor:default}
+button.primary,button.primary:hover{background:var(--purple);color:white;box-shadow:0 3px #472aa6}
+button[aria-pressed=true],label{background:#ede8ff;color:#5835bb}
+svg{display:block;flex:none}
+button svg,label svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#status{color:#247563;font-size:15px}
+#status.error{color:#ac303a}
+#hero{position:relative;overflow:hidden;border-radius:24px;background:#ffe9b8;padding:18px 26px;min-height:120px;display:grid;align-content:center}
+#art{position:absolute;height:100%;right:2%;top:0;width:24%}
+#copy{position:relative;width:76%}
+small{color:#815117;font-size:14px;letter-spacing:1.4px;text-transform:uppercase}
+h2{font-size:clamp(24px,2.5vw,32px);line-height:1.25;margin:3px 0}
+p{font:500 18px/1.4 Arial,sans-serif}
+article{margin-top:16px;background:white;border-radius:24px;box-shadow:0 5px 18px #3a2b7910;padding:0 14px 14px}
+nav{padding:10px 0;flex-wrap:wrap;gap:6px}
+#colors{gap:4px;padding-right:10px;border-right:2px solid #eeeaf6}
+#colors button{width:44px;padding:0}
+#colors button:before{content:'';background:var(--ink);width:29px;height:29px;border-radius:50%}
+#colors button[aria-pressed=true]{background:white}
+#colors button[aria-pressed=true]:before{box-shadow:0 0 0 3px white,0 0 0 5px var(--ink)}
+#penMode{margin-left:auto;font-size:15px;gap:7px}
+input{accent-color:var(--purple);width:19px;height:19px}
+#paper{position:relative;border-radius:15px;overflow:hidden;background:radial-gradient(#dedbea 1.15px,transparent 1.4px) center/23px 23px;border:2px solid #e6e2f1}
+canvas{display:block;width:100%;height:auto;touch-action:none;user-select:none;cursor:crosshair}
+#hint{position:absolute;inset:45% 0 auto;text-align:center;color:#807798;pointer-events:none;background:#ffffffed;width:fit-content;margin:auto;padding:6px 12px;border-radius:12px}
+footer button{min-width:145px}
+#progress{gap:7px}
+#progress button{min-width:44px;border-radius:50%;padding:0}
+#progress [aria-current=true]{background:var(--purple);color:white}
+#notice{font-size:15px;text-align:center;margin-top:8px;color:#865513}
+[hidden]{display:none}
+@media(min-width:941px) and (max-height:850px){
+ main{width:min(94%,1120px,max(910px,calc(250dvh - 825px)));margin-bottom:0}
+ header,footer{padding:9px 0}
+ #hero{padding:10px 24px;min-height:100px}
+ article{margin-top:10px;padding-bottom:8px}
+ nav{padding:7px 0}
+}
+@media(max-width:940px){
+ nav button{padding:0 9px}
+ .tool{display:none}
+ #art{right:1%}
+ #copy{width:74%}
+ header{flex-wrap:wrap}
+}
+@media(max-width:720px){
+ #art{display:none}
+ #copy{width:100%}
+ #hero{padding:16px}
+ #status{font-size:13px}
+ select{width:100%}
+ #penMode{margin:0}
+ footer{flex-wrap:wrap}
+ #progress{width:100%;justify-content:center;order:-1;flex-wrap:wrap}
+ footer button{min-width:0}
+ #colors{width:100%;border:0}
+ article{padding:0 6px 6px}
+ p{font-size:16px}
+}
+</style>
+<main>
+<header>
+<div class="row">
+<svg width="44" height="48" viewBox="0 0 44 48" aria-hidden="true">
+<g transform="rotate(-8 22 24)">
+<rect x="5" y="4" width="36" height="42" rx="7" fill="#43289d"/>
+<rect x="5" y="2" width="36" height="40" rx="7" fill="#825de8"/>
+<path d="M12 3v38" stroke="#5734bd" stroke-width="3"/>
+<path d="M3 11h6M3 21h6M3 31h6" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+<path fill="#ffda59" d="M26 10l3 7 8 1-6 6 2 8-7-4-7 4 1-8-5-6 8-1z"/>
+</g></svg>
+<h1>Jurnalul Mayei</h1></div>
+<span id="status" role="status"></span>
+<select id="lesson" aria-label="Alege lecția"></select>
+</header>
+<section id="hero">
+<svg id="art" viewBox="0 0 260 130" aria-hidden="true">
+<ellipse cx="136" cy="120" rx="98" ry="7" fill="#f3cb88"/>
+<path fill="#443474" d="M56 15H215V111H56z"/>
+<path fill="#6951a0" d="M97 14L64 110H195L161 14Z"/>
+<path fill="#ffbf48" d="M49 105H222L232 116H39Z"/>
+<rect x="39" y="115" width="193" height="6" rx="3" fill="#aa5548"/>
+<g id="curtain">
+<path fill="#c73b59" d="M53 14H113Q108 60 79 70Q96 88 93 109Q68 116 49 107Z"/>
+<path fill="#fb6573" d="M53 14H93Q89 55 69 70Q83 90 76 111L52 108Z"/>
+<path fill="none" stroke="#ff98a0" stroke-width="6" d="M70 18Q71 49 60 70L61 108"/>
+<path stroke="#ffcd55" stroke-width="8" d="M49 67L82 73"/>
+</g>
+<use href="#curtain" transform="translate(270 0) scale(-1 1)"/>
+<path fill="#ed5067" d="M50 10H220V22Q172 52 135 22Q95 52 50 22Z"/>
+<path stroke="#eba12e" stroke-width="7" stroke-linecap="round" d="M46 11H224"/>
+<path fill="#ffda57" stroke="#ffb332" stroke-width="3" stroke-linejoin="round" d="M135 37L145 57L168 60L151 76L155 99L135 88L115 99L119 76L102 60L125 57Z"/>
+<path stroke="#382751" stroke-width="4" stroke-linecap="round" d="M127 67v3m16-3v3"/>
+<path stroke="#382751" fill="none" stroke-width="2.5" d="M130 75q5 7 10 0"/>
+<path fill="#f59826" d="M22 18l4 14 12 4-12 4-4 14-4-14-12-4 12-4zm218 51 3 10 10 3-10 3-3 10-3-10-10-3 10-3z"/>
+<path fill="#7950be" d="M20 88q-12-1-11 7t15 0V75l14-4v12q-13 0-10 8t14-1V62l-22 6zM240 38q-12 0-10 8t14-1V29l10 3v-6l-14-4z"/>
+</svg>
+<div id="copy"><small id="step"></small><h2 id="question"></h2><p id="prompt"></p></div>
+</section>
+<div id="notice" role="status"></div>
+<article>
+<nav aria-label="Instrumente de desen">
+<div class="row" id="colors"></div>
+<button id="erase" aria-label="Radieră" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 21L2 14 14 2l8 8-11 11H9m-2-12 8 8m-5 4h12"/></svg><span class="tool">Radieră</span></button>
+<button id="undo" aria-label="Anulează"><svg viewBox="0 0 24 24"><path d="M4 10h10a7 7 0 010 14" transform="translate(0 -3)"/><path d="M9 2L4 7l5 5"/></svg></button>
+<button id="redo" aria-label="Refă"><svg viewBox="0 0 24 24"><path d="M20 7H10a7 7 0 000 14m5-19 5 5-5 5"/></svg></button>
+<label id="penMode"><input type="checkbox" id="pen" checked>Doar S Pen</label>
+</nav>
+<div id="paper"><canvas width="2400" height="960" aria-label="Spațiu de scris și desenat"></canvas><span id="hint"></span></div>
+</article>
+<footer>
+<button id="back">← Înapoi</button>
+<div class="row" id="progress"></div>
+<button class="primary" id="next"></button>
+</footer>
+</main>
+<script>
+'use strict'
+const $ = id => document.getElementById(id)
+const canvas = document.querySelector('canvas')
+const ctx = canvas.getContext('2d')
+const lessons = [
+  {title:'Proba de scenă', pages:[
+    ['Cum arată scena mea?', 'Desenează scena pentru spectacolul Mirei și al Dariei.'],
+    ['Ce cumpăr cu 10 lei?', 'Suportul costă 6 lei, iar decorul 5 lei. Scrie ce alegi și câți lei îți rămân.'],
+    ['De ce am ales așa?', 'Explică alegerea ta. Ce ai putea folosi din ce ai deja acasă?']
+  ]},
+  {title:'În ritmul meu', pages:[
+    ...['prima','a doua','a treia','a patra'].map((name,i) =>
+      ['Mișcarea '+(i+1)+' din 4', 'Desenează un simbol pentru '+name+' mișcare din dansul tău.']),
+    ['Cum a mers dansul?', 'Repetă cele patru mișcări de două ori. Ce ți-a ieșit mai ușor a doua oară?']
+  ]}
+]
+const prefix = 'maya:v1:'
+let day = 0, page = 0, strokes = [], future = [], active = null, ink, dirty = false
+const key = () => prefix+day+':'+page
+function statusMessage(message, error=false){
+  $('status').textContent = message
+  $('status').classList.toggle('error',error)
+}
+function save(){
+  if(!dirty) return true
+  try{
+    localStorage.setItem(key(),JSON.stringify(strokes))
+    dirty = false
+    statusMessage('✓ Salvat pe dispozitiv')
+    return true
+  }catch{
+    statusMessage('Nu s-a salvat. Păstrează pagina deschisă.',true)
+    return false
+  }
+}
+function controls(){
+  $('undo').disabled = !strokes.length
+  $('redo').disabled = !future.length
+  $('hint').hidden = !!strokes.length
+  $('hint').textContent = $('pen').checked ? 'Scrie sau desenează cu S Pen' : 'Scrie sau desenează aici'
+}
+function segment(stroke,i){
+  const points = stroke.points
+  ctx.globalCompositeOperation = stroke.color ? 'source-over' : 'destination-out'
+  ctx.strokeStyle = stroke.color || '#000'
+  ctx.lineWidth = stroke.color ? 8 : 68
+  ctx.lineCap = 'round'
+  ctx.beginPath()
+  ctx.moveTo(points[i-2] ?? points[i]+0.01, points[i-1] ?? points[i+1])
+  ctx.lineTo(points[i],points[i+1])
+  ctx.stroke()
+}
+function replay(){
+  ctx.clearRect(0,0,canvas.width,canvas.height)
+  for(const s of strokes) for(let i=0;i<s.points.length;i+=2) segment(s,i)
+  controls()
+}
+function historyMove(from,to){
+  if(active || !from.length) return
+  to.push(from.pop())
+  replay()
+  dirty = true
+  save()
+}
+$('undo').onclick = () => historyMove(strokes,future)
+$('redo').onclick = () => historyMove(future,strokes)
+$('pen').onchange = controls
+function choose(color){
+  ink = color
+  for(const b of $('colors').children) b.setAttribute('aria-pressed', b.dataset.color===color)
+  $('erase').setAttribute('aria-pressed', !color)
+}
+for(const [name,color] of Object.entries({'Bleumarin':'#29254d','Violet':'#7744d8','Albastru':'#2580e8','Verde':'#099b82','Roșu':'#eb496a','Portocaliu':'#f7981b'})){
+  const b = document.createElement('button')
+  b.setAttribute('aria-label',name)
+  b.dataset.color = color
+  b.style.setProperty('--ink',color)
+  b.onclick = () => choose(color)
+  $('colors').append(b)
+}
+choose('#29254d')
+$('erase').onclick = () => choose(null)
+function draw(e){
+  if(active?.id!==e.pointerId) return
+  const rect = canvas.getBoundingClientRect()
+  const s = active.stroke
+  const events = e.getCoalescedEvents?.()
+  for(const point of events?.length ? events : [e]){
+    const x = Math.round((point.clientX-rect.left)*canvas.width/rect.width)
+    const y = Math.round((point.clientY-rect.top)*canvas.height/rect.height)
+    if(x===s.points.at(-2) && y===s.points.at(-1)) continue
+    s.points.push(x,y)
+    segment(s,s.points.length-2)
+  }
+}
+canvas.onpointerdown = e => {
+  if(active || (e.pointerType==='touch' && $('pen').checked) || ![0,5].includes(e.button)) return
+  canvas.setPointerCapture(e.pointerId)
+  active = {id:e.pointerId,stroke:{color:e.button===5 ? null : ink,points:[]}}
+  strokes.push(active.stroke)
+  future = []
+  dirty = true
+  statusMessage('Scriu…')
+  controls()
+  draw(e)
+}
+canvas.onpointermove = draw
+function finish(e){
+  if(!active || (e && active.id!==e.pointerId)) return
+  if(e?.type==='pointerup') draw(e)
+  active = null
+  save()
+}
+canvas.onpointerup = canvas.onpointercancel = canvas.onlostpointercapture = finish
+canvas.oncontextmenu = e => e.preventDefault()
+window.addEventListener('pagehide',()=>{finish();save()})
+function openPage(d,p){
+  if(active || !save()){
+    $('lesson').value = day
+    return
+  }
+  $('next').onclick = advance
+  day = d
+  page = p
+  $('lesson').value = day
+  const {pages} = lessons[day]
+  $('step').textContent = 'Ziua '+(day+1)+'  ·  Exercițiul '+(page+1)+' din '+pages.length
+  $('question').textContent = pages[page][0]
+  $('prompt').textContent = pages[page][1]
+  $('back').disabled = !page
+  $('next').textContent = page+1===pages.length ? 'Gata ✓' : 'Mai departe →'
+  $('progress').replaceChildren()
+  pages.forEach((_,i)=>{
+    const b = document.createElement('button')
+    b.textContent = i+1
+    b.setAttribute('aria-current',i===page)
+    b.setAttribute('aria-label','Exercițiul '+(i+1))
+    b.onclick = () => openPage(day,i)
+    $('progress').append(b)
+  })
+  future = []
+  strokes = []
+  try{
+    strokes = JSON.parse(localStorage.getItem(key()) || '[]')
+    statusMessage(strokes.length ? '✓ Salvat pe dispozitiv' : 'Salvare automată')
+    localStorage.setItem(prefix+'last',JSON.stringify([day,page]))
+  }catch{statusMessage('Salvarea locală nu este disponibilă',true)}
+  replay()
+}
+$('lesson').onchange = e => openPage(Number(e.target.value),0)
+$('back').onclick = () => openPage(day,page-1)
+$('next').onclick = () => {
+  if(page+1<lessons[day].pages.length) return openPage(day,page+1)
+  if(!active && save()){
+    $('question').textContent = 'Bravo, Maya!'
+    $('prompt').textContent = 'Ai ajuns la finalul lecției. Ce vrei să le povestești Mirei și Dariei?'
+    $('next').textContent = 'De la început'
+    $('next').onclick = restart
+  }
+}
+const advance = $('next').onclick
+function restart(){openPage(day,0)}
+function menu(){
+  $('lesson').replaceChildren(...lessons.map(({title},i)=>new Option('Ziua '+(i+1)+' · '+title,i)))
+  $('lesson').value = day
+}
+function update(extra){
+  if(!Array.isArray(extra) || extra.length < lessons.length-2) return
+  if(!extra.every(item=>typeof item.title==='string' && Array.isArray(item.pages) &&
+    item.pages.length && item.pages.every(pair=>Array.isArray(pair) && pair.length===2 &&
+    pair.every(value=>typeof value==='string')))) return
+  if(JSON.stringify(extra)===JSON.stringify(lessons.slice(2))) return
+  const previous = lessons.length
+  lessons.splice(2,lessons.length-2,...extra)
+  menu()
+  if(lessons.length>previous) $('notice').textContent = 'Ai o lecție nouă! Alege ziua din meniul de sus.'
+  try{localStorage.setItem(prefix+'extra',JSON.stringify(extra))}catch{}
+}
+async function refresh(){
+  try{
+    const response = await fetch('lectii.json',{cache:'no-store',signal:AbortSignal.timeout(10000)})
+    if(!response.ok) throw Error()
+    if($('notice').dataset.offline){
+      $('notice').textContent = ''
+      delete $('notice').dataset.offline
+    }
+    update(await response.json())
+  }catch{
+    $('notice').dataset.offline = '1'
+    $('notice').textContent = 'Poți scrie și fără internet. Verific lecțiile noi când revine conexiunea.'
+  }
+}
+if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{})
+window.addEventListener('online',refresh)
+$('lesson').addEventListener('change',()=>{$('notice').textContent = ''})
+try{lessons.push(...JSON.parse(localStorage.getItem(prefix+'extra') || '[]'))}catch{}
+menu()
+let last
+try{last = JSON.parse(localStorage.getItem(prefix+'last'))}catch{}
+if(last && lessons[last[0]]?.pages[last[1]]) openPage(...last)
+else openPage(0,0)
+refresh()
+setInterval(refresh,60000)
+window.addEventListener('focus',refresh)
+</script>
+</html>
