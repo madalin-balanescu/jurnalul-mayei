@@ -178,7 +178,7 @@ dialog::backdrop{background:#21174688}
 #artChoices label:has(:checked){border-color:#7951db}
 #artChoices canvas{grid-column:1/-1;width:100%;height:auto;max-height:140px;object-fit:contain}
 </style>
-<link rel="stylesheet" href="aventura.css?v=9">
+<link rel="stylesheet" href="aventura.css?v=10">
 <main>
 <header>
 <div class="row">
@@ -250,6 +250,11 @@ Albumul meu <span id="score">0</span></button>
 <path fill="#7950be" d="M20 88q-12-1-11 7t15 0V75l14-4v12q-13 0-10 8t14-1V62l-22 6zM240 38q-12 0-10 8t14-1V29l10 3v-6l-14-4z"/>
 </svg>
 <div id="counting" hidden></div>
+<div id="miraNote" role="status" hidden>
+<span class="miraFace" aria-hidden="true"></span>
+<div><small id="miraTitle"></small><p id="miraText"></p></div>
+<button id="solution">Indiciu</button><button id="closeMira" aria-label="Înapoi la cerință">Înapoi</button>
+</div>
 <div id="copy"><small id="step"></small><h2 id="question"></h2><p id="prompt"></p>
 <div id="ideas" hidden>
 <div id="starters"></div>
@@ -341,6 +346,7 @@ Albumul meu <span id="score">0</span></button>
 <label id="penMode" class="penSwitch"><input type="checkbox" id="pen" checked><span>Doar S Pen</span></label>
 </nav>
 <section id="paperModel" aria-label="Model de scriere" hidden>
+<button id="toggleTrace" aria-pressed="true">Ascund ghidul</button>
 <div id="mathGuide" hidden>
 <div class="modelPart"><b>Exemplu</b><div id="sampleSum"></div></div>
 <div class="modelPart"><b>Scrie tu</b><div id="yourSums"></div></div>
@@ -350,7 +356,9 @@ Albumul meu <span id="score">0</span></button>
 <div id="copyLine" aria-live="polite"></div>
 </div>
 </section>
-<div id="paper"><canvas width="2400" height="960" aria-label="Spațiu pentru scris și calcule"></canvas><span id="hint"></span></div>
+<div id="paper"><canvas width="2400" height="960" aria-label="Spațiu pentru scris și calcule"></canvas>
+<canvas id="miraLayer" width="1200" height="480" aria-hidden="true"></canvas>
+<span id="miraMark" hidden aria-hidden="true"></span><span id="hint"></span></div>
 </article>
 <footer>
 <button id="back">← Înapoi</button>
@@ -520,6 +528,7 @@ function historyMove(from,to){
   if(active || !from.length) return
   to.push(from.pop())
   replay()
+  mira.clear()
   dirty = true
   save()
 }
@@ -572,6 +581,7 @@ function finish(e){
   if(!active || (e && active.id!==e.pointerId)) return
   if(e?.type==='pointerup') draw(e)
   active = null
+  mira.clear()
   save()
 }
 canvas.onpointerup = canvas.onpointercancel = canvas.onlostpointercapture = finish
@@ -621,7 +631,7 @@ function openPage(d,p){
   $('work').hidden = reading
   $('paper').className = diary?'diary':writing?'writing':p===mathPage?'math':''
   $('reveal').hidden = reading || (!writing && !lesson.check)
-  $('reveal').textContent = writing?'Verific scrisul':'Verific'
+  $('reveal').textContent = diary||d>=30?'Verific scrisul':'Verifică, Mira!'
   $('explanation').textContent = diary?'Citește cu voce tare ce ai scris. Ai 2 sau 3 propoziții? Ce ai învățat? Verifică litera mare, spațiile și punctul la final.':writing?'Citește ce ai scris. Ai început cu literă mare? Ai lăsat spații între cuvinte? Ai pus punct la final?':lesson.check
   $('art').style.display = p===mathPage && d<30?'none':''
   $('counting').hidden = p!==mathPage || d>=30
@@ -657,6 +667,7 @@ function openPage(d,p){
     localStorage.setItem(prefix+'lastGrade1',JSON.stringify([day,page]))
   }catch{statusMessage('Salvarea locală nu este disponibilă',true)}
   replay()
+  mira.prepare()
 }
 function showIdeas(visible){
   $('starters').hidden = !visible
@@ -668,7 +679,6 @@ $('help').onclick = ()=>{
   $('syllables').hidden = !$('syllables').hidden
   $('help').setAttribute('aria-expanded',!$('syllables').hidden)
 }
-$('reveal').onclick = ()=>$('check').showModal()
 $('checked').onclick = ()=>$('check').close()
 $('lesson').onchange = e => openPage(Number(e.target.value),-1)
 $('back').onclick = () => openPage(day,page===lessons[day].mathPage ? -1 : page-1)
@@ -980,10 +990,13 @@ async function refresh(){
 <script>lessons.push(...curriculum.map(prepareLesson))</script>
 <script src="adaptare.js"></script>
 <script src="aventura.js?v=8"></script>
-<script src="caiet.js"></script>
+<script src="caiet.js?v=10"></script>
 <script src="mentor.js?v=9"></script>
 <script src="bani.js"></script>
 <script src="raport.js"></script>
+<script src="cifre.js"></script>
+<script src="recunoastere.js"></script>
+<script src="mira.js"></script>
 <script src="pareri.js?v=8"></script>
 <script src="activitati.js?v=8"></script>
 <script>

@@ -217,6 +217,7 @@ button:focus-visible,select:focus-visible{outline:4px solid #1963bb;outline-offs
  #copyLine{flex-basis:100%}
 }
 @media(min-width:941px) and (max-width:1200px){
+ .sampleGrid{font-size:20px}
  #lesson{min-width:0;flex:0 1 235px}
  #work nav{gap:4px}
  #work nav button:not(#colors button),#penMode{padding:0 9px}
@@ -229,4 +230,25 @@ button:focus-visible,select:focus-visible{outline:4px solid #1963bb;outline-offs
  main:has(#work:not([hidden])) #progress{width:auto;order:0;gap:5px}
  #work nav{padding:5px 0}
  #hero:not(.reflection){min-height:91px}
+}
+#paper #miraLayer,#miraMark{position:absolute;pointer-events:none}
+#paper #miraLayer{top:0;left:0;opacity:.27}
+#paper #miraLayer[hidden],#miraNote[hidden],#hero.reviewing #copy,#hero.reviewing #counting,#hero.reviewing #art{display:none}
+#paper canvas:first-child{position:relative;z-index:1}
+#miraMark{border:3px solid #db6811;border-radius:10px;background:#ffb74436;box-shadow:0 0 0 2px #fff9}
+#miraNote{display:flex;align-items:center;gap:12px}
+#miraNote>div{flex:1}
+#miraText{font:800 clamp(18px,2vw,24px)/1.28 Nunito,Arial,sans-serif}
+#solution,#closeMira{font-size:16px;min-height:44px;background:white;color:#513696}
+#toggleTrace{float:right;min-height:40px;padding:0 10px;font-size:15px;margin-left:10px}
+#paperModel:after{content:'';display:block;clear:both}
+#work #reveal{color:white;background:#6646ce}
+@media(max-width:720px){
+ #miraNote{flex-wrap:wrap;gap:8px}
+ #miraNote>div{flex:1 1 70%}
+ #toggleTrace{float:none;margin:0 0 8px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #miraMark:not([hidden]){animation:markSpot .65s ease-out 2}
+ @keyframes markSpot{50%{box-shadow:0 0 0 6px #ffae4166}}
 }

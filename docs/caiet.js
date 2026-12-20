@@ -46,10 +46,16 @@ const notebook=(()=>{
       $('modelChoice').replaceChildren(...lines.map((_,i)=>{
         const b=document.createElement('button')
         b.textContent=i===0?'Suport':'Decor'
-        b.onclick=()=>chooseLine(i)
+        b.onclick=()=>{
+          chooseLine(i)
+          try{localStorage.setItem(prefix+'model:'+d,String(i))}catch{}
+          mira.prepare()
+        }
         return b
       }))
-      chooseLine(0)
+      let selected=0
+      try{if(lines.length>1&&localStorage.getItem(prefix+'model:'+d)==='1')selected=1}catch{}
+      chooseLine(selected)
     }
   }
   function instruction(d,p){

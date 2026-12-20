@@ -48,8 +48,18 @@ La „Calculez”, exemplul rezolvat arată cum se așază câte o cifră sau un
 
 Ediția portabilă de 30 de zile pornește cu o memorie separată de prototip. Site-ul folosește un spațiu local separat, cu prefixul `maya30:`. În Firebase, ziua 1 folosește identificatorul 30000, iar ziua 30 folosește 30029. Paginile și steluțele vechi sunt ignorate inclusiv după reconectare. Paginile retrase sunt vizibile în album ca arhivă. Progresul la test, misiunea și ultima literă aleasă rămân în browser. Exercițiul de trasare este temporar. Raportul nu transferă sesiunea de lucru, misiunile sau contururile de trasare pe alt dispozitiv.
 
+## Verifică, Mira!
+
+Pe paginile „Calculez” și „Scriu”, Maya poate urmări ghidul pal de pe foaie sau îl poate ascunde. După ce scrie, apasă „Verifică, Mira!” cu creionul. Mira marchează cu portocaliu un singur loc de revăzut. Maya poate șterge, corecta și verifica din nou. „Indiciu” deschide explicația lecției. „Înapoi” readuce cerința.
+
+- Pe pătrățele, scrie tot calculul, câte un semn în fiecare căsuță. În prima zi, scrie cele două operații pe rânduri separate. Mira compară cifrele și semnele cu exercițiul, inclusiv numărul lipsă. Semnele suprapuse sau foarte apropiate pot fi greu de separat.
+- Pe primul rând albastru, copiază propoziția în dreptul ghidului. Mira compară contururile, poziția, spațiile, unele diacritice și punctul. Când scrisul se îndepărtează de model, indiciile sunt mai generale. Mira poate interpreta greșit un scris diferit de model. Propozițiile proprii de pe celelalte rânduri și jurnalul liber rămân pentru citire împreună.
+- Verificarea rulează local pe cerneala vizibilă. Sugestiile apar la `incercari` în raport, cu `verificareAutomata`, `observatie` și starea ghidului. Ele nu scad calificativul. Sincronizarea existentă a paginilor și a raportului se aplică în continuare.
+
+Modelul de cifre și semne este inclus în `docs/cifre.js`. Pentru reantrenare, `python3 antreneaza.py` folosește PyTorch, torchvision, OpenCV, NumPy, cifre MNIST și semne sintetice. Scorul imprimat în timpul antrenării măsoară doar clasificarea cifrelor MNIST izolate. Precizia pe scrisul Mayei trebuie evaluată separat.
+
 ## Verificare locală
 
-Din acest director, pornește `python3 -m http.server 8472 --bind 127.0.0.1 --directory docs`. Deschide http://127.0.0.1:8472/ și rulează `node verifica.cjs` într-un al doilea terminal. Pentru modelele tuturor zilelor și simularea simultană a stylusului și a palmei, rulează și `node verifica-scris.cjs`. Testul folosește Chrome și puppeteer-core din proiectul proba3d. Prima încărcare a site-ului necesită conexiune pentru salvarea resurselor offline.
+Din acest director, pornește `python3 -m http.server 8472 --bind 127.0.0.1 --directory docs`. Deschide http://127.0.0.1:8472/ și rulează `node verifica.cjs` într-un al doilea terminal. Pentru modelele tuturor zilelor și simularea simultană a stylusului și a palmei, rulează și `node verifica-scris.cjs`. Rulează și `node verifica-mira.cjs` pentru cele 30 de zile, corecturi cu radiera și indicii de scris. Testele folosesc Chrome și puppeteer-core din proiectul proba3d. Prima încărcare a site-ului necesită conexiune pentru salvarea resurselor offline.
 
 Pentru o copie portabilă, rulează `python3 portabil.py`. Fișierul HTML rezultat include cele 30 de lecții și resursele pentru exerciții. Deschide-l în browser. Progresul din această copie este separat de site. Copia nu sincronizează conturi sau lecții noi.
