@@ -263,3 +263,17 @@ button:focus-visible,select:focus-visible{outline:4px solid #1963bb;outline-offs
 #inkPrivacy{margin-top:16px;font-size:16px}
 #inkPrivacy summary{cursor:pointer;color:#54339e;padding:8px 0}
 #inkForget{color:#982e4b;background:white}
+#testTools{border-top:1px solid #dcd5f5;margin-top:18px;padding-top:16px}
+#resetJournal{color:#982e4b;background:white}
+#reviewInk{margin-bottom:14px}
+#memoryPanel{width:min(94%,820px)}
+#memoryPanel p{margin:12px 0}
+#memoryPanel .row{flex-wrap:wrap}
+#memoryList article{background:white;margin:14px 0;border-radius:16px;padding:16px}
+#memoryList img,#memoryList canvas{display:block;max-width:100%;height:auto;max-height:110px;margin:12px 0}
+#memoryList input{flex:1;min-width:0;width:100%;height:48px;color:#29254d;font:800 19px Nunito,Arial,sans-serif;padding:0 12px;border:2px solid #d5ccff;border-radius:12px}
+#memoryList small{display:block;color:#52399a;overflow-wrap:anywhere}
+#memoryStatus{color:#513599}
+@media(max-width:600px){
+ #memoryList input{flex-basis:100%}
+}

@@ -141,7 +141,7 @@ const handwriting=(()=>{
     if(original.length!==words.length)return result
     regions.forEach((box,i)=>{
       if(words[i].length>1 && box.w>=12 && box.h>=12)
-        result.push({...feature(row.image,box,'word'),text:words[i],original:original[i]})
+        result.push({...feature(row.image,box,'word'),index:i,text:words[i],original:original[i]})
     })
     return result
   }
@@ -204,6 +204,7 @@ const handwriting=(()=>{
     label.textContent='Rândul '+(index+1)+(row.learned?' · Am recunoscut scrisul tău':' · Eu citesc')
     const b=row.box
     const preview=crop(row.image,b,b.w,b.h)
+    row.preview=preview
     const input=document.createElement('input')
     input.value=row.value
     input.maxLength=160
@@ -242,6 +243,8 @@ const handwriting=(()=>{
       }
       rows.forEach(showRow)
       update()
+      try{inkMemory.capture(rows,expected,examples)}
+      catch{$('inkStatus').textContent+=' Nu am putut salva toate rândurile pentru verificare.'}
       $('inkActions').hidden=false
       $('inkLearn').disabled=false
     }catch(error){
@@ -265,7 +268,7 @@ const handwriting=(()=>{
         list.push(e)
       }
     }
-    try{localStorage.setItem(key,JSON.stringify(list.slice(-200)))}
+    try{localStorage.setItem(key,JSON.stringify(list.slice(-200)));inkMemory.confirmRows(rows)}
     catch{
       $('inkStatus').textContent='Nu am spațiu să țin minte exemplul. Pagina rămâne în jurnal.'
       return
@@ -277,10 +280,10 @@ const handwriting=(()=>{
     dialog.scrollTop=0
   }
   $('inkForget').onclick=()=>{
-    if(!confirm('Ștergi toate exemplele confirmate de pe acest dispozitiv? Paginile rămân în jurnal.'))return
+    if(!confirm('Golești memoria locală? Paginile și datele pentru Backup rămân. Exemplele din Firebase pot reveni la sincronizare.'))return
     try{
       localStorage.removeItem(key)
-      $('inkStatus').textContent='Am șters exemplele. Voi citi din nou fără ele.'
+      $('inkStatus').textContent='Am golit memoria locală.'
       result=null
     }catch{$('inkStatus').textContent='Nu am putut șterge exemplele.'}
   }

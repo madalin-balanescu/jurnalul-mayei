@@ -64,12 +64,29 @@ Modelul de cifre și semne este inclus în `docs/cifre.js`. Pentru reantrenare, 
 
 Dacă Mira a citit greșit, corectează în casetă textul ca să corespundă exact cernelii, chiar dacă Maya a greșit exercițiul. Pentru a corecta exercițiul, revino la foaie. „Confirm ce am scris” salvează etichetele și reprezentări vizuale reduse ale rândurilor și cuvintelor. Verifică toate rândurile înainte de confirmare. Poți ieși prin „Înapoi” fără să salvezi exemple.
 
-Profilul folosește până la 200 de exemple recente în browserul curent (`maya-handwriting-v1`). Mira compară formele noi cu exemplele confirmate și reutilizează corecturile la potriviri apropiate. Modelul de bază rămâne fix. „Ce ține minte Mira?” → „Șterg exemplele” golește profilul. Ștergerea datelor browserului elimină și profilul. Transcrierile și profilul nu se adaugă în Firebase sau în raport. Paginile scrise continuă să folosească sincronizarea existentă. Verificarea unei propoziții cerute înregistrează doar activitatea și cerința, fără punctaj.
+## Memoria Mirei pe tabletă și pe laptop
+
+1. Deschide versiunea actualizată pe tabletă și conectează contul Google autorizat din „Backup”. Așteaptă „Backup ✓”. La prima sincronizare, exemplele vechi confirmate se importă din browser. Pentru acestea există doar o reprezentare redusă, fără fotografia originală a rândului.
+2. Pe laptop, conectează același cont și deschide „Backup” → „Memoria Mirei”. Alege „De verificat”. Fiecare citire nouă a scrisului liber include rândul decupat din pagină, prima transcriere, textul afișat și eventualele confirmări. Rândul este disponibil chiar dacă Maya a închis fereastra fără să confirme.
+3. Scrie exact ce vezi în imagine și apasă „Confirmă” sau „Salvează corectura”. Pentru o eroare din exercițiu, lasă cuvântul scris de Maya în transcriere. Modificările afectează recunoașterea viitoare. Pagina și calificativul rămân intacte.
+4. Lasă site-ul deschis până la confirmarea sincronizării. Corecturile se aplică automat la următoarea citire pe tabletă. Dacă tableta este offline, primește schimbările la reconectare, cu jurnalul deschis. Poți relua verificarea din „Backup” → „Verifică acum”.
+
+Firebase păstrează rândurile și etichetele la `journal/31001:0`, sub aceleași reguli de acces ale părintelui ca paginile. Rândurile, confirmările și revizuirile au chei separate. Pentru același rând, revizuirea părintelui are prioritate față de confirmarea din exercițiu. Dacă două dispozitive modifică simultan aceeași revizuire, rămâne ultima salvare primită de server. Evită să modifici același rând în două ferestre.
+
+Pe site, rândurile citite fără ghid se păstrează local până la activarea Backup și confirmarea trimiterii. Profilul activ din browser (`maya-handwriting-v1`) folosește până la 200 de exemple confirmate, cu prioritate pentru cele revizuite de părinte. Istoricul Firebase este separat de acest plafon și de raportul JSON. „Șterg exemplele locale” golește profilul de recunoaștere local. La sincronizare, istoricul și confirmările în așteptare pot reface profilul.
+
+## Cum testezi fără să modifici progresul Mayei
+
+În „Backup” apasă „Încearcă fără salvare în cont” sau deschide [modul de probă](https://madalin-balanescu.github.io/jurnalul-mayei/?proba=1&v=36). Proba folosește memoria temporară a filei, fără conectare la Firebase. Din „Mod de probă” poți reseta proba sau reveni la jurnalul Mayei.
+
+În jurnalul principal, „Backup” → „Resetează datele locale” este disponibil după deconectare. După confirmare se șterg paginile locale, progresul, raportul, profilul de scris și toate modificările nesincronizate din browserul curent. Datele deja încărcate în Firebase rămân acolo și pot reveni la reconectare. Închide celelalte file cu jurnalul înainte de resetare.
 
 La prima conectare se descarcă aproximativ 19 MB suplimentari pentru citire offline. Este necesar un browser modern cu WebAssembly SIMD. [PaddleOCR latin PP-OCRv5 mobile](https://huggingface.co/PaddlePaddle/latin_PP-OCRv5_mobile_rec_onnx/tree/89d3a50e2c27e2e7cceeab0e944c25c807d5db4f) furnizează modelul ONNX și alfabetul extras din `inference.yml` cu simbolul gol și spațiul adăugate pentru decodarea CTC. [ONNX Runtime Web 1.22.0](https://github.com/microsoft/onnxruntime/tree/v1.22.0) execută modelul local. Licențele se găsesc în `docs/ocr`.
 
 ## Verificare locală
 
 Din acest director, pornește `python3 -m http.server 8472 --bind 127.0.0.1 --directory docs`. Deschide http://127.0.0.1:8472/ și rulează `node verifica.cjs` într-un al doilea terminal. Pentru modelele tuturor zilelor și simularea simultană a stylusului și a palmei, rulează și `node verifica-scris.cjs`. Rulează și `node verifica-mira.cjs` pentru cele 30 de zile, corecturi cu radiera și indicii de scris. Pentru transcriere, învățare după confirmare, ștergere și reîncărcare offline, rulează `node verifica-liber.cjs`. Testele folosesc Chrome și puppeteer-core din proiectul proba3d. Prima încărcare a site-ului necesită conexiune pentru salvarea resurselor offline.
+
+Rulează `node verifica-reset.cjs` pentru separarea datelor de probă și resetarea locală. Pentru testul cu două browsere, pornește din directorul `teste-firebase` comanda `firebase emulators:start --only database --project demo-maya-test`. Folosește regulile de test numai în emulator. Cu Firebase JS 11.10.0 și esbuild disponibile pentru Node, rulează `node verifica-memorie.cjs` din directorul jurnalului. Testul folosește portul 9194 și conturi fictive.
 
 Pentru o copie portabilă, rulează `python3 portabil.py`. Fișierul HTML rezultat include cele 30 de lecții și resursele pentru exerciții. Deschide-l în browser. Progresul din această copie este separat de site. Copia nu sincronizează conturi sau lecții noi.

@@ -16,6 +16,14 @@ const journal = ref(db,'journal')
 const reportKey='31000:0'
 const reportRef=ref(db,'journal/'+reportKey)
 let reportRows={}, stopReports
+const memoryKey='31001:0'
+const memoryRef=ref(db,'journal/'+memoryKey)
+let stopMemory
+function pauseMemory(){
+  stopMemory?.()
+  stopMemory=null
+  inkMemory.offline()
+}
 let connected = false, running = false, pending = false, timer, unsubscribe
 let remote = null, restored = 0, session = 0, queuedAt = 0
 const validKey = /^(star|\d+):\d+$/
@@ -115,9 +123,23 @@ async function sync(){
       if(active || dirty) return schedule()
       const data=snapshot.val()||{}
       reportRows=data[reportKey]||{}
+      inkMemory.receive(data[memoryKey]||{})
       const records = editionRecords(data)
       restore(records)
       remote = records
+    }
+    if(!stopMemory){
+      stopMemory=onValue(memoryRef,snap=>{
+        if(current!==session||!connected)return
+        try{inkMemory.receive(snap.val()||{})}
+        catch{display('Memoria în pauză','Nu am putut salva memoria pe acest dispozitiv. Verifică spațiul disponibil.')}
+      },()=>{
+        if(current!==session)return
+        pauseMemory()
+        inkMemory.disconnect()
+        remote=null
+        schedule(0)
+      })
     }
     if(!stopReports){
       reports.receive(reportRows,true)
@@ -138,12 +160,15 @@ async function sync(){
     localStorage.setItem(prefix+'device',device)
     const patch = changes(device)
     const additions=reports.patch(reportRows)
-    if(Object.keys(patch).length || Object.keys(additions).length){
+    const memory=inkMemory.pending()
+    if(Object.keys(patch).length || Object.keys(additions).length || Object.keys(memory).length){
       const outgoing = {}
+      for(const [id,value] of Object.entries(memory))outgoing[memoryKey+'/'+id]={value,time:serverTimestamp()}
       for(const [id,value] of Object.entries(additions)) outgoing[reportKey+'/'+id]={value,time:serverTimestamp()}
       for(const [id,entry] of Object.entries(patch)) outgoing[cloudKey(id.split('/')[0])+'/'+device]=entry
       await update(journal,outgoing)
       if(current!==session) return
+      inkMemory.acknowledge(memory)
       for(const [path,entry] of Object.entries(patch)){
         const [id] = path.split('/')
         remote[id] ??= {}
@@ -156,7 +181,7 @@ async function sync(){
     const stars = ids.filter(id=>id.startsWith('star:')).length
     const drawings = ids.length-stars
     const message = 'La '+time+' ai în cloud '+drawings+(drawings===1?' pagină':' pagini')+
-      ' și '+stars+(stars===1?' steluță.':' steluțe.')+' Raportul este sincronizat.'
+      ' și '+stars+(stars===1?' steluță.':' steluțe.')+' Raportul și memoria Mirei sunt sincronizate.'
     if(!pending) display('Backup ✓',message+(restored?' Am recuperat '+restored+(restored===1?' element.':' elemente.') : ''),'ok')
   }catch(error){
     if(current!==session) return
@@ -179,6 +204,9 @@ onAuthStateChanged(auth,user=>{
   session++
   clearTimeout(timer)
   unsubscribe?.()
+  pauseMemory()
+  inkMemory.disconnect()
+  $('resetJournal').disabled=!!user
   stopReports?.()
   stopReports=null
   reportRows={}
@@ -200,6 +228,7 @@ onAuthStateChanged(auth,user=>{
     connected = snapshot.val()===true
     if(connected) schedule(0)
     else{
+      pauseMemory()
       stopReports?.()
       stopReports=null
       remote=null
@@ -220,6 +249,7 @@ $('login').onclick = async ()=>{
 $('logout').onclick = ()=>signOut(auth)
 $('sync').onclick = ()=>{
   if(running) return
+  pauseMemory()
   stopReports?.()
   stopReports=null
   remote = null

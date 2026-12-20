@@ -1,0 +1,1 @@
+{"database":{"rules":"database.rules.json"},"emulators":{"database":{"port":9194},"ui":{"enabled":false},"hub":{"port":4494},"logging":{"port":4594}}}

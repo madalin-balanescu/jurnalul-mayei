@@ -178,7 +178,7 @@ dialog::backdrop{background:#21174688}
 #artChoices label:has(:checked){border-color:#7951db}
 #artChoices canvas{grid-column:1/-1;width:100%;height:auto;max-height:140px;object-fit:contain}
 </style>
-<link rel="stylesheet" href="aventura.css?v=11">
+<link rel="stylesheet" href="aventura.css?v=12">
 <main>
 <header>
 <div class="row">
@@ -343,8 +343,8 @@ Albumul meu <span id="score">0</span></button>
 <button id="inkLearn" class="primary">Confirm ce am scris</button>
 </div>
 <details id="inkPrivacy"><summary>Ce ține minte Mira?</summary>
-<p>Doar după confirmare, păstrez pe acest dispozitiv exemple de cuvinte și rânduri. Le folosesc când întâlnesc forme asemănătoare. Poți șterge exemplele fără să pierzi paginile din jurnal.</p>
-<button id="inkForget">Șterg exemplele</button></details>
+<p>Învăț din exemple confirmate. Dacă activezi Backup, păstrez și rândurile citite pentru verificarea de către părinte. Le folosesc când întâlnesc forme asemănătoare. Poți șterge exemplele fără să pierzi paginile din jurnal.</p>
+<button id="inkForget">Șterg exemplele locale</button></details>
 </dialog>
 <dialog id="check" aria-labelledby="checkTitle"><h2 id="checkTitle">Verifică singură</h2>
 <p id="explanation"></p><button id="checked" class="primary">Înapoi la jurnal</button></dialog>
@@ -379,16 +379,30 @@ Albumul meu <span id="score">0</span></button>
 </footer>
 <dialog id="backup" aria-labelledby="cloudTitle">
 <div class="albumTop"><h2 id="cloudTitle">Backup în cloud</h2><button id="closeCloud">Închide</button></div>
-<p>Conectează contul Google al părintelui pentru a salva paginile, steluțele, feedbackul, rezultatele și greșelile în Firebase.</p>
+<p>Conectează contul Google al părintelui pentru a salva în Firebase paginile, steluțele, raportul și memoria Mirei, inclusiv rândurile citite fără confirmare.</p>
 <p>Pe laptop, conectează același cont. Așteaptă „Backup ✓”, apoi deschide „Albumul meu” și alege „Exportă raportul”.</p>
 <p id="cloudInfo" role="status">Backupul este oprit. Datele sunt salvate doar în acest browser.</p>
+<button id="reviewInk" class="primary" hidden>Memoria Mirei</button>
 <div class="row" id="cloudButtons">
 <button class="primary" id="login" disabled>Conectează Google</button>
 <button class="primary" id="sync" hidden>Verifică acum</button>
 <button id="logout" hidden>Deconectare</button>
 </div>
+<section id="testTools">
+<button id="startTrial">Încearcă fără salvare în cont</button>
+<p id="resetHelp">În modul de probă începi de la zero, separat de jurnalul Mayei. Pentru resetarea locală a jurnalului, deconectează mai întâi contul.</p>
+<button id="resetJournal">Resetează datele locale</button>
+</section>
 </dialog>
 </main>
+<dialog id="memoryPanel" aria-labelledby="memoryTitle">
+<div class="albumTop"><h2 id="memoryTitle">Memoria Mirei</h2><button id="memoryBack">Înapoi</button></div>
+<p>Compară transcrierea cu scrisul Mayei. Păstrează chiar și greșelile din caiet. Corectura o ajută pe Mira să citească și nu modifică pagina.</p>
+<div class="row"><select id="memoryFilter" aria-label="Rânduri"><option value="all">Toate rândurile</option><option value="new">De verificat</option><option value="done">Revizuite de părinte</option></select>
+<button id="memoryRefresh" hidden>Actualizează lista</button></div>
+<p id="memoryStatus" role="status"></p><div id="memoryList"></div>
+<button id="memoryMore" hidden>Mai multe rânduri</button>
+</dialog>
 <dialog id="album" aria-labelledby="albumTitle">
 <div class="row albumTop"><h2 id="albumTitle">Albumul meu</h2><button class="primary" id="closeAlbum" autofocus>Înapoi la jurnal</button></div>
 <div id="albumViews" class="row" role="group" aria-label="Secțiunile albumului">
@@ -447,6 +461,9 @@ Albumul meu <span id="score">0</span></button>
 </dialog>
 <script>
 'use strict'
+// The trial tab uses its own temporary storage and never loads Firebase.
+const trial=new URLSearchParams(location.search).get('proba')==='1'
+const localStorage=trial?window.sessionStorage:window.localStorage
 const $ = id => document.getElementById(id)
 const canvas = document.querySelector('#paper canvas')
 const ctx = canvas.getContext('2d')
@@ -1008,7 +1025,8 @@ async function refresh(){
 <script src="raport.js"></script>
 <script src="cifre.js"></script>
 <script src="recunoastere.js"></script>
-<script src="liber.js"></script>
+<script src="memorie.js"></script>
+<script src="liber.js?v=12"></script>
 <script src="mira.js?v=11"></script>
 <script src="pareri.js?v=8"></script>
 <script src="activitati.js?v=8"></script>
@@ -1029,5 +1047,5 @@ window.addEventListener('focus',refresh)
 $('cloud').onclick = ()=>$('backup').showModal()
 $('closeCloud').onclick = ()=>$('backup').close()
 </script>
-<script type="module" src="./backup30.js?v=8"></script>
+<script type="module">if(!trial)import('./backup30.js?v=12')</script>
 </html>
