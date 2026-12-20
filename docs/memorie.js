@@ -4,6 +4,14 @@ const inkMemory=(()=>{
   const portable=location.protocol==='file:'
   let incoming={},authorized=false,online=false,limit=10,entries=[]
   const panel=$('memoryPanel')
+  let analysis
+  function statistics(){
+    return analysis??=readingStats.analyze(entries)
+  }
+  function showStats(){
+    if(authorized && panel.open && $('memoryStats').open)readingStats.render(statistics())
+  }
+  $('memoryStats').ontoggle=showStats
   function notify(){window.dispatchEvent(new Event('journalchange'))}
   function queue(id,data){
     localStorage.setItem(outbox+id,JSON.stringify(data))
@@ -62,9 +70,12 @@ const inkMemory=(()=>{
       const parent=value('p-'+id),child=value('a-'+id)
       const text=parent?.text||child?.text||(sample.legacy?sample.shown:'')
       const approval=parent?'p-'+id:child?'a-'+id:key
-      entries.push({...sample,id,parent,child,text,time:local[approval]?Date.now():incoming[approval]?.time||0})
+      const reviewedAt=parent && !local['p-'+id]?incoming['p-'+id]?.time:null
+      entries.push({...sample,id,parent,child,text,reviewedAt,time:local[approval]?Date.now():incoming[approval]?.time||0})
     }
     entries.sort((a,b)=>b.created-a.created)
+    analysis=null
+    showStats()
     const learned=new Map()
     // Parent labels win for identical shapes, even when a tablet reconnects later.
     const confirmed=entries.filter(e=>typeof e.text==='string' && e.text)
@@ -127,6 +138,9 @@ const inkMemory=(()=>{
     entries=[]
     if($('album').open)opinions.count()
     $('reviewInk').hidden=true
+    analysis=null
+    $('memoryStats').open=false
+    $('statBody').replaceChildren()
     panel.close()
     $('memoryList').replaceChildren()
   }
@@ -178,13 +192,14 @@ const inkMemory=(()=>{
         tipExemplu:row.features[0].kind==='word'?'cuvânt':'rând',
         tipImagine:original?'original':'miniatură reconstruită',
         imaginePng:original?row.image:preview(row).toDataURL('image/png'),
+        dataRevizuirii:Number.isFinite(row.reviewedAt)?new Date(row.reviewedAt).toISOString():null,
         primaCitire:row.raw,textAfisat:row.shown,scorOCR:row.score??null,
         confirmareExercitiu:child,revizuireParinte:parent,
         transcriereConfirmata:parent??child??(row.legacy?row.shown:null),
         sursaConfirmarii:parent!==null?'părinte':child!==null?'exercițiu':row.legacy?'import':null
       }
     })
-    return {...stats,exemple}
+    return {...stats,statistici:statistics(),exemple}
   }
   function card(row){
     const block=document.createElement('article')
@@ -250,7 +265,7 @@ const inkMemory=(()=>{
   $('memoryFilter').onchange=()=>{limit=10;render()}
   $('memoryMore').onclick=()=>{limit+=10;render()}
   $('memoryRefresh').onclick=render
-  $('reviewInk').onclick=()=>{if(authorized){render();panel.showModal()}}
+  $('reviewInk').onclick=()=>{if(authorized){render();panel.showModal();showStats()}}
   $('memoryBack').onclick=()=>panel.close()
   $('startTrial').onclick=()=>{
     const url=new URL(location.href)

@@ -281,3 +281,29 @@ button:focus-visible,select:focus-visible{outline:4px solid #1963bb;outline-offs
 @media(max-width:600px){
  #memoryList input{flex-basis:100%}
 }
+#memoryStats{background:#fff;border-radius:16px;margin:14px 0;padding:0 16px}
+#memoryStats summary{cursor:pointer;padding:14px 0;color:#52399a;font-size:19px}
+#statBody{padding-bottom:12px}
+#statBody h3{margin:18px 0 10px;font-size:18px}
+#statBody h3:first-child{margin-top:0}
+#statBody p{font-size:15px;line-height:1.45;color:#544f70}
+#statStage{background:#eee9ff;color:#52399a;max-width:100%}
+.statBars{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px 12px;font-size:15px}
+.statBars progress{width:100%;min-width:0;accent-color:#7951cb}
+.statBars progress:last-of-type{accent-color:#12836e}
+.statBars b{text-align:right}
+.statWeeks{max-height:270px;overflow:auto;background:#f8f6ff;padding:12px;border-radius:12px}
+.statWeeks strong{display:block;color:#52399a;margin-bottom:8px;font-size:15px}
+.statWeeks .statBars:not(:last-child){padding-bottom:12px;border-bottom:1px solid #e6dff5;margin-bottom:12px}
+.statPairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.statPairs>div{background:#f8f6ff;padding:12px;border-radius:12px}
+.statPairs strong{color:#52399a}
+.statPairs>div>div{display:flex;justify-content:space-between;gap:8px;overflow-wrap:anywhere;margin-top:8px}
+@media(max-width:540px){
+ .statPairs{grid-template-columns:1fr}
+ .statBars{grid-template-columns:1fr auto;gap:4px}
+ .statBars progress{grid-column:1/-1}
+ .statBars b{grid-column:2}
+ .statBars b:first-of-type{grid-row:1}
+ .statBars b:last-of-type{grid-row:3}
+}

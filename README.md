@@ -87,6 +87,17 @@ Firebase păstrează rândurile și etichetele la `journal/31001:0`, sub acelea�
 
 Pe site, rândurile citite fără ghid se păstrează local până la activarea Backup și confirmarea trimiterii. Profilul activ din browser (`maya-handwriting-v1`) folosește până la 200 de exemple confirmate, cu prioritate pentru cele revizuite de părinte. Raportul poate include istoricul Firebase dincolo de acest plafon. „Șterg exemplele locale” golește profilul de recunoaștere local. La sincronizare, istoricul și confirmările în așteptare pot reface profilul.
 
+## Statistici de recunoaștere
+
+Pe laptop, deschide „Backup” → „Memoria Mirei” → „Statistici de recunoaștere”. Sunt incluse toate citirile datate revizuite de părinte, indiferent de filtrul listei. Citirile repetate se numără separat. Importurile vechi și confirmările făcute doar în exercițiu nu sunt luate în calcul.
+
+- „Rânduri citite exact” compară prima citire și textul afișat cu ultima transcriere salvată de părinte. Se păstrează majusculele, cifrele, diacriticele și punctuația. Spațiile repetate și variantele românești cu sedilă se normalizează. Diferența în puncte procentuale (pp) măsoară schimbarea pe aceleași rânduri.
+- „Citiri după corecturile tale” restrânge comparația la rânduri citite după ce Firebase a înregistrat o corectură la un alt rând. Se folosește ultima revizuire disponibilă pentru fiecare rând. Salvarea în Firebase nu garantează că tableta primise deja actualizarea. Rezultatul descrie efectul observat al personalizării, fără a atribui progresul unei anumite corecturi.
+- Graficul grupează citirile după săptămâna în care s-au făcut, începând de luni, ora României. Compară și ultimele două săptămâni cu date. Pentru o estimare mai reprezentativă, verifică și exemple aparent corecte. Dacă alegi doar citiri nesigure, procentul poate subestima precizia pe toate rândurile.
+- Topurile arată cele mai frecvente cinci perechi pentru fiecare categorie, de la citirea Mirei la transcrierea părintelui. Cuvintele se aliniază înainte de compararea literelor. Un cuvânt întreg omis contează o dată la cuvinte. Simbolul ∅ indică text lipsă. Numerele și punctuația nu intră în topuri.
+
+Exportul cu memoria inclusă conține și `memoriaMirei.statistici`, cu seriile săptămânale și listele complete de confuzii. Statisticile se calculează în browser din istoricul existent.
+
 ## Cum testezi fără să modifici progresul Mayei
 
 În „Backup” apasă „Încearcă fără salvare în cont” sau deschide [modul de probă](https://madalin-balanescu.github.io/jurnalul-mayei/?proba=1&v=36). Proba folosește memoria temporară a filei, fără conectare la Firebase. Din „Mod de probă” poți reseta proba sau reveni la jurnalul Mayei.

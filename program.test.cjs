@@ -153,7 +153,7 @@ test('Raportul păstrează inclusiv rândurile neconfirmate și exemplele peste 
     removeItem(k){delete this[k]}
   }
   const ui={close(){},replaceChildren(){}}
-  const memory=vm.runInNewContext(script('memorie')+'\n;inkMemory',{
+  const memory=vm.runInNewContext(script('statistici')+'\n;'+script('memorie')+'\n;inkMemory',{
     location:{protocol:'https:'},trial:false,localStorage,$:()=>ui
   })
   const snapshot={}
@@ -190,4 +190,38 @@ test('Citirea nesigură folosește un prag strict și ține cont de personalizar
   assert.equal(uncertain('Mira',null,false),false)
   assert.equal(uncertain('Mira',undefined,false),false)
   assert.equal(uncertain('  ',.9,false),true)
+})
+
+test('Statistici · compară aceleași rânduri și separă citirile ulterioare corecturilor',()=>{
+  const analyze=vm.runInNewContext(script('statistici')+'\n;readingStats.analyze')
+  const week=Date.parse('2026-12-20T21:59:00Z')
+  const first={created:week,raw:'Mura',shown:'Mura',parent:{text:'Mira'},reviewedAt:week+1000}
+  const stats=analyze([first,
+    {...first,created:week+120000,shown:'Mira',reviewedAt:null},
+    {...first,created:week+240000,raw:'Mira',shown:'Mara'},
+    {...first,created:week+360000,raw:'Mira',shown:'Mira'},
+    {...first,parent:null,child:{text:'Mira'}},{...first,legacy:true}])
+  assert.equal(stats.total.randuri,4)
+  assert.equal(stats.total.corecteInitial,2)
+  assert.equal(stats.total.corecteAfisate,2)
+  assert.equal(stats.total.reparate,1)
+  assert.equal(stats.total.deteriorate,1)
+  assert.equal(stats.dupaCorecturi.randuri,3)
+  assert.equal(stats.saptamani.length,2)
+  assert.equal(stats.saptamani[1].luni,'2026-12-21')
+  assert.equal(stats.primaCitire.cuvinte[0].aparitii,2)
+  assert.equal(stats.textAfisat.litere[0].aparitii,1)
+  assert.equal(analyze([]).total.randuri,0)
+})
+test('Statistici · aliniază cuvintele, omisiunile și diacriticele',()=>{
+  const analyze=vm.runInNewContext(script('statistici')+'\n;readingStats.analyze')
+  const stats=analyze([{created:1,raw:'Ana are mere',shown:'Ana are mere',parent:{text:'Ana are multe mere'}},
+    {created:2,raw:'şi casa',shown:'și casa',parent:{text:'și casă'}},
+    {created:3,raw:'cat',shown:'cat',parent:{text:'cart'}},
+    {created:4,raw:'Ana are o o carte',shown:'Ana are o o carte',parent:{text:'Ana are o carte'}}])
+  assert.equal(stats.primaCitire.litere.length,2)
+  assert.ok(stats.textAfisat.litere.some(e=>e.citit==='a'&&e.corect==='ă'))
+  assert.ok(stats.textAfisat.litere.some(e=>e.citit===null&&e.corect==='r'))
+  assert.ok(stats.textAfisat.cuvinte.some(e=>e.citit===null&&e.corect==='multe'))
+  assert.ok(stats.textAfisat.cuvinte.some(e=>e.citit==='o'&&e.corect===null))
 })
