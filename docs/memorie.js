@@ -4,14 +4,16 @@ const inkMemory=(()=>{
   const portable=location.protocol==='file:'
   let incoming={},authorized=false,online=false,limit=10,entries=[]
   const panel=$('memoryPanel')
-  let analysis
+  let analysis,rendered
   function statistics(){
     return analysis??=readingStats.analyze(entries)
   }
   function showStats(){
-    if(authorized && panel.open && $('memoryStats').open)readingStats.render(statistics(),preview)
+    if(!authorized || !panel.open || !$('memoryStats').open)return
+    rendered=statistics()
+    readingStats.render(rendered,preview,exampleEditor)
   }
-  $('memoryStats').ontoggle=showStats
+  $('memoryStats').ontoggle=()=>{if(!rendered || rendered!==analysis)showStats()}
   function notify(){window.dispatchEvent(new Event('journalchange'))}
   function queue(id,data){
     localStorage.setItem(outbox+id,JSON.stringify(data))
@@ -113,6 +115,10 @@ const inkMemory=(()=>{
     const flagged=entries.filter(priority).length
     $('uncertainOption').textContent='Citiri nesigure ('+flagged+')'
     $('reviewInk').textContent='Memoria Mirei · '+count+' de verificat'
+    if($('confusionDialog').open && $('confusionFeedback').dataset.saved){
+      $('confusionFeedback').textContent=!online?'Corectură salvată local. O trimit la reconectare.':
+        Object.keys(pending()).length?'Corectură salvată local. Se sincronizează…':'Corectură sincronizată. Memoria și statisticile sunt actualizate.'
+    }
     $('memoryStatus').textContent=entries.length+' exemple · '+count+' de verificat · '+flagged+' citiri nesigure. '+
       (!online?'Fără conexiune. Retrimit automat când revine internetul.':
         Object.keys(pending()).length?'Modificări în așteptare.':'Sincronizat cu Firebase.')
@@ -138,7 +144,7 @@ const inkMemory=(()=>{
     entries=[]
     if($('album').open)opinions.count()
     $('reviewInk').hidden=true
-    analysis=null
+    rendered=analysis=null
     $('memoryStats').open=false
     $('statBody').replaceChildren()
     if($('confusionDialog').open)readingStats.clearExamples()
@@ -202,6 +208,67 @@ const inkMemory=(()=>{
     })
     return {...stats,statistici:statistics(),exemple}
   }
+  function saveReview(row,value){
+    const text=value.normalize('NFC').replace(/\s+/gu,' ').trim()
+    if(!text)return 'Scrie transcrierea înainte de a salva.'
+    if(!authorized)return 'Reconectează contul părintelui.'
+    const current=entries.find(r=>r.id===row.id)
+    if(!current || current.parent?.nonce!==row.parent?.nonce)
+      return 'Transcrierea s-a schimbat pe alt dispozitiv. Copiază textul tău și redeschide rândul pentru a compara.'
+    try{queue('p-'+row.id,{text,nonce:crypto.randomUUID()})}
+    catch{return 'Spațiu insuficient. Corectura nu a fost salvată.'}
+  }
+  function exampleEditor(row){
+    const edit=document.createElement('button')
+    edit.className='editReading'
+    edit.textContent='Modifică transcrierea'
+    edit.onclick=()=>{
+      const feedback=$('confusionFeedback')
+      delete feedback.dataset.saved
+      feedback.textContent=''
+      const form=document.createElement('form')
+      const input=document.createElement('input')
+      const hint=document.createElement('small')
+      hint.textContent='Scrie exact ce vezi în imagine, inclusiv eventualele greșeli ale Mayei.'
+      input.setAttribute('aria-label','Transcrierea rândului')
+      input.maxLength=160
+      input.autocomplete='off'
+      input.spellcheck=false
+      input.defaultValue=row.parent.text
+      const save=document.createElement('button'),cancel=document.createElement('button')
+      save.className='primary'
+      save.textContent='Salvează corectura'
+      cancel.type='button'
+      cancel.textContent='Anulează'
+      const error=document.createElement('small')
+      error.setAttribute('role','alert')
+      cancel.onclick=()=>{
+        form.remove()
+        showStats()
+        const button=Array.from($('confusionRows').querySelectorAll('.editReading')).find(el=>el.dataset.id===row.id)
+        const target=button||$('confusionBack')
+        target.focus({preventScroll:true})
+      }
+      form.onsubmit=e=>{
+        e.preventDefault()
+        const message=saveReview(row,input.value)
+        if(message){
+          error.textContent=message
+          input.focus()
+          return
+        }
+        form.remove()
+        feedback.dataset.saved='1'
+        rebuild()
+        feedback.focus()
+      }
+      form.append(hint,input,save,cancel,error)
+      edit.after(form)
+      input.focus()
+    }
+    edit.dataset.id=row.id
+    return edit
+  }
   function card(row){
     const block=document.createElement('article')
     const title=document.createElement('strong'),source=document.createElement('small')
@@ -221,20 +288,16 @@ const inkMemory=(()=>{
     button.className='primary'
     button.textContent='Confirmă'
     button.onclick=()=>{
-      const text=input.value.normalize('NFC').replace(/\s+/g,' ').trim()
-      if(!text)return input.focus()
-      const current=entries.find(r=>r.id===row.id)
-      if(!current||current.parent?.nonce!==row.parent?.nonce){
-        source.textContent='Rândul a fost schimbat pe alt dispozitiv. Copiază textul tău și actualizează lista.'
+      const message=saveReview(row,input.value)
+      if(message){
+        source.textContent=message
+        input.focus()
         return
       }
-      try{
-        queue('p-'+row.id,{text,nonce:crypto.randomUUID()})
-        delete block.dataset.draft
-        button.disabled=true
-        button.textContent='Salvat local'
-        rebuild()
-      }catch{source.textContent='Spațiu insuficient. Corectura nu a fost salvată.'}
+      delete block.dataset.draft
+      button.disabled=true
+      button.textContent='Salvat local'
+      rebuild()
     }
     controls.append(input,button)
     block.append(title)

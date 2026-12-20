@@ -178,7 +178,7 @@ dialog::backdrop{background:#21174688}
 #artChoices label:has(:checked){border-color:#7951db}
 #artChoices canvas{grid-column:1/-1;width:100%;height:auto;max-height:140px;object-fit:contain}
 </style>
-<link rel="stylesheet" href="aventura.css?v=16">
+<link rel="stylesheet" href="aventura.css?v=17">
 <main>
 <header>
 <div class="row">
@@ -408,6 +408,7 @@ Albumul meu <span id="score">0</span></button>
 <dialog id="confusionDialog" aria-labelledby="confusionTitle" aria-describedby="confusionInfo">
 <div class="row albumTop"><h2 id="confusionTitle"></h2><button id="confusionBack" autofocus>Înapoi la statistici</button></div>
 <p id="confusionInfo"></p>
+<div id="confusionFeedback" role="status" tabindex="-1"></div>
 <div id="confusionRows"></div>
 <button id="confusionMore" hidden>Mai multe rânduri</button>
 </dialog>
@@ -1035,8 +1036,8 @@ async function refresh(){
 <script src="raport.js?v=13"></script>
 <script src="cifre.js"></script>
 <script src="recunoastere.js"></script>
-<script src="statistici.js?v=16"></script>
-<script src="memorie.js?v=16"></script>
+<script src="statistici.js?v=17"></script>
+<script src="memorie.js?v=17"></script>
 <script src="liber.js?v=14"></script>
 <script src="mira.js?v=11"></script>
 <script src="pareri.js?v=13"></script>

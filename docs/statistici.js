@@ -131,7 +131,7 @@ const readingStats=(()=>{
     value.append(text.slice(pos)||(!text?'Fără transcriere':''))
     return line
   }
-  function showExamples(pair,stage,key,preview){
+  function showExamples(pair,stage,key,preview,editor){
     const dialog=$('confusionDialog'),list=$('confusionRows')
     const rows=matches(pair),first=stage==='primaCitire'
     const heading=pairLabel(pair)
@@ -155,13 +155,19 @@ const readingStats=(()=>{
         if(row.raw!==row.shown){
           block.append(node('small',(first?'Mira a afișat „':'Prima citire a fost „')+(first?row.shown:row.raw)+'”.'))
         }
+        block.append(editor(row))
         list.append(block)
       }
       $('confusionMore').hidden=list.childElementCount>=rows.length
     }
     add(limit)
     $('confusionMore').onclick=()=>add(10)
-    $('confusionBack').onclick=()=>dialog.close()
+    function canDiscard(){
+      const input=list.querySelector('form input')
+      return !input || input.value===input.defaultValue || confirm('Renunți la modificările nesalvate?')
+    }
+    $('confusionBack').onclick=()=>{if(canDiscard())dialog.close()}
+    dialog.oncancel=e=>{if(!canDiscard())e.preventDefault()}
     dialog.onclose=()=>{if(!dialog.open)clearExamples()}
     if(!dialog.open){
       dialog.showModal()
@@ -171,18 +177,28 @@ const readingStats=(()=>{
   function clearExamples(){
     const dialog=$('confusionDialog')
     if(dialog.open)dialog.close()
+    dialog.oncancel=null
+    $('confusionBack').onclick=null
+    $('confusionFeedback').textContent=''
+    delete $('confusionFeedback').dataset.saved
     $('confusionMore').onclick=null
     $('confusionRows').replaceChildren()
     $('confusionTitle').textContent=$('confusionInfo').textContent=''
     delete dialog.dataset.pair
   }
-  function render(stats,preview){
+  function render(stats,preview,editor){
     const dialog=$('confusionDialog')
-    if(dialog.open){
+    // Keep an active editor intact while Firebase refreshes the counts behind it.
+    if(dialog.open && !$('confusionRows').querySelector('form')){
       const {stage,kind,pair}=dialog.dataset
       const current=stats[stage][kind].find(item=>pairLabel(item)===pair)
-      if(current)showExamples(current,stage,kind,preview)
-      else clearExamples()
+      if(current)showExamples(current,stage,kind,preview,editor)
+      else{
+        $('confusionRows').replaceChildren()
+        $('confusionMore').hidden=true
+        $('confusionMore').onclick=null
+        $('confusionInfo').textContent='Această confuzie nu mai apare în rândurile verificate.'
+      }
     }
     const out=$('statBody'),m=stats.total
     const stage=$('statStage')?.value||'textAfisat'
@@ -231,7 +247,7 @@ const readingStats=(()=>{
           item.type='button'
           item.setAttribute('aria-haspopup','dialog')
           item.setAttribute('aria-label','Vezi rândurile pentru '+pairLabel(pair)+' ×'+pair.aparitii)
-          item.onclick=()=>showExamples(pair,choice.value,key,preview)
+          item.onclick=()=>showExamples(pair,choice.value,key,preview,editor)
           item.append(node('span',pairLabel(pair)),node('b','×'+pair.aparitii+' ›'))
           col.append(item)
         }

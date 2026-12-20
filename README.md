@@ -98,6 +98,10 @@ Pe laptop, deschide „Backup” → „Memoria Mirei” → „Statistici de re
 
 Apasă o pereche de litere sau cuvinte pentru a vedea rândurile din etapa selectată. Fiecare exemplu arată scrisul original, citirea Mirei și ultima transcriere confirmată de părinte. În text, portocaliul indică ce a citit Mira, iar verdele ce ai confirmat. Dacă o pereche apare de două ori pe același rând, vezi o singură imagine și ambele apariții marcate. Folosește „Mai multe rânduri” pentru restul listei. „Înapoi la statistici” sau Escape păstrează etapa selectată.
 
+Sub imagine, apasă „Modifică transcrierea”. Câmpul conține ultima ta confirmare pentru rândul întreg. Scrie exact ce vezi în imagine și apasă „Salvează corectura” sau Enter. „Anulează” păstrează confirmarea anterioară. Dacă o modificare de pe alt dispozitiv a ajuns între timp, copiază textul în lucru, anulează editarea și redeschide rândul pentru comparație.
+
+La salvare se recalculează memoria, exemplele, topurile, graficul și datele pentru următorul export. Rândul poate trece la altă pereche sau poate dispărea din lista confuziilor. Istoricul păstrează imaginea și citirile inițiale ale Mirei. Dacă lipsește conexiunea, corectura rămâne locală până când jurnalul se reconectează și confirmă sincronizarea.
+
 Exportul cu memoria inclusă conține și `memoriaMirei.statistici`, cu seriile săptămânale și listele complete de confuzii. Statisticile se calculează în browser din istoricul existent.
 
 ## Cum testezi fără să modifici progresul Mayei
