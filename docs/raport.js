@@ -1,0 +1,116 @@
+'use strict'
+const reports=(()=>{
+  // Each browser owns only its own summaries. Attempts are independent events.
+  const logKey='maya30:incercare:'
+  const completedKey='maya30:final:1:'
+  const sourceKey=prefix+'device'
+  let incoming={},connected=false
+  const allowed=new Set(['feedback','rezultat','incercare','test'])
+  const read=k=>JSON.parse(localStorage.getItem(k)||'null')
+  function source(){
+    let id=localStorage.getItem(sourceKey)
+    if(!id){
+      id=crypto.randomUUID()
+      localStorage.setItem(sourceKey,id)
+    }
+    return id
+  }
+  function changed(){
+    window.dispatchEvent(new Event('journalchange'))
+    if($('album').open)opinions.count()
+  }
+  function track(d,activity,question,choice,answer,correct,details={}){
+    try{
+      const data={zi:d+1,lectie:lessons[d].title,data:new Date().toISOString(),
+        activitate:activity,cerinta:question,raspuns:choice,asteptat:answer,corect:correct,...details}
+      localStorage.setItem(logKey+crypto.randomUUID(),JSON.stringify(data))
+      changed()
+    }catch{statusMessage('Încercarea nu a putut fi salvată pe dispozitiv.',true)}
+  }
+  function quiz(state,rows){
+    if(!state || !Array.isArray(state.missed))return null
+    const solved=state.index+Number(!!state.solved)
+    return {
+      total:rows.length,rezolvate:solved,finalizat:state.index===rows.length,
+      corecteDinPrima:solved-state.missed.filter(i=>i<solved).length,
+      greseli:state.missed.filter(i=>rows[i]).map(i=>({
+        numar:i+1,cerinta:rows[i][0],asteptat:rows[i][2],competenta:rows[i][4],corectata:i<solved
+      }))
+    }
+  }
+  function finish(d,state,rows,bonus,reviewing){
+    const value={zi:d+1,lectie:lessons[d].title,data:new Date().toISOString(),
+      tip:reviewing?'recapitulare':bonus===null?'calcul':'calcul suplimentar',
+      set:bonus===null?null:bonus+1,...quiz(state,rows)}
+    if(value.tip==='calcul')value.calificativ=tutor.levelName(value.corecteDinPrima,rows.length)
+    try{
+      localStorage.setItem(completedKey+crypto.randomUUID(),JSON.stringify(value))
+      changed()
+    }catch{statusMessage('Nu am putut păstra rezultatul în istoricul testelor.',true)}
+  }
+  function summary(d){
+    const state=read('maya30:exercitii:1:'+d)
+    const skills=tutor.get('day:'+d)
+    const tries=tutor.get('tries:'+d)
+    const best=tutor.get('best:'+d)??(state?.index===10?10-state.missed.length:null)
+    const bonuses=[]
+    for(let i=0;i<2;i++){
+      const extra=tutor.get('bonus:'+d+':'+i)
+      if(extra)bonuses.push({set:i+1,...quiz(extra,tutor.extras(d,i))})
+    }
+    if(!state&&!skills&&!tries&&best===null&&!bonuses.length)return null
+    return {zi:d+1,lectie:lessons[d].title,test:state?quiz(state,tutor.plan(d)):null,
+      celMaiBunCalculDin10:best,calificativCalcul:best===null?null:tutor.levelName(best,10),
+      raportLectie:tutor.report(d,best)||null,seturiSuplimentare:bonuses,
+      dificultati:Object.keys(skills||{}).filter(k=>skills[k]===false),
+      exercitii:Object.entries(tries||{}).map(([id,result])=>({id,rezultat:result===true?'din prima':result==='corrected'?'corectat':'de reluat'}))}
+  }
+  function local(){
+    const out={},id=source()
+    const history=read('maya30:pareri:1')||[]
+    history.forEach((value,i)=>{out['f-'+id+'-'+i]={tip:'feedback',value}})
+    for(let d=0;d<30;d++){
+      const value=summary(d)
+      if(value)out['r-'+id+'-'+d]={tip:'rezultat',value}
+    }
+    for(const k of Object.keys(localStorage)){
+      if(k.startsWith(completedKey)){
+        const value=read(k)
+        if(value)out['t-'+k.slice(completedKey.length)]={tip:'test',value}
+      }else if(k.startsWith(logKey)){
+        const value=read(k)
+        if(value)out['i-'+k.slice(logKey.length)]={tip:'incercare',value}
+      }
+    }
+    return out
+  }
+  function patch(snapshot){
+    const diff={}
+    for(const [key,record] of Object.entries(local())){
+      const encoded=JSON.stringify(record)
+      if(snapshot[key]?.value!==encoded)diff[key]=encoded
+    }
+    return diff
+  }
+  function receive(snapshot,online){
+    incoming={}
+    connected=online
+    for(const [key,row] of Object.entries(snapshot||{})){
+      try{
+        const item=JSON.parse(row.value)
+        if(allowed.has(item.tip)&&Number.isInteger(item.value?.zi)&&item.value.zi>0)incoming[key]=item
+      }catch{}
+    }
+    if($('album').open)opinions.count()
+  }
+  function exportData(){
+    const rows=Object.values({...incoming,...local()})
+    const list=type=>rows.filter(r=>r.tip===type).map(r=>r.value)
+    const byDate=(a,b)=>String(a.data).localeCompare(String(b.data))
+    const attempts=list('incercare').sort(byDate)
+    return {versiune:2,exportat:new Date().toISOString(),sursa:connected?'Firebase și acest browser':'Date disponibile local',
+      raspunsuri:list('feedback').sort(byDate),rezultate:list('rezultat').sort((a,b)=>a.zi-b.zi),
+      testeFinalizate:list('test').sort(byDate),incercari:attempts,greseli:attempts.filter(a=>a.corect===false)}
+  }
+  return {patch,receive,track,finish,changed,exportData}
+})()

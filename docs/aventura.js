@@ -50,6 +50,7 @@ const adventure = (() => {
     if(reviewing) return
     if(bonus!==null){
       tutor.put('bonus:'+current+':'+bonus,state)
+      reports.changed()
       return
     }
     if(state.index===10)tutor.put('best:'+current,Math.max(tutor.get('best:'+current)||0,10-state.missed.length))
@@ -57,6 +58,7 @@ const adventure = (() => {
     try{localStorage.setItem(keyFor(current),JSON.stringify(state))}
     catch{$('quizSave').textContent='Poți continua. Progresul rămâne doar până închizi pagina.'}
     badge()
+    reports.changed()
   }
   function badge(){
     $('mathCount').textContent=state.index===questions.length?'Văd rezultatul':'6 min · '+state.index+' din '+questions.length
@@ -149,6 +151,11 @@ const adventure = (() => {
             if(!state.missed.includes(state.index)) state.missed.push(state.index)
           }
           storeRound()
+          reports.track(current,reviewing?'recapitulare':extra?'calcul suplimentar':'calcul',
+            questions[state.index][0],value,answer,value===answer,{
+              numar:state.index+1,competenta:questions[state.index][4],set:extra?bonus+1:null,
+              incercare:state.wrong.length+Number(state.solved)
+            })
           drawRound()
           const target=state.solved?$('advance'):$('choices').querySelector('button:enabled')
           target?.focus({preventScroll:true})
@@ -206,6 +213,7 @@ const adventure = (() => {
     state.index++
     state.wrong=[]
     state.solved=false
+    if(state.index===questions.length)reports.finish(current,state,questions,bonus,reviewing)
     storeRound()
     drawRound()
     $('problem').focus()

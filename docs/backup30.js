@@ -12,6 +12,10 @@ const app = initializeApp(config)
 const auth = getAuth(app)
 const db = getDatabase(app)
 const journal = ref(db,'journal')
+// Keep reports outside the lesson range and under the existing parent-only rules.
+const reportKey='31000:0'
+const reportRef=ref(db,'journal/'+reportKey)
+let reportRows={}, stopReports
 let connected = false, running = false, pending = false, timer, unsubscribe
 let remote = null, restored = 0, session = 0, queuedAt = 0
 const validKey = /^(star|\d+):\d+$/
@@ -109,15 +113,34 @@ async function sync(){
       const snapshot = await get(journal)
       if(current!==session) return
       if(active || dirty) return schedule()
-      const records = editionRecords(snapshot.val() || {})
+      const data=snapshot.val()||{}
+      reportRows=data[reportKey]||{}
+      const records = editionRecords(data)
       restore(records)
       remote = records
+    }
+    if(!stopReports){
+      reports.receive(reportRows,true)
+      stopReports=onValue(reportRef,snap=>{
+        if(current!==session)return
+        reportRows=snap.val()||{}
+        reports.receive(reportRows,true)
+      },()=>{
+        if(current!==session)return
+        stopReports=null
+        reportRows={}
+        reports.receive({},false)
+        remote=null
+        schedule(0)
+      })
     }
     const device = localStorage.getItem(prefix+'device') || crypto.randomUUID()
     localStorage.setItem(prefix+'device',device)
     const patch = changes(device)
-    if(Object.keys(patch).length){
+    const additions=reports.patch(reportRows)
+    if(Object.keys(patch).length || Object.keys(additions).length){
       const outgoing = {}
+      for(const [id,value] of Object.entries(additions)) outgoing[reportKey+'/'+id]={value,time:serverTimestamp()}
       for(const [id,entry] of Object.entries(patch)) outgoing[cloudKey(id.split('/')[0])+'/'+device]=entry
       await update(journal,outgoing)
       if(current!==session) return
@@ -133,7 +156,7 @@ async function sync(){
     const stars = ids.filter(id=>id.startsWith('star:')).length
     const drawings = ids.length-stars
     const message = 'La '+time+' ai în cloud '+drawings+(drawings===1?' pagină':' pagini')+
-      ' și '+stars+(stars===1?' steluță.':' steluțe.')
+      ' și '+stars+(stars===1?' steluță.':' steluțe.')+' Raportul este sincronizat.'
     if(!pending) display('Backup ✓',message+(restored?' Am recuperat '+restored+(restored===1?' element.':' elemente.') : ''),'ok')
   }catch(error){
     if(current!==session) return
@@ -156,6 +179,10 @@ onAuthStateChanged(auth,user=>{
   session++
   clearTimeout(timer)
   unsubscribe?.()
+  stopReports?.()
+  stopReports=null
+  reportRows={}
+  reports.receive({},false)
   remote = null
   restored = 0
   connected = pending = false
@@ -167,10 +194,17 @@ onAuthStateChanged(auth,user=>{
     return
   }
   waiting()
+  const token=session
   unsubscribe = onValue(ref(db,'.info/connected'),snapshot=>{
+    if(token!==session)return
     connected = snapshot.val()===true
     if(connected) schedule(0)
-    else waiting()
+    else{
+      stopReports?.()
+      stopReports=null
+      remote=null
+      waiting()
+    }
   })
 })
 $('login').onclick = async ()=>{
@@ -186,6 +220,8 @@ $('login').onclick = async ()=>{
 $('logout').onclick = ()=>signOut(auth)
 $('sync').onclick = ()=>{
   if(running) return
+  stopReports?.()
+  stopReports=null
   remote = null
   schedule(0)
 }

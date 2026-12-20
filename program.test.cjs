@@ -103,3 +103,24 @@ test('Fiecare zi are patru scene distincte, fără duplicate între zile',()=>{
   }
   assert.equal(files.size,120)
 })
+test('Raportul combină două dispozitive, fără dubluri, fără a reîncărca datele primite',()=>{
+  function browser(device){
+    const storage={'maya30:v1:device':device}
+    Object.defineProperty(storage,'getItem',{value:key=>storage[key]??null})
+    const reports=vm.runInNewContext(script('raport')+'\n;reports',{
+      prefix:'maya30:v1:',localStorage:storage,$:()=>({open:false}),tutor:{get:()=>null}
+    })
+    storage['maya30:pareri:1']=JSON.stringify([{zi:1,stare:device,data:'2026-12-20'}])
+    return reports
+  }
+  const a=browser('tablet'),b=browser('laptop')
+  const rows=Object.fromEntries(Object.entries(a.patch({})).map(([key,value])=>[key,{value}]))
+  b.receive(rows,true)
+  b.receive(rows,true)
+  assert.equal(b.exportData().raspunsuri.length,2)
+  assert.deepEqual(Object.keys(b.patch(rows)),['f-laptop-0'])
+  assert.deepEqual(Object.keys(a.patch(rows)),[])
+  b.receive({},false)
+  assert.equal(b.exportData().raspunsuri.length,1)
+  assert.equal(b.exportData().raspunsuri[0].stare,'laptop')
+})

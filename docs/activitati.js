@@ -130,7 +130,10 @@ const activities=(()=>{
       const b=document.createElement('button')
       b.textContent=emotion?option[0]:option
       b.onclick=()=>{
-        if(!emotion)tutor.record(day,money?'finance':'logic',i===answer,index)
+        if(!emotion){
+          tutor.record(day,money?'finance':'logic',i===answer,index)
+          reports.track(day,money?'educație financiară':'logică',prompt,option,options[answer],i===answer,{numar:index+1})
+        }
         if(!emotion && i!==answer){
           b.disabled=true
           $('activityHint').textContent=hint

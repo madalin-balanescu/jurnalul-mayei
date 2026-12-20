@@ -183,6 +183,7 @@ const coaching=(()=>{
       hint='Mai urmărește partea '+(y<goal.top+h*.4?'de sus':y>goal.top+h*.65?'de jos':'din mijloc')+' a literei.'
     }
     tutor.record(day,'letter:'+letter(),!hint)
+    reports.track(day,'scris',letter(),null,letter(),!hint,{stil:hand?'de mână':'de tipar',indiciu:hint||null})
     if(hint){
       visible=true
       showModel()
@@ -203,6 +204,7 @@ const coaching=(()=>{
       b.textContent=value
       b.onclick=()=>{
         tutor.record(day,'read',i===answer,question)
+        reports.track(day,'citire',q,value,options[answer],i===answer,{numar:question+1})
         if(i!==answer){
           b.disabled=true
           $('readFeedback').textContent=hint

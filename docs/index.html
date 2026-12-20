@@ -348,9 +348,9 @@ Albumul meu <span id="score">0</span></button>
 </footer>
 <dialog id="backup" aria-labelledby="cloudTitle">
 <div class="albumTop"><h2 id="cloudTitle">Backup în cloud</h2><button id="closeCloud">Închide</button></div>
-<p>Conectează contul Google al părintelui pentru a salva automat paginile și steluțele în Firebase.</p>
-<p>Pe o tabletă nouă, conectează același cont. Jurnalul recuperează automat paginile lipsă și păstrează ce ai scris deja aici.</p>
-<p id="cloudInfo" role="status">Backupul este oprit. Paginile și steluțele sunt salvate doar în acest browser.</p>
+<p>Conectează contul Google al părintelui pentru a salva paginile, steluțele, feedbackul, rezultatele și greșelile în Firebase.</p>
+<p>Pe laptop, conectează același cont. Așteaptă „Backup ✓”, apoi deschide „Albumul meu” și alege „Exportă raportul”.</p>
+<p id="cloudInfo" role="status">Backupul este oprit. Datele sunt salvate doar în acest browser.</p>
 <div class="row" id="cloudButtons">
 <button class="primary" id="login" disabled>Conectează Google</button>
 <button class="primary" id="sync" hidden>Verifică acum</button>
@@ -364,7 +364,7 @@ Albumul meu <span id="score">0</span></button>
 <button id="allWorks" aria-pressed="true" aria-controls="works">Toate lucrările</button>
 <button id="diaries" aria-pressed="false" aria-controls="book">Jurnalul meu <span id="bookCount"></span></button>
 </div>
-<div class="parentFeedback"><button id="opinionExport">Exportă feedback</button><small id="opinionExportStatus" role="status">Pentru părinți · Răspunsuri salvate doar în acest browser.</small></div>
+<div class="parentFeedback"><button id="opinionExport">Exportă raportul</button><small id="opinionExportStatus" role="status">Raport pentru părinți.</small></div>
 <section id="works">
 <p id="summary"></p>
 <div id="shelf"></div>
@@ -834,6 +834,7 @@ $('leaves').onpointerup = e=>{
   if(Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)*1.5) turnTo(currentEntry-Math.sign(dx))
 }
 function showAlbum(keepView=false){
+  opinions.count()
   if(active || !save()) return
   const resume = keepView===true && !$('book').hidden
   const previousDay = resume ? entries[currentEntry]?.d : null
@@ -969,11 +970,12 @@ async function refresh(){
 <script src="program.js?v=7"></script>
 <script>lessons.push(...curriculum.map(prepareLesson))</script>
 <script src="adaptare.js"></script>
-<script src="aventura.js?v=7"></script>
-<script src="mentor.js"></script>
+<script src="aventura.js?v=8"></script>
+<script src="mentor.js?v=8"></script>
 <script src="bani.js"></script>
-<script src="pareri.js"></script>
-<script src="activitati.js?v=7"></script>
+<script src="raport.js"></script>
+<script src="pareri.js?v=8"></script>
+<script src="activitati.js?v=8"></script>
 <script>
 'use strict'
 if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{})
@@ -991,5 +993,5 @@ window.addEventListener('focus',refresh)
 $('cloud').onclick = ()=>$('backup').showModal()
 $('closeCloud').onclick = ()=>$('backup').close()
 </script>
-<script type="module" src="./backup30.js"></script>
+<script type="module" src="./backup30.js?v=8"></script>
 </html>

@@ -172,15 +172,25 @@ async function test(){
  assert.equal(await page.$eval('#home',el=>el.hidden),false)
  await click('#collection')
  assert.match(await txt('#opinionExport'),/1/)
- const records=await page.evaluate(async()=>{
+ const exported=await page.evaluate(async()=>{
    let file
    const create=URL.createObjectURL
    URL.createObjectURL=blob=>{file=blob;return create.call(URL,blob)}
    document.addEventListener('click',e=>{if(e.target.download)e.preventDefault()},{capture:true})
    $('opinionExport').click()
    URL.createObjectURL=create
-   return JSON.parse(await file.text()).raspunsuri
+   return JSON.parse(await file.text())
  })
+ const records=exported.raspunsuri
+ assert.equal(exported.versiune,2)
+ assert.equal(exported.rezultate[0].celMaiBunCalculDin10,9)
+ assert.equal(exported.testeFinalizate[0].corecteDinPrima,9)
+ assert.equal(exported.testeFinalizate[0].greseli[0].corectata,true)
+ assert.equal(exported.testeFinalizate[1].tip,'recapitulare')
+ assert.ok(exported.greseli.some(e=>e.activitate==='calcul' && e.raspuns===4 && e.asteptat===5))
+ assert.ok(exported.greseli.some(e=>e.activitate==='citire'))
+ assert.ok(exported.incercari.some(e=>e.activitate==='educație financiară'))
+ assert.ok(!exported.incercari.some(e=>e.activitate==='emoții'||e.points))
  assert.equal(records[0].zi,1)
  assert.equal(records[0].stare,'Bucuroasă')
  assert.equal(records[0].mesaj,'Mai multe jocuri.')

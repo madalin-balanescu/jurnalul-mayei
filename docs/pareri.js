@@ -65,24 +65,26 @@ const opinions=(()=>{
       localStorage.setItem(storage,JSON.stringify(data))
       $('opinionBox').close()
       $(draft.moment==='test'?'testOpinion':'lessonOpinion').textContent='Mulțumesc pentru răspuns! ♥'
-      count()
+      reports.changed()
     }catch{
       $('opinionStatus').textContent='Nu am putut salva. Verifică spațiul de pe tabletă și încearcă din nou.'
     }
   }
   function count(){
     try{
-      const n=history().length
-      $('opinionExport').textContent='Exportă feedback ('+n+')'
-      $('opinionExport').disabled=!n
+      const data=reports.exportData()
+      const n=data.raspunsuri.length
+      $('opinionExport').textContent='Exportă raportul · feedback ('+n+')'
+      $('opinionExport').disabled=!n&&!data.rezultate.length&&!data.incercari.length&&!data.testeFinalizate.length
+      $('opinionExportStatus').textContent=data.sursa+' · '+data.rezultate.length+' rezultate · '+data.greseli.length+' încercări greșite cu detalii.'
     }catch{$('opinionExportStatus').textContent='Răspunsurile locale nu sunt disponibile.'}
   }
   $('opinionExport').onclick=()=>{
     try{
-      const data={versiune:1,raspunsuri:history()}
+      const data=reports.exportData()
       const link=document.createElement('a')
       link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}))
-      link.download='Feedback-jurnal-'+new Date().toISOString().slice(0,10)+'.json'
+      link.download='Raport-Maya-'+new Date().toISOString().slice(0,10)+'.json'
       $('album').append(link)
       link.click()
       link.remove()
@@ -92,6 +94,5 @@ const opinions=(()=>{
   }
   $('testOpinion').onclick=()=>open('test')
   $('lessonOpinion').onclick=()=>open('lecție')
-  count()
   return {count}
 })()
