@@ -13,7 +13,7 @@ header,nav,footer,.row,button,label{display:flex;align-items:center;gap:12px}
 header{flex-wrap:wrap}
 header,footer{justify-content:space-between;padding:15px 0}
 h1,h2,p{margin:0}
-h1{font-size:clamp(21px,2.4vw,30px);letter-spacing:-.8px}
+h1{line-height:1.12;font-size:clamp(21px,2.4vw,30px);letter-spacing:-.8px}
 button,select,label{cursor:pointer;font:inherit;color:inherit;border:0;border-radius:14px;background:white;min-height:46px;padding:0 15px;justify-content:center;touch-action:manipulation}
 button:hover:enabled,label:hover{background:#eee9ff}
 button:disabled{opacity:.35;cursor:default}
@@ -21,7 +21,7 @@ button.primary,button.primary:hover{background:var(--purple);color:white;box-sha
 button[aria-pressed=true],label{background:#ede8ff;color:#5835bb}
 svg{display:block;flex:none}
 button svg,label svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#status{color:#247563;font-size:15px}
+#status{display:block;color:#247563;font-size:14px;width:185px;line-height:1.15}
 #status.error{color:#ac303a}
 #hero{position:relative;overflow:hidden;border-radius:24px;background:#ffe9b8;padding:18px 26px;min-height:120px;display:grid;align-content:center}
 #art{position:absolute;height:100%;right:2%;top:0;width:24%}
@@ -93,9 +93,16 @@ dialog::backdrop{background:#21174688}
 #reward .row{justify-content:center;flex-wrap:wrap;margin-top:24px}
 #result{margin-top:10px}
 @media(max-width:600px){
- #status{order:3}
+ #cloud{width:145px}
  dialog{padding:16px}
 }
+#cloud{width:166px;font-size:15px;gap:7px;color:#513599;padding:0 12px}
+#cloud[data-state="ok"]{background:#d6f5eb;color:#12644e}
+#cloud[data-state="wait"]{background:#fff0c8;color:#714600}
+#backup{width:min(94%,510px)}
+#backup p{margin:14px 0;font-size:16px}
+#cloudInfo{padding:14px;background:white;border-radius:12px}
+#cloudButtons{flex-wrap:wrap}
 </style>
 <main>
 <header>
@@ -108,8 +115,11 @@ dialog::backdrop{background:#21174688}
 <path d="M3 11h6M3 21h6M3 31h6" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
 <path fill="#ffda59" d="M26 10l3 7 8 1-6 6 2 8-7-4-7 4 1-8-5-6 8-1z"/>
 </g></svg>
-<h1>Jurnalul Mayei</h1></div>
-<span id="status" role="status"></span>
+<div><h1>Jurnalul Mayei</h1>
+<span id="status" role="status"></span></div></div>
+<button id="cloud" aria-haspopup="dialog">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18H6a5 5 0 0 1-.7-10 7 7 0 0 1 13.4 1A4.5 4.5 0 0 1 18 18h-1M12 21V10m-4 4 4-4 4 4"/></svg>
+<span id="cloudLabel">Backup</span></button>
 <button id="collection" aria-haspopup="dialog">
 <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="M4 18l5-5 3 3 5-6 4 5"/></svg>
 Albumul meu <span id="score">0</span></button>
@@ -156,6 +166,17 @@ Albumul meu <span id="score">0</span></button>
 <div class="row" id="progress"></div>
 <button class="primary" id="next"></button>
 </footer>
+<dialog id="backup" aria-labelledby="cloudTitle">
+<div class="albumTop"><h2 id="cloudTitle">Backup în cloud</h2><button id="closeCloud">Închide</button></div>
+<p>Conectează contul Google al părintelui pentru a salva automat desenele și steluțele în Firebase.</p>
+<p>Pe o tabletă nouă, conectează același cont. Jurnalul recuperează automat paginile lipsă și păstrează ce ai desenat deja aici.</p>
+<p id="cloudInfo" role="status">Backupul este oprit. Desenele și steluțele sunt salvate doar în acest browser.</p>
+<div class="row" id="cloudButtons">
+<button class="primary" id="login" disabled>Conectează Google</button>
+<button class="primary" id="sync" hidden>Verifică acum</button>
+<button id="logout" hidden>Deconectare</button>
+</div>
+</dialog>
 </main>
 <dialog id="album" aria-labelledby="albumTitle">
 <div class="row albumTop"><h2 id="albumTitle">Albumul meu</h2><button class="primary" id="closeAlbum" autofocus>Înapoi la jurnal</button></div>
@@ -202,6 +223,7 @@ function save(){
   try{
     localStorage.setItem(key(),JSON.stringify(strokes))
     dirty = false
+    window.dispatchEvent(new Event('journalchange'))
     statusMessage('✓ Salvat pe dispozitiv')
     return true
   }catch{
@@ -338,6 +360,7 @@ $('next').onclick = () => {
     }
     const already = earned(day)
     localStorage.setItem(prefix+'star:'+day,'1')
+    window.dispatchEvent(new Event('journalchange'))
     menu()
     $('result').textContent = already
       ? 'Ai deja steluța pentru această lecție. O găsești în albumul tău.'
@@ -451,5 +474,8 @@ else openPage(0,0)
 refresh()
 setInterval(refresh,60000)
 window.addEventListener('focus',refresh)
+$('cloud').onclick = ()=>$('backup').showModal()
+$('closeCloud').onclick = ()=>$('backup').close()
 </script>
+<script type="module" src="./backup.js"></script>
 </html>
