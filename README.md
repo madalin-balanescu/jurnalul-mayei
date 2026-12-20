@@ -77,9 +77,11 @@ Dacă Mira a citit greșit, corectează în casetă textul ca să corespundă ex
 ## Memoria Mirei pe tabletă și pe laptop
 
 1. Deschide versiunea actualizată pe tabletă și conectează contul Google autorizat din „Backup”. Așteaptă „Backup ✓”. La prima sincronizare, exemplele vechi confirmate se importă din browser. Pentru acestea există doar o reprezentare redusă, fără fotografia originală a rândului.
-2. Pe laptop, conectează același cont și deschide „Backup” → „Memoria Mirei”. Alege „De verificat”. Fiecare citire nouă a scrisului liber include rândul decupat din pagină, prima transcriere, textul afișat și eventualele confirmări. Rândul este disponibil chiar dacă Maya a închis fereastra fără să confirme.
+2. Pe laptop, conectează același cont și deschide „Backup” → „Memoria Mirei”. Alege „Citiri nesigure” pentru prioritate sau „De verificat” pentru toate rândurile fără revizuirea părintelui. Fiecare citire nouă a scrisului liber include rândul decupat din pagină, prima transcriere, textul afișat și eventualele confirmări. Rândul este disponibil chiar dacă Maya a închis fereastra fără să confirme.
 3. Scrie exact ce vezi în imagine și apasă „Confirmă” sau „Salvează corectura”. Pentru o eroare din exercițiu, lasă cuvântul scris de Maya în transcriere. Modificările afectează recunoașterea viitoare. Pagina și calificativul rămân intacte.
 4. Lasă site-ul deschis până la confirmarea sincronizării. Corecturile se aplică automat la următoarea citire pe tabletă. Dacă tableta este offline, primește schimbările la reconectare, cu jurnalul deschis. Poți relua verificarea din „Backup” → „Verifică acum”.
+
+Filtrul „Citiri nesigure” folosește regula aplicată la prima citire a Mirei. Primele sunt rândurile fără transcriere. Urmează citirile cu un scor sub 78% pe care memoria personalizată nu le-a schimbat, de la scorul cel mai mic în sus. Procentul descrie încrederea recunoașterii. Exemplele vechi fără scor și cu text rămân la „De verificat”. Confirmarea în exercițiu păstrează rândul în lista prioritară până la verificarea părintelui. După salvare, rândul trece în „Revizuite de părinte”. Filtrul nu limitează exportul.
 
 Firebase păstrează rândurile și etichetele la `journal/31001:0`, sub aceleași reguli de acces ale părintelui ca paginile. Rândurile, confirmările și revizuirile au chei separate. Pentru același rând, revizuirea părintelui are prioritate față de confirmarea din exercițiu. Dacă două dispozitive modifică simultan aceeași revizuire, rămâne ultima salvare primită de server. Evită să modifici același rând în două ferestre.
 

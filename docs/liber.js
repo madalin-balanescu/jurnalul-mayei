@@ -160,7 +160,7 @@ const handwriting=(()=>{
     const text=rows.map(r=>r.value).join(' ').trim()
     const first=rows[0]
     const tip=(text,box=first.box)=>({text,box,state:'uncertain'})
-    const uncertain=rows.find(r=>!r.value || (!r.confirmed && !r.learned && r.score<.78))
+    const uncertain=rows.find(r=>inkMemory.uncertain(r.value,r.score,r.learned||r.confirmed))
     if(uncertain)return tip('Nu sunt sigură că am citit bine. Verifică rândul împreună cu mine.',uncertain.box)
     if(/^\p{Ll}/u.test(text))return tip('Începe propoziția cu literă mare.')
     if(expected){

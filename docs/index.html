@@ -178,7 +178,7 @@ dialog::backdrop{background:#21174688}
 #artChoices label:has(:checked){border-color:#7951db}
 #artChoices canvas{grid-column:1/-1;width:100%;height:auto;max-height:140px;object-fit:contain}
 </style>
-<link rel="stylesheet" href="aventura.css?v=13">
+<link rel="stylesheet" href="aventura.css?v=14">
 <main>
 <header>
 <div class="row">
@@ -398,8 +398,9 @@ Albumul meu <span id="score">0</span></button>
 <dialog id="memoryPanel" aria-labelledby="memoryTitle">
 <div class="albumTop"><h2 id="memoryTitle">Memoria Mirei</h2><button id="memoryBack">Înapoi</button></div>
 <p>Compară transcrierea cu scrisul Mayei. Păstrează chiar și greșelile din caiet. Corectura o ajută pe Mira să citească și nu modifică pagina.</p>
-<div class="row"><select id="memoryFilter" aria-label="Rânduri"><option value="all">Toate rândurile</option><option value="new">De verificat</option><option value="done">Revizuite de părinte</option></select>
+<div class="row"><select id="memoryFilter" aria-label="Rânduri"><option value="all">Toate rândurile</option><option id="uncertainOption" value="uncertain">Citiri nesigure</option><option value="new">De verificat</option><option value="done">Revizuite de părinte</option></select>
 <button id="memoryRefresh" hidden>Actualizează lista</button></div>
+<p id="memoryHint" hidden></p>
 <p id="memoryStatus" role="status"></p><div id="memoryList"></div>
 <button id="memoryMore" hidden>Mai multe rânduri</button>
 </dialog>
@@ -1027,8 +1028,8 @@ async function refresh(){
 <script src="raport.js?v=13"></script>
 <script src="cifre.js"></script>
 <script src="recunoastere.js"></script>
-<script src="memorie.js?v=13"></script>
-<script src="liber.js?v=12"></script>
+<script src="memorie.js?v=14"></script>
+<script src="liber.js?v=14"></script>
 <script src="mira.js?v=11"></script>
 <script src="pareri.js?v=13"></script>
 <script src="activitati.js?v=8"></script>

@@ -179,3 +179,15 @@ test('Raportul păstrează inclusiv rândurile neconfirmate și exemplele peste 
   memory.disconnect()
   assert.equal(memory.exportData(),null)
 })
+
+test('Citirea nesigură folosește un prag strict și ține cont de personalizare',()=>{
+  const uncertain=vm.runInNewContext(script('memorie')+'\n;inkMemory.uncertain',{
+    location:{protocol:'https:'},trial:false,$:()=>({})
+  })
+  assert.equal(uncertain('Mira',.77999,false),true)
+  assert.equal(uncertain('Mira',.78,false),false)
+  assert.equal(uncertain('Mira',.42,true),false)
+  assert.equal(uncertain('Mira',null,false),false)
+  assert.equal(uncertain('Mira',undefined,false),false)
+  assert.equal(uncertain('  ',.9,false),true)
+})

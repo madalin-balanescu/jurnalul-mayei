@@ -89,10 +89,20 @@ const inkMemory=(()=>{
       else render()
     }
   }
+  // Use the same decision for the first reading and for later parent review.
+  const confidenceLimit=.78
+  function uncertain(value,score,learned){
+    return !value?.trim() || (!learned && Number.isFinite(score) && score>=0 && score<confidenceLimit)
+  }
+  function priority(row){
+    return !row.parent && !row.legacy && uncertain(row.shown,row.score,row.shown!==row.raw)
+  }
   function status(){
     const count=entries.filter(e=>!e.parent).length
+    const flagged=entries.filter(priority).length
+    $('uncertainOption').textContent='Citiri nesigure ('+flagged+')'
     $('reviewInk').textContent='Memoria Mirei · '+count+' de verificat'
-    $('memoryStatus').textContent=entries.length+' exemple · '+count+' de verificat. '+
+    $('memoryStatus').textContent=entries.length+' exemple · '+count+' de verificat · '+flagged+' citiri nesigure. '+
       (!online?'Fără conexiune. Retrimit automat când revine internetul.':
         Object.keys(pending()).length?'Modificări în așteptare.':'Sincronizat cu Firebase.')
   }
@@ -211,14 +221,29 @@ const inkMemory=(()=>{
       }catch{source.textContent='Spațiu insuficient. Corectura nu a fost salvată.'}
     }
     controls.append(input,button)
-    block.append(title,preview(row),source,controls)
+    block.append(title)
+    if(priority(row)){
+      const badge=document.createElement('span')
+      badge.className='readingFlag'
+      const percent=Math.floor(row.score*1000)/10
+      badge.textContent=row.shown?.trim()?'Citire nesigură · '+percent.toLocaleString('ro-RO')+'% încredere':'Fără transcriere'
+      block.append(badge)
+    }
+    block.append(preview(row),source,controls)
     return block
   }
   function render(){
     const filter=$('memoryFilter').value
-    const list=entries.filter(e=>filter==='all'||(filter==='done')===!!e.parent)
+    const flagged=filter==='uncertain'
+    const list=flagged?entries.filter(priority):entries.filter(e=>filter==='all'||(filter==='done')===!!e.parent)
+    if(flagged){
+      const rank=row=>row.shown?.trim()?row.score:-1
+      list.sort((a,b)=>rank(a)-rank(b))
+      $('memoryHint').textContent='Întâi apar rândurile fără transcriere, apoi citirile sub '+Math.round(confidenceLimit*100)+'% încredere, în ordine crescătoare. Scorul se referă la citirea Mirei.'
+    }
+    $('memoryHint').hidden=!flagged
     $('memoryList').replaceChildren(...list.slice(0,limit).map(card))
-    if(!list.length)$('memoryList').textContent='Nu sunt rânduri în această listă.'
+    if(!list.length)$('memoryList').textContent=flagged?'Nu mai ai citiri nesigure de verificat.':'Nu sunt rânduri în această listă.'
     $('memoryMore').hidden=list.length<=limit
     $('memoryRefresh').hidden=true
   }
@@ -265,5 +290,5 @@ const inkMemory=(()=>{
     clearJournal(localStorage)
     location.reload()
   }
-  return {summary,exportData,capture,confirmRows,receive,pending,acknowledge,offline,disconnect}
+  return {uncertain,summary,exportData,capture,confirmRows,receive,pending,acknowledge,offline,disconnect}
 })()
