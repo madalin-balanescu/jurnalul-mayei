@@ -59,7 +59,7 @@ function restore(records){
     if(redraw) openPage(day,page)
     if($('album').open){
       $('album').close()
-      showAlbum()
+      showAlbum(true)
     }
   }
 }
