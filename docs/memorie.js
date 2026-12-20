@@ -4,7 +4,7 @@ const inkMemory=(()=>{
   const portable=location.protocol==='file:'
   let incoming={},authorized=false,online=false,limit=10,entries=[]
   const panel=$('memoryPanel')
-  let analysis,rendered
+  let analysis,rendered,historyId
   function statistics(){
     return analysis??=readingStats.analyze(entries)
   }
@@ -20,12 +20,21 @@ const inkMemory=(()=>{
     notify()
   }
   function pending(){
-    const values={}
+    const values={},latest=new Map()
     for(const k of Object.keys(localStorage)){
       if(!k.startsWith(outbox))continue
       const id=k.slice(outbox.length)
-      if(/^[sap]-[a-f0-9-]{36}$/.test(id))values[id]=localStorage.getItem(k)
+      if(!/^[saph]-[a-f0-9-]{36}$/.test(id))continue
+      values[id]=localStorage.getItem(k)
+      if(!id.startsWith('h-'))continue
+      const version=parse(values[id])
+      if(!version || version.archived || !/^[a-f0-9-]{36}$/.test(version.sample))continue
+      const last=latest.get(version.sample)
+      if(!last || version.at>last.at || (version.at===last.at && version.nonce>last.nonce))
+        latest.set(version.sample,version)
     }
+    // Send all offline edits and the current label in the same Firebase update.
+    for(const [sample,version] of latest)values['p-'+sample]=JSON.stringify(version)
     return values
   }
   function valid(e){
@@ -63,6 +72,14 @@ const inkMemory=(()=>{
     const local=pending()
     const value=k=>parse(local[k]??incoming[k]?.value)
     const all=new Set([...Object.keys(incoming),...Object.keys(local)])
+    const history=new Map()
+    for(const key of all){
+      if(!key.startsWith('h-'))continue
+      const revision=value(key)
+      if(!revision?.sample || !revision.text || key!=='h-'+revision.nonce)continue
+      if(!history.has(revision.sample))history.set(revision.sample,new Map())
+      history.get(revision.sample).set(revision.nonce,revision)
+    }
     entries=[]
     for(const key of all){
       if(!key.startsWith('s-'))continue
@@ -73,7 +90,11 @@ const inkMemory=(()=>{
       const text=parent?.text||child?.text||(sample.legacy?sample.shown:'')
       const approval=parent?'p-'+id:child?'a-'+id:key
       const reviewedAt=parent && !local['p-'+id]?incoming['p-'+id]?.time:null
-      entries.push({...sample,id,parent,child,text,reviewedAt,time:local[approval]?Date.now():incoming[approval]?.time||0})
+      const byVersion=history.get(id)||new Map()
+      if(parent)byVersion.set(parent.nonce,{...parent,at:parent.at??reviewedAt})
+      const revisions=[...byVersion.values()].sort((a,b)=>
+        Number(b.nonce===parent?.nonce)-Number(a.nonce===parent?.nonce) || b.at-a.at)
+      entries.push({...sample,id,parent,child,text,revisions,reviewedAt,time:local[approval]?Date.now():incoming[approval]?.time||0})
     }
     entries.sort((a,b)=>b.created-a.created)
     analysis=null
@@ -96,6 +117,7 @@ const inkMemory=(()=>{
     if(list.length)localStorage.setItem(profile,JSON.stringify(list))
     else localStorage.removeItem(profile)
     status()
+    if(historyId)renderHistory()
     if($('album').open)opinions.count()
     if(panel.open){
       if(panel.querySelector('[data-draft]'))$('memoryRefresh').hidden=false
@@ -119,6 +141,8 @@ const inkMemory=(()=>{
       $('confusionFeedback').textContent=!online?'Corectură salvată local. O trimit la reconectare.':
         Object.keys(pending()).length?'Corectură salvată local. Se sincronizează…':'Corectură sincronizată. Memoria și statisticile sunt actualizate.'
     }
+    if(historyId)$('revisionSync').textContent=!online?'Offline · Modificările se trimit la reconectare.':
+      Object.keys(pending()).length?'Salvat local · Se sincronizează…':'Sincronizat cu Firebase.'
     $('memoryStatus').textContent=entries.length+' exemple · '+count+' de verificat · '+flagged+' citiri nesigure. '+
       (!online?'Fără conexiune. Retrimit automat când revine internetul.':
         Object.keys(pending()).length?'Modificări în așteptare.':'Sincronizat cu Firebase.')
@@ -136,6 +160,7 @@ const inkMemory=(()=>{
     if($('album').open)opinions.count()
   }
   function disconnect(){
+    if(historyId)closeHistory()
     incoming={}
     if(authorized){
       try{rebuild()}catch{localStorage.removeItem(profile)}
@@ -208,15 +233,100 @@ const inkMemory=(()=>{
     })
     return {...stats,statistici:statistics(),exemple}
   }
-  function saveReview(row,value){
+  function saveReview(row,value,restoredFrom=null){
     const text=value.normalize('NFC').replace(/\s+/gu,' ').trim()
     if(!text)return 'Scrie transcrierea înainte de a salva.'
     if(!authorized)return 'Reconectează contul părintelui.'
     const current=entries.find(r=>r.id===row.id)
     if(!current || current.parent?.nonce!==row.parent?.nonce)
       return 'Transcrierea s-a schimbat pe alt dispozitiv. Copiază textul tău și redeschide rândul pentru a compara.'
-    try{queue('p-'+row.id,{text,nonce:crypto.randomUUID()})}
+    if(text===current.parent?.text)return
+    try{
+      const prior=current.revisions[0]
+      // Preserve the last label written by a client without version history.
+      if(prior && !incoming['h-'+prior.nonce] && !localStorage.getItem(outbox+'h-'+prior.nonce)){
+        const nonce=prior.nonce||crypto.randomUUID()
+        queue('h-'+nonce,{...prior,nonce,sample:row.id,archived:true})
+      }
+      const nonce=crypto.randomUUID()
+      const at=Math.max(Date.now(),(prior?.at||0)+1)
+      queue('h-'+nonce,{sample:row.id,nonce,text,at,restoredFrom,
+        before:current.text||current.shown,previous:prior?.nonce||null})
+      localStorage.removeItem(outbox+'p-'+row.id)
+    }
     catch{return 'Spațiu insuficient. Corectura nu a fost salvată.'}
+  }
+  function historyButton(row){
+    const button=document.createElement('button')
+    button.className='revisionButton'
+    button.textContent='Istoric ('+row.revisions.length+')'
+    button.setAttribute('aria-haspopup','dialog')
+    button.onclick=()=>{
+      historyId=row.id
+      $('revisionNotice').textContent=''
+      renderHistory()
+      status()
+      $('revisionHistory').showModal()
+      $('revisionHistory').scrollTop=0
+    }
+    return button
+  }
+  function closeHistory(){
+    historyId=null
+    $('revisionHistory').close()
+    $('revisionList').replaceChildren()
+    $('revisionOriginal').replaceChildren()
+    $('revisionNotice').textContent=$('revisionSync').textContent=''
+  }
+  $('revisionClose').onclick=closeHistory
+  $('revisionHistory').onclose=()=>{if(!$('revisionHistory').open && historyId)closeHistory()}
+  function renderHistory(){
+    const row=entries.find(e=>e.id===historyId)
+    if(!row?.parent)return closeHistory()
+    const original=document.createElement('strong')
+    original.textContent=row.legacy?'Exemplu vechi · imagine redusă':
+      'Ziua '+row.day+' · '+(row.diary?'Jurnalul meu':'Scriu')+' · Rândul '+row.number
+    const reading=document.createElement('p')
+    reading.textContent='Mira a citit „'+(row.shown||'…')+'”.'
+    $('revisionOriginal').replaceChildren(original,preview(row),reading)
+    const list=$('revisionList')
+    list.replaceChildren()
+    const versions=row.revisions.slice()
+    if(row.shown?.trim())versions.push({text:row.shown,initial:true,at:row.legacy?null:row.created})
+    for(const [i,v] of versions.entries()){
+      const card=document.createElement('section')
+      const title=document.createElement('strong'),when=document.createElement('small')
+      title.textContent=v.initial?'Textul afișat de Mira':v.restoredFrom?'Revenire':v.archived||v.before===undefined?'Transcriere salvată':
+        v.text===v.before?'Confirmare':'Corectură'
+      if(!i){
+        title.textContent+=' · Versiunea activă'
+        card.className='activeRevision'
+      }
+      when.textContent=v.at?new Date(v.at).toLocaleString('ro-RO'):'Data nu este disponibilă'
+      card.append(title,when)
+      if(v.before && v.before!==v.text){
+        const previous=document.createElement('p')
+        previous.textContent='Înainte · '+v.before
+        card.append(previous)
+      }
+      const text=document.createElement('p')
+      text.className='revisionText'
+      text.textContent=v.text
+      card.append(text)
+      if(v.text!==row.parent.text){
+        const restore=document.createElement('button')
+        restore.textContent='Revino la această versiune'
+        restore.onclick=()=>{
+          if(!confirm('Revii la „'+v.text+'”? Versiunea actuală rămâne în istoric.'))return
+          const error=saveReview(row,v.text,v.initial?'initial':v.nonce)
+          if(!error)rebuild()
+          $('revisionNotice').textContent=error||'Am restaurat transcrierea și am actualizat memoria și statisticile.'
+          $('revisionHistory').scrollTop=0
+        }
+        card.append(restore)
+      }
+      list.append(card)
+    }
   }
   function exampleEditor(row){
     const edit=document.createElement('button')
@@ -267,7 +377,10 @@ const inkMemory=(()=>{
       input.focus()
     }
     edit.dataset.id=row.id
-    return edit
+    const actions=document.createElement('div')
+    actions.className='revisionActions'
+    actions.append(edit,historyButton(row))
+    return actions
   }
   function card(row){
     const block=document.createElement('article')
@@ -309,12 +422,22 @@ const inkMemory=(()=>{
       block.append(badge)
     }
     block.append(preview(row),source,controls)
+    if(row.parent){
+      const history=historyButton(row)
+      input.addEventListener('input',()=>{history.disabled=input.value!==row.text})
+      block.append(history)
+    }
     return block
   }
   function render(){
     const filter=$('memoryFilter').value
     const flagged=filter==='uncertain'
-    const list=flagged?entries.filter(priority):entries.filter(e=>filter==='all'||(filter==='done')===!!e.parent)
+    const list=entries.filter(row=>{
+      if(flagged)return priority(row)
+      if(filter==='changes')return row.parent && (row.revisions.length>1 || row.parent.text!==row.shown || (row.parent.before && row.parent.before!==row.parent.text))
+      return filter==='all'||(filter==='done')===!!row.parent
+    })
+    if(filter==='changes')list.sort((a,b)=>b.revisions[0].at-a.revisions[0].at)
     if(flagged){
       const rank=row=>row.shown?.trim()?row.score:-1
       list.sort((a,b)=>rank(a)-rank(b))

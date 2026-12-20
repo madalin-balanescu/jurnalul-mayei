@@ -254,3 +254,31 @@ test('Confuzii · distinge omisiunile de adaosuri în texte cu diacritice',()=>{
   assert.equal(extra.left,3)
   assert.equal(extra.right,null)
 })
+
+test('Istoric · trimite toate reviziile offline și păstrează o editare făcută în timpul sincronizării',()=>{
+  const storage={
+    getItem(k){return this[k]??null},
+    setItem(k,v){this[k]=v},
+    removeItem(k){delete this[k]}
+  }
+  const memory=vm.runInNewContext(script('memorie')+'\n;inkMemory',{
+    location:{protocol:'https:'},trial:false,localStorage:storage,$:()=>({})
+  })
+  const sample='00000000-0000-4000-8000-000000000001'
+  function add(text,at,archived=false){
+    const nonce=sample.slice(0,-1)+at
+    storage.setItem('maya30:ink:h-'+nonce,JSON.stringify({sample,text,nonce,at,archived}))
+  }
+  add('Maia',2)
+  add('Mara',1,true)
+  const sent=memory.pending()
+  assert.equal(Object.keys(sent).length,3)
+  assert.equal(JSON.parse(sent['p-'+sample]).text,'Maia')
+  add('Mira',3)
+  assert.equal(Object.keys(memory.pending()).length,4)
+  memory.acknowledge(sent)
+  assert.equal(JSON.parse(memory.pending()['p-'+sample]).text,'Mira')
+  assert.equal(Object.keys(memory.pending()).length,2)
+  memory.acknowledge(memory.pending())
+  assert.equal(Object.keys(memory.pending()).length,0)
+})

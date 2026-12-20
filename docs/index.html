@@ -178,7 +178,7 @@ dialog::backdrop{background:#21174688}
 #artChoices label:has(:checked){border-color:#7951db}
 #artChoices canvas{grid-column:1/-1;width:100%;height:auto;max-height:140px;object-fit:contain}
 </style>
-<link rel="stylesheet" href="aventura.css?v=17">
+<link rel="stylesheet" href="aventura.css?v=18">
 <main>
 <header>
 <div class="row">
@@ -399,7 +399,7 @@ Albumul meu <span id="score">0</span></button>
 <div class="row albumTop"><h2 id="memoryTitle">Memoria Mirei</h2><button id="memoryBack">Înapoi</button></div>
 <p>Compară transcrierea cu scrisul Mayei. Păstrează chiar și greșelile din caiet. Corectura o ajută pe Mira să citească și nu modifică pagina.</p>
 <details id="memoryStats"><summary>Statistici de recunoaștere</summary><div id="statBody"></div></details>
-<div class="row"><select id="memoryFilter" aria-label="Rânduri"><option value="all">Toate rândurile</option><option id="uncertainOption" value="uncertain">Citiri nesigure</option><option value="new">De verificat</option><option value="done">Revizuite de părinte</option></select>
+<div class="row"><select id="memoryFilter" aria-label="Rânduri"><option value="all">Toate rândurile</option><option id="uncertainOption" value="uncertain">Citiri nesigure</option><option value="new">De verificat</option><option value="done">Revizuite de părinte</option><option value="changes">Cu modificări</option></select>
 <button id="memoryRefresh" hidden>Actualizează lista</button></div>
 <p id="memoryHint" hidden></p>
 <p id="memoryStatus" role="status"></p><div id="memoryList"></div>
@@ -411,6 +411,13 @@ Albumul meu <span id="score">0</span></button>
 <div id="confusionFeedback" role="status" tabindex="-1"></div>
 <div id="confusionRows"></div>
 <button id="confusionMore" hidden>Mai multe rânduri</button>
+</dialog>
+<dialog id="revisionHistory" aria-labelledby="revisionTitle">
+<div class="row albumTop"><h2 id="revisionTitle">Istoricul corecturilor</h2><button id="revisionClose" autofocus>Înapoi</button></div>
+<div id="revisionOriginal"></div>
+<p id="revisionSync"></p>
+<div id="revisionNotice" role="status"></div>
+<div id="revisionList"></div>
 </dialog>
 <dialog id="album" aria-labelledby="albumTitle">
 <div class="row albumTop"><h2 id="albumTitle">Albumul meu</h2><button class="primary" id="closeAlbum" autofocus>Înapoi la jurnal</button></div>
@@ -1037,7 +1044,7 @@ async function refresh(){
 <script src="cifre.js"></script>
 <script src="recunoastere.js"></script>
 <script src="statistici.js?v=17"></script>
-<script src="memorie.js?v=17"></script>
+<script src="memorie.js?v=18"></script>
 <script src="liber.js?v=14"></script>
 <script src="mira.js?v=11"></script>
 <script src="pareri.js?v=13"></script>

@@ -329,3 +329,16 @@ button:focus-visible,select:focus-visible{outline:4px solid #1963bb;outline-offs
  .statBars b:first-of-type{grid-row:1}
  .statBars b:last-of-type{grid-row:3}
 }
+.revisionButton{background:#eee9ff;color:#52399a;margin-top:12px}
+.revisionActions{display:flex;flex-wrap:wrap;gap:10px}
+.revisionActions form{width:100%}
+#confusionRows:has(form) .revisionButton{display:none}
+#revisionHistory{width:min(94%,760px);overflow-wrap:anywhere}
+#revisionOriginal,#revisionList section{margin-top:14px;border-radius:16px;background:white;padding:16px}
+#revisionOriginal img,#revisionOriginal canvas{display:block;max-width:100%;height:auto;max-height:120px;margin:12px 0}
+#revisionSync,#revisionList small{display:block;margin-top:8px;color:#544f70;font-size:15px}
+#revisionNotice:not(:empty){padding:12px;background:#fff0c8;color:#714600;margin-top:10px;border-radius:12px}
+#revisionList .activeRevision{border:2px solid #16836f;background:#effdf8}
+#revisionList p{margin:8px 0;line-height:1.45;color:#544f70}
+#revisionList .revisionText{color:#29254d;font-size:20px}
+#revisionList button{background:#eee9ff;color:#52399a}

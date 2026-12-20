@@ -87,12 +87,20 @@ Firebase păstrează rândurile și etichetele la `journal/31001:0`, sub acelea�
 
 Pe site, rândurile citite fără ghid se păstrează local până la activarea Backup și confirmarea trimiterii. Profilul activ din browser (`maya-handwriting-v1`) folosește până la 200 de exemple confirmate, cu prioritate pentru cele revizuite de părinte. Raportul poate include istoricul Firebase dincolo de acest plafon. „Șterg exemplele locale” golește profilul de recunoaștere local. La sincronizare, istoricul și confirmările în așteptare pot reface profilul.
 
+## Istoricul corecturilor
+
+În „Backup” → „Memoria Mirei”, alege „Cu modificări” pentru a găsi mai întâi rândurile modificate recent. „Revizuite de părinte” include și confirmările fără modificare. Apasă „Istoric” sub un rând sau în exemplele din „Statistici de recunoaștere”. Numărul de pe buton indică versiunile salvate de părinte. Textul afișat inițial de Mira apare separat când este disponibil.
+
+Verifică imaginea, data, textul anterior și transcrierea activă marcată cu verde. Apasă „Revino la această versiune” și confirmă. Revenirea adaugă o versiune nouă. Poți reveni ulterior și la versiunea pe care tocmai ai înlocuit-o. Salvarea aceluiași text nu adaugă o versiune. Memoria, statisticile și următorul raport folosesc transcrierea activă. Raportul JSON nu include variantele înlocuite.
+
+Actualizează site-ul pe ambele dispozitive. Pentru rândurile anterioare actualizării este disponibilă ultima transcriere păstrată. Corecturile deja suprascrise nu pot fi recuperate. De acum, fiecare revizuire are o cheie proprie în `journal/31001:0`. La reconectare, toate revizuirile în așteptare și transcrierea curentă se trimit împreună. Lasă pagina deschisă până apare „Sincronizat cu Firebase”. O resetare locală înainte de sincronizare șterge și versiunile încă netrimise.
+
 ## Statistici de recunoaștere
 
 Pe laptop, deschide „Backup” → „Memoria Mirei” → „Statistici de recunoaștere”. Sunt incluse toate citirile datate revizuite de părinte, indiferent de filtrul listei. Citirile repetate se numără separat. Importurile vechi și confirmările făcute doar în exercițiu nu sunt luate în calcul.
 
 - „Rânduri citite exact” compară prima citire și textul afișat cu ultima transcriere salvată de părinte. Se păstrează majusculele, cifrele, diacriticele și punctuația. Spațiile repetate și variantele românești cu sedilă se normalizează. Diferența în puncte procentuale (pp) măsoară schimbarea pe aceleași rânduri.
-- „Citiri după corecturile tale” restrânge comparația la rânduri citite după ce Firebase a înregistrat o corectură la un alt rând. Se folosește ultima revizuire disponibilă pentru fiecare rând. Salvarea în Firebase nu garantează că tableta primise deja actualizarea. Rezultatul descrie efectul observat al personalizării, fără a atribui progresul unei anumite corecturi.
+- „Citiri după corecturile tale” restrânge comparația la rânduri citite după ce Firebase a înregistrat o corectură la un alt rând. Se folosește revizuirea activă pentru fiecare rând, inclusiv după o revenire. Salvarea în Firebase nu garantează că tableta primise deja actualizarea. Rezultatul descrie efectul observat al personalizării, fără a atribui progresul unei anumite corecturi.
 - Graficul grupează citirile după săptămâna în care s-au făcut, începând de luni, ora României. Compară și ultimele două săptămâni cu date. Pentru o estimare mai reprezentativă, verifică și exemple aparent corecte. Dacă alegi doar citiri nesigure, procentul poate subestima precizia pe toate rândurile.
 - Topurile arată cele mai frecvente cinci perechi pentru fiecare categorie, de la citirea Mirei la transcrierea părintelui. Cuvintele se aliniază înainte de compararea literelor. Un cuvânt întreg omis contează o dată la cuvinte. Simbolul ∅ indică text lipsă. Numerele și punctuația nu intră în topuri.
 
