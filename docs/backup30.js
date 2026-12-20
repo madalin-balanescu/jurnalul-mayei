@@ -16,6 +16,26 @@ let connected = false, running = false, pending = false, timer, unsubscribe
 let remote = null, restored = 0, session = 0, queuedAt = 0
 const validKey = /^(star|\d+):\d+$/
 
+// Firebase accepts only numeric page keys and star:<number>.
+// Reserve a separate day range for this edition, including its stars.
+const editionBase = 30000
+function cloudKey(id){
+  const [a,b]=id.split(':')
+  return a==='star'?'star:'+(editionBase+Number(b)):(editionBase+Number(a))+':'+b
+}
+function editionRecords(snapshot){
+  const records={}
+  for(const [id,versions] of Object.entries(snapshot)){
+    if(!validKey.test(id))continue
+    const [a,b]=id.split(':')
+    const d=Number(a==='star'?b:a)-editionBase
+    if(d<0 || d>=lessons.length)continue
+    const local=a==='star'?'star:'+d:d+':'+b
+    if(cloudKey(local)===id)records[local]=versions
+  }
+  return records
+}
+
 function display(label,info,state='wait'){
   $('cloudLabel').textContent = label
   $('cloudInfo').textContent = info
@@ -89,7 +109,7 @@ async function sync(){
       const snapshot = await get(journal)
       if(current!==session) return
       if(active || dirty) return schedule()
-      const records = snapshot.val() || {}
+      const records = editionRecords(snapshot.val() || {})
       restore(records)
       remote = records
     }
@@ -97,7 +117,9 @@ async function sync(){
     localStorage.setItem(prefix+'device',device)
     const patch = changes(device)
     if(Object.keys(patch).length){
-      await update(journal,patch)
+      const outgoing = {}
+      for(const [id,entry] of Object.entries(patch)) outgoing[cloudKey(id.split('/')[0])+'/'+device]=entry
+      await update(journal,outgoing)
       if(current!==session) return
       for(const [path,entry] of Object.entries(patch)){
         const [id] = path.split('/')

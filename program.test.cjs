@@ -1,0 +1,73 @@
+const test=require('node:test')
+const assert=require('node:assert/strict')
+const fs=require('node:fs')
+const vm=require('node:vm')
+const script=name=>fs.readFileSync(__dirname+'/docs/'+name+'.js','utf8')
+function setup(data=new Map()){
+  const localStorage={getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v)}
+  return vm.runInNewContext(['exercitii','program','adaptare'].map(script).join('\n;\n')+'\n;({curriculum,tutor})',{localStorage})
+}
+test('30 de zile, câte 10 calcule și două seturi de câte 5',()=>{
+  const {curriculum,tutor}=setup()
+  assert.equal(new Set(curriculum.map(l=>l.title)).size,27)
+  for(const l of curriculum){
+    assert.ok(l.result>=0 && l.result<=20)
+    assert.equal(l.reading[1][1][l.reading[1][2]],l.word)
+    assert.ok(l.face>=0 && l.face<=3)
+  }
+  for(let d=0;d<30;d++){
+    const rows=[...tutor.plan(d),...tutor.extras(d,0),...tutor.extras(d,1)]
+    assert.equal(rows.length,20)
+    assert.equal(new Set(rows.map(r=>r[0])).size,20,'Ziua '+(d+1))
+    for(const [q,choices,answer,hint] of rows){
+      assert.equal(new Set(choices).size,4)
+      assert.ok(choices.includes(answer)&&hint)
+      if(/^[0-9 +−?=]+$/.test(q)){
+        const [left,right]=q.replace('? ',answer+' ').replace('?',answer).split('=')
+        const sum=left.replaceAll(' ','').replaceAll('−','-').match(/[+-]?\d+/g).reduce((a,b)=>a+Number(b),0)
+        assert.equal(sum,Number(right),q)
+      }
+    }
+  }
+})
+test('Recapitulare după greșeli, reluare stabilă și revenire după două zile bune',()=>{
+  const data=new Map(),{tutor:t}=setup(data)
+  t.record(0,'minus',false)
+  t.record(0,'minus',true)
+  const rows=t.plan(1)
+  assert.equal(rows[0][4],'minus')
+  assert.equal(rows[0][5],true)
+  t.start(1,rows)
+  t.record(0,'plus',false)
+  assert.equal(JSON.stringify(setup(data).tutor.plan(1)),JSON.stringify(rows))
+  t.record(1,'minus',true)
+  assert.ok(t.needs(2).includes('minus'))
+  t.record(2,'minus',true)
+  assert.ok(!t.needs(3).includes('minus'))
+})
+test('Calificativ doar pe răspunsuri verificate, cu recunoașterea corecturilor',()=>{
+  const {tutor:t}=setup()
+  assert.equal(t.report(1,10),'')
+  t.record(1,'logic',false,2)
+  for(let i=0;i<3;i++)t.record(1,'logic',true,i)
+  for(let i=0;i<2;i++)t.record(1,'read',true,i)
+  t.record(1,'letter:ș',false)
+  assert.match(t.report(1,9),/Bine!.*13 din 15/)
+  assert.match(t.advice(1),/ș/)
+})
+test('Firebase separă copiile vechi și restaurează numai paginile și stelele ediției noi',()=>{
+  const backup=script('backup30')
+  const source=backup.slice(backup.indexOf('const validKey'),backup.indexOf('function display'))
+  const {cloudKey,editionRecords}=vm.runInNewContext(source+'\n;({cloudKey,editionRecords})',{lessons:Array(30)})
+  const data={'0:3':'old','star:0':'old','star:1':'old','29999:4':'old','star:30030':'future'}
+  assert.equal(Object.keys(editionRecords(data)).length,0)
+  for(let i=0;i<30;i++){
+    for(const id of [i+':0','star:'+i]){
+      const key=cloudKey(id)
+      assert.match(key,/^(star|[0-9]+):[0-9]+$/)
+      data[key]='new'
+      assert.equal(editionRecords(data)[id],'new')
+    }
+  }
+  assert.equal(Object.keys(editionRecords(data)).length,60)
+})

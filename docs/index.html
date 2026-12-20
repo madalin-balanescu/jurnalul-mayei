@@ -23,6 +23,7 @@ svg{display:block;flex:none}
 button svg,label svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #status{display:block;color:#247563;font-size:14px;width:185px;line-height:1.15}
 #status.error{color:#ac303a}
+#hero[hidden]{display:none}
 #hero{position:relative;overflow:hidden;border-radius:24px;background:#ffe9b8;padding:18px 26px;min-height:120px;display:grid;align-content:center}
 #art{position:absolute;height:100%;right:2%;top:0;width:24%}
 #copy{position:relative;width:76%}
@@ -177,6 +178,7 @@ dialog::backdrop{background:#21174688}
 #artChoices label:has(:checked){border-color:#7951db}
 #artChoices canvas{grid-column:1/-1;width:100%;height:auto;max-height:140px;object-fit:contain}
 </style>
+<link rel="stylesheet" href="aventura.css">
 <main>
 <header>
 <div class="row">
@@ -198,6 +200,32 @@ dialog::backdrop{background:#21174688}
 Albumul meu <span id="score">0</span></button>
 <select id="lesson" aria-label="Alege lecția"></select>
 </header>
+<section id="home" hidden aria-labelledby="homeTitle">
+<div class="welcome"><div><small><span id="dayNumber"></span>20 min pe tabletă · 5 min în familie</small>
+<h2 id="homeTitle">Bună, Maya!</h2></div>
+<button id="beginDay" class="primary">Încep ziua →</button></div>
+<div id="paths">
+<button id="startWriting"><span class="symbol" aria-hidden="true">Aa</span><strong>Scris</strong><span>7 min · Litere și jurnal</span></button>
+<button id="startMath"><span class="symbol" aria-hidden="true">3 + 2</span><strong>Calcul</strong><span id="mathCount">Test de calcul</span></button>
+<button id="startLogic"><span class="symbol" aria-hidden="true">◆ ● ◆</span><strong>Logică</strong><span>3 min · Găsesc regula</span></button>
+<button id="startFeelings"><span class="symbol" aria-hidden="true">♡</span><strong>Emoții</strong><span>2 min · Ce simt eu?</span></button>
+</div>
+</section>
+<section id="mission" hidden>
+<svg id="buddy" viewBox="0 0 110 110" aria-hidden="true">
+<path fill="#ffdb63" stroke="#df8b22" stroke-width="4" stroke-linejoin="round" d="M55 5 70 35 103 41 79 65 85 99 55 83 25 99 31 65 7 41 40 35Z"/>
+<g id="eyes" fill="#362347"><ellipse cx="42" cy="50" rx="4" ry="6"/><ellipse cx="68" cy="50" rx="4" ry="6"/></g>
+<path d="M47 61Q55 72 63 61" stroke="#362347" stroke-width="4" stroke-linecap="round" fill="none"/>
+<g fill="#ff936d"><ellipse cx="33" cy="59" rx="6" ry="3"/><ellipse cx="77" cy="59" rx="6" ry="3"/></g>
+</svg>
+<div><small id="missionLabel">Misiunea de azi · 5 min fără tabletă</small><h2 id="missionName"></h2></div>
+<button id="missionOpen">Văd misiunea →</button>
+</section>
+<dialog id="missionDialog" aria-labelledby="outTitle">
+<div class="row albumTop"><small>5 minute fără tabletă</small><button id="closeMission">Închide</button></div>
+<h2 id="outTitle"></h2><p id="outText"></p><p id="outReflect" role="status"></p>
+<div class="actions"><button id="swapMission">Aleg altceva</button><button class="primary" id="didMission">Am făcut misiunea</button></div>
+</dialog>
 <section id="hero">
 <svg id="art" viewBox="0 0 260 130" aria-hidden="true">
 <ellipse cx="136" cy="120" rx="98" ry="7" fill="#f3cb88"/>
@@ -230,14 +258,78 @@ Albumul meu <span id="score">0</span></button>
 <div id="notice" role="status"></div>
 <p id="remaining" role="status" hidden></p>
 <section id="reading" hidden>
-<p id="ticket"></p>
-<button id="help" aria-expanded="false" aria-controls="syllables">Citesc pe silabe</button>
-<p id="syllables" hidden></p>
+<div id="story" hidden>
+<div id="poster" aria-hidden="true"></div>
+<div class="intro"><h2 id="storyTitle"></h2><p id="sceneText"></p></div>
+</div>
+<div class="note"><small>Citire · 2 min</small><p id="ticket"></p>
+<p id="askRead"></p><button id="help" aria-expanded="false" aria-controls="syllables">Citesc pe silabe</button>
+<p id="syllables" hidden></p></div>
 </section>
+<dialog id="mentor" aria-labelledby="mentorTitle">
+<div class="row albumTop"><h2 id="mentorTitle">Scriem împreună</h2><button id="mentorClose">Înapoi la jurnal</button></div>
+
+<section id="readPractice" hidden>
+<p id="readLine"></p>
+<h2 id="readQuestion"></h2>
+<div id="readChoices"></div>
+<div class="advice"><span class="miraFace"></span><p id="readFeedback" role="status"></p></div>
+<button class="primary" id="readNext">Mai departe</button>
+</section>
+<section id="letterPractice">
+<div class="modes">
+<select id="words" aria-label="Cuvânt sau alfabet"></select>
+<select id="letters" aria-label="Alege litera"></select>
+<button id="cursive" aria-pressed="true">De mână</button>
+<button id="printed" aria-pressed="false">De tipar</button>
+</div>
+<div class="tracing">
+<div class="model"><small>Model</small><span id="example"></span><span id="wordModel"></span></div>
+<div id="pad">
+<canvas id="guide" width="360" height="300" aria-hidden="true"></canvas>
+<canvas id="trace" width="360" height="300" aria-label="Trasează litera peste model cu creionul sau cu degetul"></canvas>
+</div>
+</div>
+<div class="advice"><span class="miraFace"></span><p id="letterFeedback" role="status"></p></div>
+<div class="modes">
+<button id="clearTrace">Șterg</button>
+<button id="showGuide" aria-pressed="true">Ascund modelul</button>
+<button id="evaluate" class="primary">Verific litera</button>
+<button id="letterNext">Urmează →</button>
+</div>
+</section>
+</dialog>
+<dialog id="challengeBox" aria-labelledby="activityName">
+<div class="row albumTop"><h2 id="activityName"></h2><button id="exitActivity">Închide</button></div>
+<div class="activityScene"><div id="sceneArt" role="img"></div><div><p id="activityStep"></p>
+<h2 id="activityPrompt" tabindex="-1"></h2>
+<div id="sequence"></div></div></div>
+<div id="activityAnswers" role="group" aria-labelledby="activityPrompt"></div>
+<p id="activityHint" role="status"></p>
+<div class="actions"><button id="passActivity">Sar peste</button>
+<button class="primary" id="nextActivity" hidden>Mai departe →</button></div>
+</dialog>
+<dialog id="quiz" aria-labelledby="quizDay">
+<div class="row albumTop"><h2 id="quizDay"></h2><button id="closeQuiz" aria-label="Închide testul">Închide</button></div>
+<div class="roundHead"><span id="roundNumber"></span><progress id="meter" aria-label="Exerciții rezolvate"></progress></div>
+<div class="challenge">
+<div id="quizFace" aria-hidden="true"><span>★</span></div>
+<h2 id="problem" tabindex="-1"></h2>
+</div>
+<div id="choices" role="group" aria-labelledby="problem"></div>
+<div class="advice"><span class="miraFace"></span><p id="feedback" role="status"></p></div><p id="quizSave" role="status"></p>
+<div class="actions">
+<button id="skipRound">Continuă în jurnal</button>
+<button id="retryMissed" hidden>Repet ce a fost greu</button>
+<button id="bonus" hidden></button>
+<button id="again" hidden>Încă o dată</button>
+<button id="advance" class="primary" hidden></button>
+</div>
+</dialog>
 <dialog id="check" aria-labelledby="checkTitle"><h2 id="checkTitle">Verifică singură</h2>
 <p id="explanation"></p><button id="checked" class="primary">Înapoi la jurnal</button></dialog>
 <article id="work">
-<nav aria-label="Instrumente de desen">
+<nav aria-label="Instrumente de scris">
 <div class="row" id="colors"></div>
 <button id="erase" aria-label="Radieră" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 21L2 14 14 2l8 8-11 11H9m-2-12 8 8m-5 4h12"/></svg><span class="tool">Radieră</span></button>
 <button id="undo" aria-label="Anulează"><svg viewBox="0 0 24 24"><path d="M4 10h10a7 7 0 010 14" transform="translate(0 -3)"/><path d="M9 2L4 7l5 5"/></svg></button>
@@ -245,18 +337,18 @@ Albumul meu <span id="score">0</span></button>
 <button id="reveal">Verific</button>
 <label id="penMode"><input type="checkbox" id="pen" checked>Doar S Pen</label>
 </nav>
-<div id="paper"><canvas width="2400" height="960" aria-label="Spațiu de scris și desenat"></canvas><span id="hint"></span></div>
+<div id="paper"><canvas width="2400" height="960" aria-label="Spațiu pentru scris și calcule"></canvas><span id="hint"></span></div>
 </article>
 <footer>
 <button id="back">← Înapoi</button>
-<div class="row" id="progress"></div>
+<div class="row" id="progress"></div><button id="practice" aria-haspopup="dialog" hidden></button>
 <button class="primary" id="next"></button>
 </footer>
 <dialog id="backup" aria-labelledby="cloudTitle">
 <div class="albumTop"><h2 id="cloudTitle">Backup în cloud</h2><button id="closeCloud">Închide</button></div>
-<p>Conectează contul Google al părintelui pentru a salva automat desenele și steluțele în Firebase.</p>
-<p>Pe o tabletă nouă, conectează același cont. Jurnalul recuperează automat paginile lipsă și păstrează ce ai desenat deja aici.</p>
-<p id="cloudInfo" role="status">Backupul este oprit. Desenele și steluțele sunt salvate doar în acest browser.</p>
+<p>Conectează contul Google al părintelui pentru a salva automat paginile și steluțele în Firebase.</p>
+<p>Pe o tabletă nouă, conectează același cont. Jurnalul recuperează automat paginile lipsă și păstrează ce ai scris deja aici.</p>
+<p id="cloudInfo" role="status">Backupul este oprit. Paginile și steluțele sunt salvate doar în acest browser.</p>
 <div class="row" id="cloudButtons">
 <button class="primary" id="login" disabled>Conectează Google</button>
 <button class="primary" id="sync" hidden>Verifică acum</button>
@@ -307,12 +399,12 @@ Albumul meu <span id="score">0</span></button>
 <path fill="#ff9262" d="M36 64h12v5H36zm46 0h12v5H82z"/>
 </svg>
 <h2 id="cheer">Bravo, Maya!</h2><p id="result"></p>
-<div class="row"><button id="return">Înapoi la jurnal</button><button class="primary" id="viewAlbum">Vezi albumul</button></div>
+<p id="report"></p><button id="morePractice" hidden>Încă 5 calcule</button><div class="row"><button id="return">Acasă</button><button id="rewardMission" class="primary">Misiunea de azi</button><button class="primary" id="viewAlbum">Vezi albumul</button></div>
 </dialog>
 <script>
 'use strict'
 const $ = id => document.getElementById(id)
-const canvas = document.querySelector('canvas')
+const canvas = document.querySelector('#paper canvas')
 const ctx = canvas.getContext('2d')
 const lessons = [
   {title:'Proba de scenă',
@@ -325,27 +417,23 @@ const lessons = [
     start:'Aleg ___. Mai am ___ lei.',
     write:'Scrie ambele propoziții pentru Mira. Alege suportul sau decorul.',
     pages:[
-    ['Cum arată scena mea?', 'Desenează scena pentru spectacolul Mirei și al Dariei.'],
-    ['Ce cumpăr cu 10 lei?', 'Suportul costă 6 lei, iar decorul 5 lei. Scrie ce alegi și câți lei îți rămân.'],
-    ['De ce am ales așa?', 'Explică alegerea ta. Ce ai putea folosi din ce ai deja acasă?']
+    ['Scena mea',''], ['Alegerea mea',''], ['Motivul meu','']
   ]},
   {title:'În ritmul meu',
     starters:['Am învățat un pas…','Mi-a fost mai ușor când…','Data viitoare voi…'],
     read:'Daria face 4 pași.\nMai face 4 pași.\nBate din palme la final.',
     ask:'De câte ori face Daria seria de 4 pași?', help:'Da-ri-a   ·   pal-me   ·   fi-nal',
-    math:'4 + 4 = ___', count:'Câți pași face Daria în total? Scrie calculul. Desenează câte o urmă pentru fiecare pas.',
+    math:'4 + 4 = ___', count:'Câți pași face Daria în total? Scrie calculul. Numără pașii pentru a verifica.',
     check:'Fă 4 pași, apoi încă 4. Numără-i pe toți. 4 + 4 = 8. Bătaia din palme vine după ultimul pas.',
     start:'Daria face ___ pași.', write:'Scrie propoziția întreagă. Citește-o și arată dansul.',
     pages:[
-    ...['prima','a doua','a treia','a patra'].map((name,i) =>
-      ['Mișcarea '+(i+1)+' din 4', 'Desenează un simbol pentru '+name+' mișcare din dansul tău.']),
-    ['Cum a mers dansul?', 'Repetă cele patru mișcări de două ori. Ce ți-a ieșit mai ușor a doua oară?']
+    ...Array.from({length:4},(_,i)=>['Mișcarea '+(i+1),'']), ['Dansul meu','']
   ]},
   {title:'Stelele Lumei',
-    starters:['Lumei îi lipseau…','Am numărat de la…','Am învățat că…'],
+    starters:['Mâine repet…','Am numărat de la…','Am învățat că…'],
     read:'Pune 8 stele pe cer.\nPe cortină sunt 5 stele.',
     ask:'Ce îți cere Luma să pui pe cortină?', help:'ste-le   ·   cor-ti-nă   ·   Lu-ma',
-    math:'5 + ___ = 8', count:'Câte stele lipsesc? Desenează stelele care lipsesc și scrie calculul.',
+    math:'5 + ___ = 8', count:'Câte stele lipsesc? Scrie calculul și numără de la 5 la 8.',
     check:'Pornește de la 5. Numără stelele adăugate pe rând. 6, 7, 8. Ai mai pus 3 stele. Recitește biletul Lumei.',
     start:'Mai pun ___ stele.', write:'Scrie-i Lumei câte stele mai pui. Citește biletul tău.',
     pages:[['Promisiunea mea pentru Luma','Când repeți dansul? Scrie o propoziție care începe cu „Mâine repet…”']]
@@ -359,10 +447,10 @@ function prepareLesson(lesson){
     ? lesson.starters.slice(0,3) : ['Azi am învățat că…','Am reușit să…','Mai vreau să încerc…']
   return {...lesson,mathPage,starters,pages:[...lesson.pages,
     [lesson.math,lesson.count],[lesson.start,lesson.write],
-    ['Ce am învățat azi?', 'Scrie cu S Pen 2 sau 3 propoziții despre ce ai învățat din episod. Folosește cuvintele tale.']
+    ['Ce am învățat azi?', 'Scrie 2 sau 3 propoziții despre ce ai învățat sau ce ai simțit azi.']
   ]}
 }
-const prefix = 'maya:v1:'
+const prefix = 'maya30:v1:'
 let day = 0, page = 0, strokes = [], future = [], active = null, ink, dirty = false
 const key = (d=day,p=page) => prefix+d+':'+p
 function statusMessage(message, error=false){
@@ -387,7 +475,7 @@ function controls(){
   $('redo').disabled = !future.length
   $('hint').hidden = !!strokes.length
   const writing = page>lessons[day].mathPage
-  const hint = writing?'Scrie de mână pe rânduri':'Scrie sau desenează'
+  const hint = writing?'Scrie de mână pe rânduri':'Scrie calculul pe pătrățele'
   $('hint').textContent = hint+($('pen').checked?' cu S Pen':' aici')
 }
 function segment(stroke,i,context=ctx){
@@ -475,12 +563,18 @@ function openPage(d,p){
   }
   $('remaining').hidden = true
   day = d
+  if(p>=0 && p<lessons[d].mathPage) p=-1
   page = p
   $('lesson').value = day
   const lesson = lessons[day]
   const {pages,mathPage} = lesson
+  $('dayNumber').textContent=d<30?'Ziua '+(d+1)+' din 30 · ':''
   const reading = p===-1
-  const workshop = p>=0 && p<mathPage
+  adventure.pageChanged(d,reading)
+  $('mission').hidden=!reading
+  $('home').hidden=!reading
+  $('hero').hidden=reading
+  $('askRead').textContent=lesson.ask
   const writing = p>mathPage
   const diary = p===mathPage+2
   $('hero').classList.toggle('reflection',diary)
@@ -493,7 +587,7 @@ function openPage(d,p){
     }))
     showIdeas(d<3)
   }
-  $('step').textContent = 'Ziua '+(d+1)+' · '+(reading?'1 / 4 · Citire':workshop?'Atelier · '+(p+1)+' din '+mathPage:diary?'4 / 4 · Jurnalul meu':writing?'3 / 4 · Scris de mână':'2 / 4 · Calcul')
+  $('step').textContent = 'Ziua '+(d+1)+' · '+(diary?'Jurnalul meu':writing?'Scris de mână':'Calcul pe pătrățele')
   $('question').textContent = reading?'Citește cu voce tare':pages[p][0]
   $('prompt').textContent = reading?lesson.ask:pages[p][1]
   $('ticket').textContent = lesson.read
@@ -504,15 +598,15 @@ function openPage(d,p){
   $('reading').hidden = !reading
   $('work').hidden = reading
   $('paper').className = diary?'diary':writing?'writing':p===mathPage?'math':''
-  $('reveal').hidden = workshop || reading || (!writing && !lesson.check)
+  $('reveal').hidden = reading || (!writing && !lesson.check)
   $('reveal').textContent = writing?'Verific scrisul':'Verific'
   $('explanation').textContent = diary?'Citește cu voce tare ce ai scris. Ai 2 sau 3 propoziții? Ce ai învățat? Verifică litera mare, spațiile și punctul la final.':writing?'Citește ce ai scris. Ai început cu literă mare? Ai lăsat spații între cuvinte? Ai pus punct la final?':lesson.check
-  $('art').style.display = p===mathPage && d<3?'none':''
-  $('counting').hidden = p!==mathPage || d>=3
+  $('art').style.display = p===mathPage && d<30?'none':''
+  $('counting').hidden = p!==mathPage || d>=30
   $('counting').replaceChildren()
   if(!$('counting').hidden){
-    const symbols = ['11111|11111','●●●●|●●●●','★★★★★|☆☆☆'][d]
-    $('counting').setAttribute('aria-label',['10 monede de un leu','Două grupe de câte 4 pași','5 stele puse și locuri până la 8'][d])
+    const symbols = ['11111|11111','●●●●|●●●●','★★★★★|☆☆☆'][d] || lesson.nums.map(n=>(n<0?'☆':'●').repeat(Math.abs(n))).join('|')
+    $('counting').setAttribute('aria-label',['10 monede de un leu','Două grupe de câte 4 pași','5 stele puse și locuri până la 8'][d] || lesson.math)
     for(const symbol of symbols){
       const token = document.createElement('span')
       token.className = symbol==='|'?'break':symbol==='1'?'coin':symbol==='☆'?'empty':''
@@ -521,16 +615,17 @@ function openPage(d,p){
     }
   }
   $('back').disabled = reading
-  $('next').textContent = reading?'Am citit ✓':diary?'Gata ✓':workshop && p===mathPage-1?'La lecție':'Mai departe →'
+  $('next').textContent = reading?'Am citit ✓':diary?'Gata ✓':writing?'Logică →':'Mai departe →'
+  const practice = $('practice')
   $('progress').replaceChildren()
-  const tabs = workshop ? [[-1,'Lecția'],...pages.slice(0,mathPage).map((_,i)=>[i,String(i+1)])] :
-    [[-1,'Citesc'],[mathPage,'Calculez'],[mathPage+1,'Scriu'],[mathPage+2,'Jurnalul meu'],[0,'Atelier']]
+  const tabs = [[-1,'Acasă'],[mathPage,'Calculez'],[mathPage+1,'Scriu'],[mathPage+2,'Jurnalul meu']]
   for(const [target,label] of tabs){
     const b = document.createElement('button')
     b.textContent = label
     b.setAttribute('aria-current',target===p)
     b.onclick = () => openPage(day,target)
     $('progress').append(b)
+    if(target===-1) $('progress').append(practice)
   }
   future = []
   strokes = []
@@ -561,9 +656,9 @@ $('next').onclick = () => {
   try{
     if(page===-1){
       localStorage.setItem(prefix+'read:'+day,'1')
-      return openPage(day,mathPage)
+      return coaching.begin(true)
     }
-    if(page<mathPage) return openPage(day,page+1===mathPage?-1:page+1)
+    if(page===mathPage+1) return activities.start(false)
     if(page<mathPage+2) return openPage(day,page+1)
     if(!localStorage.getItem(prefix+'read:'+day)){
       openPage(day,-1)
@@ -587,6 +682,7 @@ $('next').onclick = () => {
     $('result').textContent = already
       ? 'Ai deja steluța pentru această lecție. O găsești în albumul tău.'
       : 'Ai câștigat o steluță pentru „'+lessons[day].title+'”! '+totalText()
+    adventure.report(day)
     $('reward').showModal()
   }catch{statusMessage('Nu am putut salva steluța pe dispozitiv.',true)}
 }
@@ -646,7 +742,7 @@ function showChoices(entry){
   $('illustrations').hidden = !works.length
   function summary(){
     const n = works.filter(work=>work.selected).length
-    $('artSummary').textContent = 'Desene în PDF · Ziua '+(d+1)+' · '+n+' din '+works.length
+    $('artSummary').textContent = 'Lucrări în PDF · Ziua '+(d+1)+' · '+n+' din '+works.length
   }
   summary()
   for(const work of works){
@@ -751,8 +847,8 @@ function showAlbum(keepView=false){
         }else if(thumb){
           const preference = prefix+'pdf:'+d+':'+p
           const choice = localStorage.getItem(preference)
-          const drawing = /desen|schiț|ilustreaz|picteaz/i.test(prompt)
-          works.push({p,thumb,preference,selected:choice===null?drawing:choice==='1'})
+          const archived = p<lessons[d].mathPage
+          works.push({p,thumb,preference,selected:choice===null?archived:choice==='1'})
         }
       }catch{
         unreadable = true
@@ -763,15 +859,18 @@ function showAlbum(keepView=false){
       const label = document.createElement('small')
       label.textContent = 'Ziua '+(d+1)+' · '+title
       card.append(thumb,label,question)
-      card.onclick = ()=>{
+      if(p<lessons[d].mathPage){
+        label.textContent+=' · Arhivă'
+        card.onclick=()=>{card.classList.toggle('expanded')}
+      }else card.onclick = ()=>{
         $('album').close()
         if(day!==d || page!==p) openPage(d,p)
       }
       $('gallery').append(card)
     })
   })
-  $('summary').textContent = totalText()+' '+(unreadable ? 'Unele desene nu au putut fi citite.' :
-    $('gallery').children.length ? 'Atinge un desen ca să continui să lucrezi la el.' : 'Primul tău desen va apărea aici.')
+  $('summary').textContent = totalText()+' '+(unreadable ? 'Unele pagini nu au putut fi citite.' :
+    $('gallery').children.length ? 'Atinge o pagină ca să o deschizi.' : 'Prima ta pagină va apărea aici.')
   entries.sort((a,b)=>a.time-b.time || a.d-b.d)
   currentEntry = Math.max(0,entries.findIndex(entry=>entry.d===previousDay))
   $('exportPdf').disabled = missingEntry || exporting
@@ -810,7 +909,7 @@ $('exportPdf').onclick = async ()=>{
     link.remove()
     setTimeout(()=>URL.revokeObjectURL(link.href),120000)
     const count = pages.reduce((n,entry)=>n+entry.drawings.length,0)
-    report('PDF pregătit pentru tipar pe A4 orizontal. Include coperta, '+(pages.length===1?'o filă':pages.length+' file')+' și '+(count===1?'un desen.':count+' desene.'))
+    report('PDF pregătit pentru tipar pe A4 orizontal. Include coperta, '+(pages.length===1?'o filă':pages.length+' file')+(count?' și '+count+' lucrări.':'.'))
   }catch{
     report('Nu am putut crea PDF-ul complet. Redeschide jurnalul cu internet și încearcă din nou.')
   }finally{
@@ -820,18 +919,19 @@ $('exportPdf').onclick = async ()=>{
 }
 $('collection').onclick = showAlbum
 $('closeAlbum').onclick = ()=>$('album').close()
-$('return').onclick = ()=>$('reward').close()
+$('return').onclick = ()=>{$('reward').close();openPage(day,-1)}
+$('rewardMission').onclick=()=>{$('return').click();$('missionOpen').click()}
 $('viewAlbum').onclick = ()=>{
   $('reward').close()
   showAlbum()
 }
 function update(extra){
-  if(!Array.isArray(extra) || extra.length <= lessons.length-3) return
+  if(!Array.isArray(extra) || extra.length <= lessons.length-30) return
   if(!extra.every(item=>['title','read','math','write','start','count','ask'].every(k=>typeof item[k]==='string' && item[k].trim()) && Array.isArray(item.pages) &&
     item.pages.length && item.pages.every(pair=>Array.isArray(pair) && pair.length===2 &&
     pair.every(value=>typeof value==='string')))) return
   const previous = lessons.length
-  lessons.push(...extra.slice(previous-3).map(prepareLesson))
+  lessons.push(...extra.slice(previous-30).map(prepareLesson))
   menu()
   if(lessons.length>previous) $('notice').textContent = 'Ai o lecție nouă! Alege ziua din meniul de sus.'
   try{localStorage.setItem(prefix+'extra',JSON.stringify(extra))}catch{}
@@ -850,6 +950,16 @@ async function refresh(){
     $('notice').textContent = 'Poți scrie și fără internet. Verific lecțiile noi când revine conexiunea.'
   }
 }
+</script>
+<script src="exercitii.js"></script>
+<script src="program.js"></script>
+<script>lessons.push(...curriculum.map(prepareLesson))</script>
+<script src="adaptare.js"></script>
+<script src="aventura.js"></script>
+<script src="mentor.js"></script>
+<script src="activitati.js"></script>
+<script>
+'use strict'
 if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{})
 window.addEventListener('online',refresh)
 $('lesson').addEventListener('change',()=>{$('notice').textContent = ''})
@@ -865,5 +975,5 @@ window.addEventListener('focus',refresh)
 $('cloud').onclick = ()=>$('backup').showModal()
 $('closeCloud').onclick = ()=>$('backup').close()
 </script>
-<script type="module" src="./backup.js"></script>
+<script type="module" src="./backup30.js"></script>
 </html>

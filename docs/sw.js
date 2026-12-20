@@ -1,9 +1,15 @@
-const cacheName = 'jurnal-maya-1'
-const files = ['./','./coperta.png','./export.js','./pdf-lib.js','./backup.js','./firebase.js','./fonts/nunito-latin-800-normal.woff2','./fonts/nunito-latin-ext-800-normal.woff2']
+const cacheName = 'jurnal-maya-6'
+const media = [1,2,3,'logic','feelings'].map(n=>'./media/'+n+'.webp')
+const files = [...media,'./program.js','./adaptare.js','./activitati.js','./mentor.js','./fonts/PlaywriteRO.ttf','./aventura.css','./aventura.js','./exercitii.js','./','./coperta.png','./export.js','./pdf-lib.js','./backup30.js','./firebase.js','./fonts/nunito-latin-800-normal.woff2','./fonts/nunito-latin-ext-800-normal.woff2']
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(files.map(path=>new Request(path,{cache:'reload'})))).then(()=>self.skipWaiting()))
 })
-self.addEventListener('activate', event => event.waitUntil(self.clients.claim()))
+self.addEventListener('activate', event => event.waitUntil((async()=>{
+    for(const name of await caches.keys()){
+      if(/^jurnal-maya-[12345]$/.test(name)) await caches.delete(name)
+    }
+    await self.clients.claim()
+  })()))
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url)
   if (url.origin !== location.origin || event.request.method !== 'GET') return
