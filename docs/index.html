@@ -42,8 +42,8 @@ input{accent-color:var(--purple);width:19px;height:19px}
 #paper canvas{display:block;width:100%;height:auto;touch-action:none;user-select:none;cursor:crosshair}
 #hint{position:absolute;inset:45% 0 auto;text-align:center;color:#807798;pointer-events:none;background:#ffffffed;width:fit-content;margin:auto;padding:6px 12px;border-radius:12px}
 footer button{min-width:145px}
-#progress{gap:7px}
-#progress button{min-width:44px;border-radius:50%;padding:0}
+#progress{gap:7px;flex-wrap:wrap;justify-content:center}
+#progress button{min-width:44px;border-radius:14px;padding:0 12px}
 #progress [aria-current=true]{background:var(--purple);color:white}
 #notice{font-size:15px;text-align:center;margin-top:8px;color:#865513}
 [hidden]{display:none}
@@ -103,6 +103,33 @@ dialog::backdrop{background:#21174688}
 #backup p{margin:14px 0;font-size:16px}
 #cloudInfo{padding:14px;background:white;border-radius:12px}
 #cloudButtons{flex-wrap:wrap}
+#reading{margin-top:16px;background:white;border-radius:24px;padding:clamp(20px,4vw,48px);min-height:clamp(300px,50vh,475px);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:22px}
+#reading[hidden]{display:none}
+#ticket{border-left:6px solid #ffc548;padding-left:clamp(16px,3vw,36px);white-space:pre-line;font:clamp(25px,3.8vw,46px)/1.5 Nunito,Arial,sans-serif;letter-spacing:.025em}
+#help{color:#5939ae;background:#f1edff}
+#syllables{font:24px Nunito,Arial,sans-serif;color:#5538a7}
+#paper.writing{background:repeating-linear-gradient(transparent 0 calc(10% - 1px),#cbdcf1 calc(10% - 1px) 10%,transparent 10% calc(20% - 2px),#88b3e1 calc(20% - 2px) 20%)}
+#paper.math{background:linear-gradient(#dce7f5 1px,transparent 1px),linear-gradient(90deg,#dce7f5 1px,transparent 1px);background-size:4% 10%}
+#counting{display:flex;gap:6px;flex-wrap:wrap;align-items:center;position:absolute;right:2%;width:21%;justify-content:center}
+#counting[hidden]{display:none}
+#counting span{font-size:clamp(20px,2.4vw,32px);line-height:1.1;color:#6646ce}
+#counting .coin{background:#ffcf47;border:2px solid #db8b00;color:#784200;border-radius:50%;width:17%;aspect-ratio:1;text-align:center;display:grid;place-items:center;font-size:19px}
+#counting .empty{color:#945b1a}
+#counting .break{flex-basis:100%;height:0}
+#reveal{margin-left:auto;background:#ede8ff;color:#5634b2}
+#check{width:min(94%,560px)}
+#check p{margin:18px 0;font:24px/1.5 Nunito,Arial,sans-serif}
+#remaining{padding-top:8px;color:#784200}
+@media(max-width:940px){
+ footer button{min-width:0}
+ #progress button{padding:0 9px}
+ #counting{gap:3px}
+}
+@media(max-width:720px){
+ #counting{position:static;width:100%;margin-top:10px}
+ #counting .coin{width:26px}
+ #progress{gap:4px;font-size:15px}
+}
 </style>
 <main>
 <header>
@@ -147,16 +174,25 @@ Albumul meu <span id="score">0</span></button>
 <path fill="#f59826" d="M22 18l4 14 12 4-12 4-4 14-4-14-12-4 12-4zm218 51 3 10 10 3-10 3-3 10-3-10-10-3 10-3z"/>
 <path fill="#7950be" d="M20 88q-12-1-11 7t15 0V75l14-4v12q-13 0-10 8t14-1V62l-22 6zM240 38q-12 0-10 8t14-1V29l10 3v-6l-14-4z"/>
 </svg>
+<div id="counting" hidden></div>
 <div id="copy"><small id="step"></small><h2 id="question"></h2><p id="prompt"></p></div>
 </section>
 <div id="notice" role="status"></div>
 <p id="remaining" role="status" hidden></p>
-<article>
+<section id="reading" hidden>
+<p id="ticket"></p>
+<button id="help" aria-expanded="false" aria-controls="syllables">Citesc pe silabe</button>
+<p id="syllables" hidden></p>
+</section>
+<dialog id="check" aria-labelledby="checkTitle"><h2 id="checkTitle">Verifică singură</h2>
+<p id="explanation"></p><button id="checked" class="primary">Înapoi la jurnal</button></dialog>
+<article id="work">
 <nav aria-label="Instrumente de desen">
 <div class="row" id="colors"></div>
 <button id="erase" aria-label="Radieră" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 21L2 14 14 2l8 8-11 11H9m-2-12 8 8m-5 4h12"/></svg><span class="tool">Radieră</span></button>
 <button id="undo" aria-label="Anulează"><svg viewBox="0 0 24 24"><path d="M4 10h10a7 7 0 010 14" transform="translate(0 -3)"/><path d="M9 2L4 7l5 5"/></svg></button>
 <button id="redo" aria-label="Refă"><svg viewBox="0 0 24 24"><path d="M20 7H10a7 7 0 000 14m5-19 5 5-5 5"/></svg></button>
+<button id="reveal">Verific</button>
 <label id="penMode"><input type="checkbox" id="pen" checked>Doar S Pen</label>
 </nav>
 <div id="paper"><canvas width="2400" height="960" aria-label="Spațiu de scris și desenat"></canvas><span id="hint"></span></div>
@@ -200,17 +236,44 @@ const $ = id => document.getElementById(id)
 const canvas = document.querySelector('canvas')
 const ctx = canvas.getContext('2d')
 const lessons = [
-  {title:'Proba de scenă', pages:[
+  {title:'Proba de scenă',
+    read:'Ai 10 lei. Scena cade.\nUn suport costă 6 lei.\nUn decor costă 5 lei.',
+    ask:'Ce alegi ca să nu cadă scena Mirei?', help:'su-port   ·   de-cor   ·   sce-na',
+    math:'10 − 6 = ___     10 − 5 = ___',
+    count:'Câți lei îți rămân cu suportul? Dar cu decorul? Scrie ambele calcule.',
+    check:'Numără 10 monede. Acoperă 6. Rămân 4. Ia-o de la capăt și acoperă 5. Rămân 5.',
+    start:'Aleg ___. Mai am ___ lei.',
+    write:'Scrie ambele propoziții pentru Mira. Alege suportul sau decorul.',
+    pages:[
     ['Cum arată scena mea?', 'Desenează scena pentru spectacolul Mirei și al Dariei.'],
     ['Ce cumpăr cu 10 lei?', 'Suportul costă 6 lei, iar decorul 5 lei. Scrie ce alegi și câți lei îți rămân.'],
     ['De ce am ales așa?', 'Explică alegerea ta. Ce ai putea folosi din ce ai deja acasă?']
   ]},
-  {title:'În ritmul meu', pages:[
+  {title:'În ritmul meu',
+    read:'Daria face 4 pași.\nMai face 4 pași.\nBate din palme la final.',
+    ask:'De câte ori face Daria seria de 4 pași?', help:'Da-ri-a   ·   pal-me   ·   fi-nal',
+    math:'4 + 4 = ___', count:'Câți pași face Daria în total? Scrie calculul. Desenează câte o urmă pentru fiecare pas.',
+    check:'Fă 4 pași, apoi încă 4. Numără-i pe toți. 4 + 4 = 8. Bătaia din palme vine după ultimul pas.',
+    start:'Daria face ___ pași.', write:'Scrie propoziția întreagă. Citește-o și arată dansul.',
+    pages:[
     ...['prima','a doua','a treia','a patra'].map((name,i) =>
       ['Mișcarea '+(i+1)+' din 4', 'Desenează un simbol pentru '+name+' mișcare din dansul tău.']),
     ['Cum a mers dansul?', 'Repetă cele patru mișcări de două ori. Ce ți-a ieșit mai ușor a doua oară?']
-  ]}
-]
+  ]},
+  {title:'Stelele Lumei',
+    read:'Pune 8 stele pe cer.\nPe cortină sunt 5 stele.',
+    ask:'Ce îți cere Luma să pui pe cortină?', help:'ste-le   ·   cor-ti-nă   ·   Lu-ma',
+    math:'5 + ___ = 8', count:'Câte stele lipsesc? Desenează stelele care lipsesc și scrie calculul.',
+    check:'Pornește de la 5. Numără stelele adăugate pe rând. 6, 7, 8. Ai mai pus 3 stele. Recitește biletul Lumei.',
+    start:'Mai pun ___ stele.', write:'Scrie-i Lumei câte stele mai pui. Citește biletul tău.',
+    pages:[['Promisiunea mea pentru Luma','Când repeți dansul? Scrie o propoziție care începe cu „Mâine repet…”']]
+  }
+].map(prepareLesson)
+function prepareLesson(lesson){
+  // Keep the original page numbers used by local storage and Firebase.
+  const mathPage = lesson.pages.length
+  return {...lesson,mathPage,pages:[...lesson.pages,[lesson.math,lesson.count],[lesson.start,lesson.write]]}
+}
 const prefix = 'maya:v1:'
 let day = 0, page = 0, strokes = [], future = [], active = null, ink, dirty = false
 const key = (d=day,p=page) => prefix+d+':'+p
@@ -235,7 +298,9 @@ function controls(){
   $('undo').disabled = !strokes.length
   $('redo').disabled = !future.length
   $('hint').hidden = !!strokes.length
-  $('hint').textContent = $('pen').checked ? 'Scrie sau desenează cu S Pen' : 'Scrie sau desenează aici'
+  const writing = page===lessons[day].mathPage+1
+  const hint = writing?'Scrie de mână pe rânduri':'Scrie sau desenează'
+  $('hint').textContent = hint+($('pen').checked?' cu S Pen':' aici')
 }
 function segment(stroke,i,context=ctx){
   const points = stroke.points
@@ -321,37 +386,84 @@ function openPage(d,p){
   day = d
   page = p
   $('lesson').value = day
-  const {pages} = lessons[day]
-  $('step').textContent = 'Ziua '+(day+1)+'  ·  Exercițiul '+(page+1)+' din '+pages.length
-  $('question').textContent = pages[page][0]
-  $('prompt').textContent = pages[page][1]
-  $('back').disabled = !page
-  $('next').textContent = page+1===pages.length ? 'Gata ✓' : 'Mai departe →'
+  const lesson = lessons[day]
+  const {pages,mathPage} = lesson
+  const reading = p===-1
+  const workshop = p>=0 && p<mathPage
+  const writing = p===mathPage+1
+  $('step').textContent = 'Ziua '+(d+1)+' · '+(reading?'1 / 3 · Citire':workshop?'Atelier · '+(p+1)+' din '+mathPage:writing?'3 / 3 · Scris de mână':'2 / 3 · Calcul')
+  $('question').textContent = reading?'Citește cu voce tare':pages[p][0]
+  $('prompt').textContent = reading?lesson.ask:pages[p][1]
+  $('ticket').textContent = lesson.read
+  $('syllables').textContent = lesson.help
+  $('help').hidden = !lesson.help
+  $('syllables').hidden = true
+  $('help').setAttribute('aria-expanded','false')
+  $('reading').hidden = !reading
+  $('work').hidden = reading
+  $('paper').className = writing?'writing':p===mathPage?'math':''
+  $('reveal').hidden = workshop || reading || (!writing && !lesson.check)
+  $('reveal').textContent = writing?'Verific scrisul':'Verific'
+  $('explanation').textContent = writing?'Citește ce ai scris. Ai început cu literă mare? Ai lăsat spații între cuvinte? Ai pus punct la final?':lesson.check
+  $('art').style.display = p===mathPage && d<3?'none':''
+  $('counting').hidden = p!==mathPage || d>=3
+  $('counting').replaceChildren()
+  if(!$('counting').hidden){
+    const symbols = ['11111|11111','●●●●|●●●●','★★★★★|☆☆☆'][d]
+    $('counting').setAttribute('aria-label',['10 monede de un leu','Două grupe de câte 4 pași','5 stele puse și locuri până la 8'][d])
+    for(const symbol of symbols){
+      const token = document.createElement('span')
+      token.className = symbol==='|'?'break':symbol==='1'?'coin':symbol==='☆'?'empty':''
+      token.textContent = symbol==='|'?'':symbol
+      $('counting').append(token)
+    }
+  }
+  $('back').disabled = reading
+  $('next').textContent = reading?'Am citit ✓':writing?'Gata ✓':workshop && p===mathPage-1?'La lecție':'Mai departe →'
   $('progress').replaceChildren()
-  pages.forEach((_,i)=>{
+  const tabs = workshop ? [[-1,'Lecția'],...pages.slice(0,mathPage).map((_,i)=>[i,String(i+1)])] :
+    [[-1,'Citesc'],[mathPage,'Calculez'],[mathPage+1,'Scriu'],[0,'Atelier']]
+  for(const [target,label] of tabs){
     const b = document.createElement('button')
-    b.textContent = i+1
-    b.setAttribute('aria-current',i===page)
-    b.setAttribute('aria-label','Exercițiul '+(i+1))
-    b.onclick = () => openPage(day,i)
+    b.textContent = label
+    b.setAttribute('aria-current',target===p)
+    b.onclick = () => openPage(day,target)
     $('progress').append(b)
-  })
+  }
   future = []
   strokes = []
   try{
-    strokes = JSON.parse(localStorage.getItem(key()) || '[]')
+    strokes = reading?[]:JSON.parse(localStorage.getItem(key()) || '[]')
     statusMessage(strokes.length ? '✓ Salvat pe dispozitiv' : 'Salvare automată')
-    localStorage.setItem(prefix+'last',JSON.stringify([day,page]))
+    localStorage.setItem(prefix+'lastGrade1',JSON.stringify([day,page]))
   }catch{statusMessage('Salvarea locală nu este disponibilă',true)}
   replay()
 }
-$('lesson').onchange = e => openPage(Number(e.target.value),0)
-$('back').onclick = () => openPage(day,page-1)
+$('help').onclick = ()=>{
+  $('syllables').hidden = !$('syllables').hidden
+  $('help').setAttribute('aria-expanded',!$('syllables').hidden)
+}
+$('reveal').onclick = ()=>$('check').showModal()
+$('checked').onclick = ()=>$('check').close()
+$('lesson').onchange = e => openPage(Number(e.target.value),-1)
+$('back').onclick = () => openPage(day,page===lessons[day].mathPage ? -1 : page-1)
 $('next').onclick = () => {
-  if(page+1<lessons[day].pages.length) return openPage(day,page+1)
+  const {mathPage} = lessons[day]
   if(active || !save()) return
   try{
-    const missing = lessons[day].pages.findIndex((_,p)=>!preview(day,p))
+    if(page===-1){
+      localStorage.setItem(prefix+'read:'+day,'1')
+      return openPage(day,mathPage)
+    }
+    if(page<mathPage) return openPage(day,page+1===mathPage?-1:page+1)
+    if(page===mathPage) return openPage(day,mathPage+1)
+    if(!localStorage.getItem(prefix+'read:'+day)){
+      openPage(day,-1)
+      $('remaining').textContent = 'Citește biletul cu voce tare, apoi apasă „Am citit”.'
+      $('remaining').hidden = false
+      return
+    }
+    const missing = [mathPage,mathPage+1].find(p=>!preview(day,p)) ?? -1
     if(missing!==-1){
       openPage(day,missing)
       $('remaining').textContent = 'Scrie sau desenează aici, apoi apasă „Gata” la ultimul exercițiu pentru steluță.'
@@ -437,13 +549,12 @@ $('viewAlbum').onclick = ()=>{
   showAlbum()
 }
 function update(extra){
-  if(!Array.isArray(extra) || extra.length < lessons.length-2) return
-  if(!extra.every(item=>typeof item.title==='string' && Array.isArray(item.pages) &&
+  if(!Array.isArray(extra) || extra.length <= lessons.length-3) return
+  if(!extra.every(item=>['title','read','math','write','start','count','ask'].every(k=>typeof item[k]==='string' && item[k].trim()) && Array.isArray(item.pages) &&
     item.pages.length && item.pages.every(pair=>Array.isArray(pair) && pair.length===2 &&
     pair.every(value=>typeof value==='string')))) return
-  if(JSON.stringify(extra)===JSON.stringify(lessons.slice(2))) return
   const previous = lessons.length
-  lessons.splice(2,lessons.length-2,...extra)
+  lessons.push(...extra.slice(previous-3).map(prepareLesson))
   menu()
   if(lessons.length>previous) $('notice').textContent = 'Ai o lecție nouă! Alege ziua din meniul de sus.'
   try{localStorage.setItem(prefix+'extra',JSON.stringify(extra))}catch{}
@@ -465,12 +576,12 @@ async function refresh(){
 if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{})
 window.addEventListener('online',refresh)
 $('lesson').addEventListener('change',()=>{$('notice').textContent = ''})
-try{lessons.push(...JSON.parse(localStorage.getItem(prefix+'extra') || '[]'))}catch{}
+try{update(JSON.parse(localStorage.getItem(prefix+'extra') || '[]')); $('notice').textContent = ''}catch{}
 menu()
 let last
-try{last = JSON.parse(localStorage.getItem(prefix+'last'))}catch{}
-if(last && lessons[last[0]]?.pages[last[1]]) openPage(...last)
-else openPage(0,0)
+try{last = JSON.parse(localStorage.getItem(prefix+'lastGrade1'))}catch{}
+if(last && lessons[last[0]] && (last[1]===-1 || lessons[last[0]].pages[last[1]])) openPage(...last)
+else openPage(0,-1)
 refresh()
 setInterval(refresh,60000)
 window.addEventListener('focus',refresh)
