@@ -10,6 +10,7 @@
 body{margin:0;background:#f4f2fc;color:#29254d;font:17px Nunito,Arial,sans-serif;--purple:#6646ce}
 main{width:min(1120px,94%);margin:0 auto 24px}
 header,nav,footer,.row,button,label{display:flex;align-items:center;gap:12px}
+header{flex-wrap:wrap}
 header,footer{justify-content:space-between;padding:15px 0}
 h1,h2,p{margin:0}
 h1{font-size:clamp(21px,2.4vw,30px);letter-spacing:-.8px}
@@ -38,7 +39,7 @@ nav{padding:10px 0;flex-wrap:wrap;gap:6px}
 #penMode{margin-left:auto;font-size:15px;gap:7px}
 input{accent-color:var(--purple);width:19px;height:19px}
 #paper{position:relative;border-radius:15px;overflow:hidden;background:radial-gradient(#dedbea 1.15px,transparent 1.4px) center/23px 23px;border:2px solid #e6e2f1}
-canvas{display:block;width:100%;height:auto;touch-action:none;user-select:none;cursor:crosshair}
+#paper canvas{display:block;width:100%;height:auto;touch-action:none;user-select:none;cursor:crosshair}
 #hint{position:absolute;inset:45% 0 auto;text-align:center;color:#807798;pointer-events:none;background:#ffffffed;width:fit-content;margin:auto;padding:6px 12px;border-radius:12px}
 footer button{min-width:145px}
 #progress{gap:7px}
@@ -58,7 +59,6 @@ footer button{min-width:145px}
  .tool{display:none}
  #art{right:1%}
  #copy{width:74%}
- header{flex-wrap:wrap}
 }
 @media(max-width:720px){
  #art{display:none}
@@ -74,6 +74,28 @@ footer button{min-width:145px}
  article{padding:0 6px 6px}
  p{font-size:16px}
 }
+#collection{gap:8px;color:#5634b2}
+#score{background:#ffedbf;color:#714600;border-radius:10px;padding:4px 9px}
+#score::before,.earned::before{content:'★ ';color:#ce7400}
+#lesson{max-width:100%}
+dialog{border:none;border-radius:26px;padding:24px;color:inherit;background:#f6f4ff;width:min(94%,1020px);max-height:92dvh;overscroll-behavior:contain}
+dialog::backdrop{background:#21174688}
+.albumTop{justify-content:space-between;flex-wrap:wrap}
+#shelf{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+#shelf span{padding:9px 14px;border-radius:14px;background:white;color:#655d79}
+#shelf .earned{background:#ffe9ae;color:#754510}
+#gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px}
+#gallery button{display:grid;justify-items:start;gap:5px;text-align:left;padding:12px;box-shadow:0 3px 8px #2615670d}
+#gallery canvas{display:block;width:100%;height:auto;border-radius:10px;border:1px solid #e6e2f1;background:white;margin-bottom:6px}
+#gallery small{font-size:13px;letter-spacing:.5px;color:#6541b3}
+#reward{width:min(92%,460px);text-align:center;background:#fffaec;padding:32px 22px}
+#reward svg{width:120px;margin:auto}
+#reward .row{justify-content:center;flex-wrap:wrap;margin-top:24px}
+#result{margin-top:10px}
+@media(max-width:600px){
+ #status{order:3}
+ dialog{padding:16px}
+}
 </style>
 <main>
 <header>
@@ -88,6 +110,9 @@ footer button{min-width:145px}
 </g></svg>
 <h1>Jurnalul Mayei</h1></div>
 <span id="status" role="status"></span>
+<button id="collection" aria-haspopup="dialog">
+<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="M4 18l5-5 3 3 5-6 4 5"/></svg>
+Albumul meu <span id="score">0</span></button>
 <select id="lesson" aria-label="Alege lecția"></select>
 </header>
 <section id="hero">
@@ -115,6 +140,7 @@ footer button{min-width:145px}
 <div id="copy"><small id="step"></small><h2 id="question"></h2><p id="prompt"></p></div>
 </section>
 <div id="notice" role="status"></div>
+<p id="remaining" role="status" hidden></p>
 <article>
 <nav aria-label="Instrumente de desen">
 <div class="row" id="colors"></div>
@@ -131,6 +157,22 @@ footer button{min-width:145px}
 <button class="primary" id="next"></button>
 </footer>
 </main>
+<dialog id="album" aria-labelledby="albumTitle">
+<div class="row albumTop"><h2 id="albumTitle">Albumul meu</h2><button class="primary" id="closeAlbum" autofocus>Înapoi la jurnal</button></div>
+<p id="summary"></p>
+<div id="shelf"></div>
+<div id="gallery"></div>
+</dialog>
+<dialog id="reward" aria-labelledby="cheer" aria-describedby="result">
+<svg viewBox="0 0 130 116" aria-hidden="true">
+<path fill="#ffda57" stroke="#f8a728" stroke-width="4" stroke-linejoin="round" d="M65 6L81 40L119 45L91 72L98 109L65 91L32 109L39 72L11 45L49 40Z"/>
+<path stroke="#382751" stroke-width="6" stroke-linecap="round" d="M51 54v4m28-4v4"/>
+<path stroke="#382751" fill="none" stroke-width="4" stroke-linecap="round" d="M56 67q9 11 18 0"/>
+<path fill="#ff9262" d="M36 64h12v5H36zm46 0h12v5H82z"/>
+</svg>
+<h2 id="cheer">Bravo, Maya!</h2><p id="result"></p>
+<div class="row"><button id="return">Înapoi la jurnal</button><button class="primary" id="viewAlbum">Vezi albumul</button></div>
+</dialog>
 <script>
 'use strict'
 const $ = id => document.getElementById(id)
@@ -150,7 +192,7 @@ const lessons = [
 ]
 const prefix = 'maya:v1:'
 let day = 0, page = 0, strokes = [], future = [], active = null, ink, dirty = false
-const key = () => prefix+day+':'+page
+const key = (d=day,p=page) => prefix+d+':'+p
 function statusMessage(message, error=false){
   $('status').textContent = message
   $('status').classList.toggle('error',error)
@@ -173,16 +215,16 @@ function controls(){
   $('hint').hidden = !!strokes.length
   $('hint').textContent = $('pen').checked ? 'Scrie sau desenează cu S Pen' : 'Scrie sau desenează aici'
 }
-function segment(stroke,i){
+function segment(stroke,i,context=ctx){
   const points = stroke.points
-  ctx.globalCompositeOperation = stroke.color ? 'source-over' : 'destination-out'
-  ctx.strokeStyle = stroke.color || '#000'
-  ctx.lineWidth = stroke.color ? 8 : 68
-  ctx.lineCap = 'round'
-  ctx.beginPath()
-  ctx.moveTo(points[i-2] ?? points[i]+0.01, points[i-1] ?? points[i+1])
-  ctx.lineTo(points[i],points[i+1])
-  ctx.stroke()
+  context.globalCompositeOperation = stroke.color ? 'source-over' : 'destination-out'
+  context.strokeStyle = stroke.color || '#000'
+  context.lineWidth = stroke.color ? 8 : 68
+  context.lineCap = 'round'
+  context.beginPath()
+  context.moveTo(points[i-2] ?? points[i]+0.01, points[i-1] ?? points[i+1])
+  context.lineTo(points[i],points[i+1])
+  context.stroke()
 }
 function replay(){
   ctx.clearRect(0,0,canvas.width,canvas.height)
@@ -253,7 +295,7 @@ function openPage(d,p){
     $('lesson').value = day
     return
   }
-  $('next').onclick = advance
+  $('remaining').hidden = true
   day = d
   page = p
   $('lesson').value = day
@@ -285,18 +327,91 @@ $('lesson').onchange = e => openPage(Number(e.target.value),0)
 $('back').onclick = () => openPage(day,page-1)
 $('next').onclick = () => {
   if(page+1<lessons[day].pages.length) return openPage(day,page+1)
-  if(!active && save()){
-    $('question').textContent = 'Bravo, Maya!'
-    $('prompt').textContent = 'Ai ajuns la finalul lecției. Ce vrei să le povestești Mirei și Dariei?'
-    $('next').textContent = 'De la început'
-    $('next').onclick = restart
-  }
+  if(active || !save()) return
+  try{
+    const missing = lessons[day].pages.findIndex((_,p)=>!preview(day,p))
+    if(missing!==-1){
+      openPage(day,missing)
+      $('remaining').textContent = 'Scrie sau desenează aici, apoi apasă „Gata” la ultimul exercițiu pentru steluță.'
+      $('remaining').hidden = false
+      return
+    }
+    const already = earned(day)
+    localStorage.setItem(prefix+'star:'+day,'1')
+    menu()
+    $('result').textContent = already
+      ? 'Ai deja steluța pentru această lecție. O găsești în albumul tău.'
+      : 'Ai câștigat o steluță pentru „'+lessons[day].title+'”! '+totalText()
+    $('reward').showModal()
+  }catch{statusMessage('Nu am putut salva steluța pe dispozitiv.',true)}
 }
-const advance = $('next').onclick
-function restart(){openPage(day,0)}
+function earned(d){
+  try{return localStorage.getItem(prefix+'star:'+d)==='1'}catch{return false}
+}
+function totalText(){
+  const n = lessons.filter((_,d)=>earned(d)).length
+  return n===1 ? 'Ai o steluță.' : 'Ai '+n+(n>=20 ? ' de' : '')+' steluțe.'
+}
 function menu(){
-  $('lesson').replaceChildren(...lessons.map(({title},i)=>new Option('Ziua '+(i+1)+' · '+title,i)))
+  $('lesson').replaceChildren(...lessons.map(({title},i)=>new Option((earned(i)?'★ ':'')+'Ziua '+(i+1)+' · '+title,i)))
   $('lesson').value = day
+  $('score').textContent = lessons.filter((_,d)=>earned(d)).length
+  $('collection').setAttribute('aria-label','Albumul meu. '+totalText())
+}
+function preview(d,p){
+  const lines = JSON.parse(localStorage.getItem(key(d,p)) || '[]')
+  if(!lines.some(line=>line.color && line.points.length)) return null
+  const thumb = document.createElement('canvas')
+  thumb.width = 600
+  thumb.height = 240
+  const pen = thumb.getContext('2d')
+  pen.scale(thumb.width/canvas.width,thumb.height/canvas.height)
+  for(const line of lines){
+    for(let i=0;i<line.points.length;i+=2) segment(line,i,pen)
+  }
+  if(lines.some(line=>!line.color)){
+    const pixels = pen.getImageData(0,0,thumb.width,thumb.height).data
+    if(!new Uint32Array(pixels.buffer).some(pixel=>pixel!==0)) return null
+  }
+  return thumb
+}
+function showAlbum(){
+  if(active || !save()) return
+  $('gallery').replaceChildren()
+  $('shelf').replaceChildren()
+  let unreadable = false
+  lessons.forEach(({title,pages},d)=>{
+    const badge = document.createElement('span')
+    badge.textContent = 'Ziua '+(d+1)
+    if(earned(d)) badge.className = 'earned'
+    else badge.textContent = '☆ '+badge.textContent
+    $('shelf').append(badge)
+    pages.forEach(([question],p)=>{
+      let thumb
+      try{thumb = preview(d,p)}catch{unreadable = true}
+      if(!thumb) return
+      const card = document.createElement('button')
+      const label = document.createElement('small')
+      label.textContent = 'Ziua '+(d+1)+' · '+title
+      card.append(thumb,label,question)
+      card.onclick = ()=>{
+        $('album').close()
+        if(day!==d || page!==p) openPage(d,p)
+      }
+      $('gallery').append(card)
+    })
+  })
+  $('summary').textContent = totalText()+' '+(unreadable ? 'Unele desene nu au putut fi citite.' :
+    $('gallery').children.length ? 'Atinge un desen ca să continui să lucrezi la el.' : 'Primul tău desen va apărea aici.')
+  $('album').showModal()
+  $('album').scrollTop = 0
+}
+$('collection').onclick = showAlbum
+$('closeAlbum').onclick = ()=>$('album').close()
+$('return').onclick = ()=>$('reward').close()
+$('viewAlbum').onclick = ()=>{
+  $('reward').close()
+  showAlbum()
 }
 function update(extra){
   if(!Array.isArray(extra) || extra.length < lessons.length-2) return
