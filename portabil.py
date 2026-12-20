@@ -18,8 +18,14 @@ assets={p.relative_to(docs).as_posix():data(p.relative_to(docs),'image/webp') fo
 assert len(assets)==120
 import json
 html=html.replace('<script src="exercitii.js"></script>', '<script>const resources='+json.dumps(assets)+'\n'+read('exercitii.js')+'</script>')
-for name in ['program.js','adaptare.js','aventura.js','caiet.js','mentor.js','bani.js','raport.js','cifre.js','recunoastere.js','mira.js','pareri.js','activitati.js']:
+for name in ['program.js','adaptare.js','aventura.js','caiet.js','mentor.js','bani.js','raport.js','cifre.js','recunoastere.js','liber.js','mira.js','pareri.js','activitati.js']:
     source=read(name)
+    if name=='liber.js':
+        assets={p.name:b64encode(p.read_bytes()).decode() for p in (docs/'ocr').iterdir() if p.suffix!='.txt'}
+        # A data URI has no base path. The WASM bytes are already supplied inline.
+        glue='ort-wasm-simd-threaded.mjs'
+        assets[glue]=b64encode(read('ocr/'+glue).replace('import.meta.url','location.href').encode()).decode()
+        source='window.ocrAssets='+json.dumps(assets)+';\n'+source
     html=html.replace('<script src="'+name+'"></script>','<script>'+source+'</script>')
 html=html.replace('<button id="cloud"','<button hidden id="cloud"').replace('<script type="module" src="./backup30.js"></script>','')
 html=re.sub(r'async function refresh\(\).*?</script>','</script>',html,flags=re.S)
@@ -27,6 +33,6 @@ html=re.sub(r"if\('serviceWorker'.*?\$\('lesson'\).addEventListener","$('lesson'
 html=re.sub(r"\nrefresh\(\).*?\$\('cloud'\).onclick","\n$('cloud').onclick",html,flags=re.S)
 pdf=read('export.js').replace('./pdf-lib.js',data('pdf-lib.js','text/javascript')).replace('./coperta.png',data('coperta.png','image/png'))
 html=html.replace("import('./export.js')","import('data:text/javascript;base64,"+b64encode(pdf.encode()).decode()+"')")
-for license_name in ['fonts/LICENSE','fonts/PlaywriteRO-OFL.txt','pdf-lib-LICENSE.txt']:
+for license_name in [*(p.relative_to(docs).as_posix() for p in (docs/'ocr').glob('*.txt')),'fonts/LICENSE','fonts/PlaywriteRO-OFL.txt','pdf-lib-LICENSE.txt']:
     html+='\n<!-- '+read(license_name).replace('--','- -')+' -->'
 (root.parent/'Jurnalul-Mayei-Interactiv.html').write_text(html)

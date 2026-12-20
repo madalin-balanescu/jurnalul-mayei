@@ -220,6 +220,7 @@ const mira=(()=>{
     return issue('Nu disting sigur fiecare literă. Arată modelul și compară pe rând cuvintele.',actual,'uncertain')
   }
   function clear(changed=true){
+    handwriting.cancel()
     if(changed)revision++
     $('hero').classList.remove('reviewing')
     $('miraNote').hidden=true
@@ -264,13 +265,30 @@ const mira=(()=>{
   }
   function verify(){
     if(active)return
-    if($('paperModel').hidden)return $('check').showModal()
+    const diary=day<30 && page===lessons[day].mathPage+2
+    if(!diary && $('paperModel').hidden)return $('check').showModal()
     pen.clearRect(0,0,width,height)
     pen.drawImage(canvas,0,0,width,height)
     const data=mask(pen)
     const math=page===lessons[day].mathPage
     if(!data.bounds()||data.count(0,0,width,height)<18){
+      if(diary)return $('check').showModal()
       return display(issue(math?'Scrie întâi calculul pe pătrățele.':'Scrie întâi propoziția pe primul rând.',null,'empty'))
+    }
+    if(diary || (!math && (!visible || data.count(0,170,width,height-170)>80))){
+      const lines=runs(0,height,y=>data.count(0,y,width,1)>1,15).map(g=>({
+        bounds:data.bounds,box:data.bounds(0,g.start,width,g.end-g.start),
+        parts:boxes(data,g.start,g.end-g.start,0)
+      })).filter(({box:b})=>b && b.w>=4 && b.h>=12)
+      if(!lines.length)return display(issue('Încearcă litere puțin mai înalte. Urcă până la linia subțire.',data.bounds()))
+      const target=diary?'':$('copyLine').textContent
+      return handwriting.review(ink,lines,target,advice=>{
+        display(advice)
+        if(!diary && revision!==lastLogged){
+          reports.track(day,'citirea scrisului liber',target,null,target,null,{verificareAutomata:true,ghid:visible})
+          lastLogged=revision
+        }
+      })
     }
     const result=math?checkMath(data,day):checkLine(data)
     display(result)
@@ -284,7 +302,7 @@ const mira=(()=>{
       lastLogged=id
     }
   }
-  $('toggleTrace').onclick=()=>{visible=!visible;toggle()}
+  $('toggleTrace').onclick=()=>{clear(false);visible=!visible;toggle()}
   $('reveal').onclick=verify
   $('solution').onclick=()=>$('check').showModal()
   $('closeMira').onclick=()=>clear(false)

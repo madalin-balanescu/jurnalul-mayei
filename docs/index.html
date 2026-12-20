@@ -178,7 +178,7 @@ dialog::backdrop{background:#21174688}
 #artChoices label:has(:checked){border-color:#7951db}
 #artChoices canvas{grid-column:1/-1;width:100%;height:auto;max-height:140px;object-fit:contain}
 </style>
-<link rel="stylesheet" href="aventura.css?v=10">
+<link rel="stylesheet" href="aventura.css?v=11">
 <main>
 <header>
 <div class="row">
@@ -333,6 +333,18 @@ Albumul meu <span id="score">0</span></button>
 <button id="again" hidden>Încă o dată</button>
 <button id="advance" class="primary" hidden></button>
 </div>
+</dialog>
+<dialog id="inkReader" aria-labelledby="inkHeading">
+<div class="inkHead"><span class="miraFace" aria-hidden="true"></span><h2 id="inkHeading">Mira citește scrisul tău</h2><button id="inkClose">Înapoi</button></div>
+<p id="inkStatus" role="status"></p>
+<div id="inkLines"></div>
+<div id="inkActions" hidden>
+<p>Am citit bine? Dacă am înțeles altceva, scrie în casetă ce ai pus pe foaie. Poți cere ajutorul unui adult.</p>
+<button id="inkLearn" class="primary">Confirm ce am scris</button>
+</div>
+<details id="inkPrivacy"><summary>Ce ține minte Mira?</summary>
+<p>Doar după confirmare, păstrez pe acest dispozitiv exemple de cuvinte și rânduri. Le folosesc când întâlnesc forme asemănătoare. Poți șterge exemplele fără să pierzi paginile din jurnal.</p>
+<button id="inkForget">Șterg exemplele</button></details>
 </dialog>
 <dialog id="check" aria-labelledby="checkTitle"><h2 id="checkTitle">Verifică singură</h2>
 <p id="explanation"></p><button id="checked" class="primary">Înapoi la jurnal</button></dialog>
@@ -631,7 +643,7 @@ function openPage(d,p){
   $('work').hidden = reading
   $('paper').className = diary?'diary':writing?'writing':p===mathPage?'math':''
   $('reveal').hidden = reading || (!writing && !lesson.check)
-  $('reveal').textContent = diary||d>=30?'Verific scrisul':'Verifică, Mira!'
+  $('reveal').textContent = d>=30?'Verific scrisul':'Verifică, Mira!'
   $('explanation').textContent = diary?'Citește cu voce tare ce ai scris. Ai 2 sau 3 propoziții? Ce ai învățat? Verifică litera mare, spațiile și punctul la final.':writing?'Citește ce ai scris. Ai început cu literă mare? Ai lăsat spații între cuvinte? Ai pus punct la final?':lesson.check
   $('art').style.display = p===mathPage && d<30?'none':''
   $('counting').hidden = p!==mathPage || d>=30
@@ -996,7 +1008,8 @@ async function refresh(){
 <script src="raport.js"></script>
 <script src="cifre.js"></script>
 <script src="recunoastere.js"></script>
-<script src="mira.js"></script>
+<script src="liber.js"></script>
+<script src="mira.js?v=11"></script>
 <script src="pareri.js?v=8"></script>
 <script src="activitati.js?v=8"></script>
 <script>
