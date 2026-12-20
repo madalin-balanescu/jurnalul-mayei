@@ -130,6 +130,19 @@ dialog::backdrop{background:#21174688}
  #counting .coin{width:26px}
  #progress{gap:4px;font-size:15px}
 }
+#hero.reflection #copy{width:100%}
+#hero.reflection #art{display:none}
+#ideas{margin-top:9px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#ideas[hidden],#starters[hidden]{display:none}
+#starters{display:flex;gap:10px;flex:1;flex-wrap:wrap}
+#starters span{background:#fffaed;border-radius:12px;padding:8px 13px;color:#523580;font-size:clamp(17px,1.5vw,21px)}
+#toggleIdeas{background:#ffda8b;color:#563700;font-size:15px}
+#paper.diary{background:linear-gradient(90deg,transparent 4%,#f6b6bd 4% calc(4% + 1px),transparent calc(4% + 1px)),linear-gradient(transparent 45%,#d0e0f7 45% calc(45% + 1px),transparent calc(45% + 1px) 84%,#89afe0 84% calc(84% + 2px),transparent calc(84% + 2px));background-size:100% 100%,100% calc(100% / 6)}
+@media(max-width:940px){
+ #ideas{gap:6px}
+ #starters{gap:6px}
+ #starters span{padding:6px 9px}
+}
 </style>
 <main>
 <header>
@@ -175,7 +188,11 @@ Albumul meu <span id="score">0</span></button>
 <path fill="#7950be" d="M20 88q-12-1-11 7t15 0V75l14-4v12q-13 0-10 8t14-1V62l-22 6zM240 38q-12 0-10 8t14-1V29l10 3v-6l-14-4z"/>
 </svg>
 <div id="counting" hidden></div>
-<div id="copy"><small id="step"></small><h2 id="question"></h2><p id="prompt"></p></div>
+<div id="copy"><small id="step"></small><h2 id="question"></h2><p id="prompt"></p>
+<div id="ideas" hidden>
+<div id="starters"></div>
+<button id="toggleIdeas" aria-expanded="true" aria-controls="starters">Ascund ideile</button>
+</div></div>
 </section>
 <div id="notice" role="status"></div>
 <p id="remaining" role="status" hidden></p>
@@ -237,6 +254,7 @@ const canvas = document.querySelector('canvas')
 const ctx = canvas.getContext('2d')
 const lessons = [
   {title:'Proba de scenă',
+    starters:['Scena cade dacă…','Am ales… pentru că…','Înainte să cumpăr, eu…'],
     read:'Ai 10 lei. Scena cade.\nUn suport costă 6 lei.\nUn decor costă 5 lei.',
     ask:'Ce alegi ca să nu cadă scena Mirei?', help:'su-port   ·   de-cor   ·   sce-na',
     math:'10 − 6 = ___     10 − 5 = ___',
@@ -250,6 +268,7 @@ const lessons = [
     ['De ce am ales așa?', 'Explică alegerea ta. Ce ai putea folosi din ce ai deja acasă?']
   ]},
   {title:'În ritmul meu',
+    starters:['Am învățat un pas…','Mi-a fost mai ușor când…','Data viitoare voi…'],
     read:'Daria face 4 pași.\nMai face 4 pași.\nBate din palme la final.',
     ask:'De câte ori face Daria seria de 4 pași?', help:'Da-ri-a   ·   pal-me   ·   fi-nal',
     math:'4 + 4 = ___', count:'Câți pași face Daria în total? Scrie calculul. Desenează câte o urmă pentru fiecare pas.',
@@ -261,6 +280,7 @@ const lessons = [
     ['Cum a mers dansul?', 'Repetă cele patru mișcări de două ori. Ce ți-a ieșit mai ușor a doua oară?']
   ]},
   {title:'Stelele Lumei',
+    starters:['Lumei îi lipseau…','Am numărat de la…','Am învățat că…'],
     read:'Pune 8 stele pe cer.\nPe cortină sunt 5 stele.',
     ask:'Ce îți cere Luma să pui pe cortină?', help:'ste-le   ·   cor-ti-nă   ·   Lu-ma',
     math:'5 + ___ = 8', count:'Câte stele lipsesc? Desenează stelele care lipsesc și scrie calculul.',
@@ -272,7 +292,13 @@ const lessons = [
 function prepareLesson(lesson){
   // Keep the original page numbers used by local storage and Firebase.
   const mathPage = lesson.pages.length
-  return {...lesson,mathPage,pages:[...lesson.pages,[lesson.math,lesson.count],[lesson.start,lesson.write]]}
+  const starters = Array.isArray(lesson.starters) && lesson.starters.length>=2 &&
+    lesson.starters.every(text=>typeof text==='string' && text.trim())
+    ? lesson.starters.slice(0,3) : ['Azi am învățat că…','Am reușit să…','Mai vreau să încerc…']
+  return {...lesson,mathPage,starters,pages:[...lesson.pages,
+    [lesson.math,lesson.count],[lesson.start,lesson.write],
+    ['Ce am învățat azi?', 'Scrie cu S Pen 2 sau 3 propoziții despre ce ai învățat din episod. Folosește cuvintele tale.']
+  ]}
 }
 const prefix = 'maya:v1:'
 let day = 0, page = 0, strokes = [], future = [], active = null, ink, dirty = false
@@ -298,7 +324,7 @@ function controls(){
   $('undo').disabled = !strokes.length
   $('redo').disabled = !future.length
   $('hint').hidden = !!strokes.length
-  const writing = page===lessons[day].mathPage+1
+  const writing = page>lessons[day].mathPage
   const hint = writing?'Scrie de mână pe rânduri':'Scrie sau desenează'
   $('hint').textContent = hint+($('pen').checked?' cu S Pen':' aici')
 }
@@ -390,8 +416,19 @@ function openPage(d,p){
   const {pages,mathPage} = lesson
   const reading = p===-1
   const workshop = p>=0 && p<mathPage
-  const writing = p===mathPage+1
-  $('step').textContent = 'Ziua '+(d+1)+' · '+(reading?'1 / 3 · Citire':workshop?'Atelier · '+(p+1)+' din '+mathPage:writing?'3 / 3 · Scris de mână':'2 / 3 · Calcul')
+  const writing = p>mathPage
+  const diary = p===mathPage+2
+  $('hero').classList.toggle('reflection',diary)
+  $('ideas').hidden = !diary
+  if(diary){
+    $('starters').replaceChildren(...lesson.starters.map(text=>{
+      const idea = document.createElement('span')
+      idea.textContent = text
+      return idea
+    }))
+    showIdeas(d<3)
+  }
+  $('step').textContent = 'Ziua '+(d+1)+' · '+(reading?'1 / 4 · Citire':workshop?'Atelier · '+(p+1)+' din '+mathPage:diary?'4 / 4 · Jurnalul meu':writing?'3 / 4 · Scris de mână':'2 / 4 · Calcul')
   $('question').textContent = reading?'Citește cu voce tare':pages[p][0]
   $('prompt').textContent = reading?lesson.ask:pages[p][1]
   $('ticket').textContent = lesson.read
@@ -401,10 +438,10 @@ function openPage(d,p){
   $('help').setAttribute('aria-expanded','false')
   $('reading').hidden = !reading
   $('work').hidden = reading
-  $('paper').className = writing?'writing':p===mathPage?'math':''
+  $('paper').className = diary?'diary':writing?'writing':p===mathPage?'math':''
   $('reveal').hidden = workshop || reading || (!writing && !lesson.check)
   $('reveal').textContent = writing?'Verific scrisul':'Verific'
-  $('explanation').textContent = writing?'Citește ce ai scris. Ai început cu literă mare? Ai lăsat spații între cuvinte? Ai pus punct la final?':lesson.check
+  $('explanation').textContent = diary?'Citește cu voce tare ce ai scris. Ai 2 sau 3 propoziții? Ce ai învățat? Verifică litera mare, spațiile și punctul la final.':writing?'Citește ce ai scris. Ai început cu literă mare? Ai lăsat spații între cuvinte? Ai pus punct la final?':lesson.check
   $('art').style.display = p===mathPage && d<3?'none':''
   $('counting').hidden = p!==mathPage || d>=3
   $('counting').replaceChildren()
@@ -419,10 +456,10 @@ function openPage(d,p){
     }
   }
   $('back').disabled = reading
-  $('next').textContent = reading?'Am citit ✓':writing?'Gata ✓':workshop && p===mathPage-1?'La lecție':'Mai departe →'
+  $('next').textContent = reading?'Am citit ✓':diary?'Gata ✓':workshop && p===mathPage-1?'La lecție':'Mai departe →'
   $('progress').replaceChildren()
   const tabs = workshop ? [[-1,'Lecția'],...pages.slice(0,mathPage).map((_,i)=>[i,String(i+1)])] :
-    [[-1,'Citesc'],[mathPage,'Calculez'],[mathPage+1,'Scriu'],[0,'Atelier']]
+    [[-1,'Citesc'],[mathPage,'Calculez'],[mathPage+1,'Scriu'],[mathPage+2,'Jurnalul meu'],[0,'Atelier']]
   for(const [target,label] of tabs){
     const b = document.createElement('button')
     b.textContent = label
@@ -439,6 +476,12 @@ function openPage(d,p){
   }catch{statusMessage('Salvarea locală nu este disponibilă',true)}
   replay()
 }
+function showIdeas(visible){
+  $('starters').hidden = !visible
+  $('toggleIdeas').textContent = visible?'Ascund ideile':'Vreau idei'
+  $('toggleIdeas').setAttribute('aria-expanded',visible)
+}
+$('toggleIdeas').onclick = ()=>showIdeas($('starters').hidden)
 $('help').onclick = ()=>{
   $('syllables').hidden = !$('syllables').hidden
   $('help').setAttribute('aria-expanded',!$('syllables').hidden)
@@ -456,17 +499,19 @@ $('next').onclick = () => {
       return openPage(day,mathPage)
     }
     if(page<mathPage) return openPage(day,page+1===mathPage?-1:page+1)
-    if(page===mathPage) return openPage(day,mathPage+1)
+    if(page<mathPage+2) return openPage(day,page+1)
     if(!localStorage.getItem(prefix+'read:'+day)){
       openPage(day,-1)
       $('remaining').textContent = 'Citește biletul cu voce tare, apoi apasă „Am citit”.'
       $('remaining').hidden = false
       return
     }
-    const missing = [mathPage,mathPage+1].find(p=>!preview(day,p)) ?? -1
+    const missing = [mathPage,mathPage+1,mathPage+2].find(p=>!preview(day,p)) ?? -1
     if(missing!==-1){
-      openPage(day,missing)
-      $('remaining').textContent = 'Scrie sau desenează aici, apoi apasă „Gata” la ultimul exercițiu pentru steluță.'
+      if(missing!==page) openPage(day,missing)
+      $('remaining').textContent = missing===mathPage+2
+        ? 'Scrie în jurnal ce ai învățat. Dacă ai nevoie de ajutor, folosește un început de propoziție.'
+        : 'Completează acest exercițiu, apoi revino la „Jurnalul meu”.'
       $('remaining').hidden = false
       return
     }
