@@ -178,7 +178,7 @@ dialog::backdrop{background:#21174688}
 #artChoices label:has(:checked){border-color:#7951db}
 #artChoices canvas{grid-column:1/-1;width:100%;height:auto;max-height:140px;object-fit:contain}
 </style>
-<link rel="stylesheet" href="aventura.css">
+<link rel="stylesheet" href="aventura.css?v=7">
 <main>
 <header>
 <div class="row">
@@ -201,13 +201,14 @@ Albumul meu <span id="score">0</span></button>
 <select id="lesson" aria-label="Alege lecția"></select>
 </header>
 <section id="home" hidden aria-labelledby="homeTitle">
-<div class="welcome"><div><small><span id="dayNumber"></span>20 min pe tabletă · 5 min în familie</small>
+<div class="welcome"><div><small><span id="dayNumber"></span>23 min pe tabletă · 5 min în familie</small>
 <h2 id="homeTitle">Bună, Maya!</h2></div>
 <button id="beginDay" class="primary">Încep ziua →</button></div>
 <div id="paths">
 <button id="startWriting"><span class="symbol" aria-hidden="true">Aa</span><strong>Scris</strong><span>7 min · Litere și jurnal</span></button>
 <button id="startMath"><span class="symbol" aria-hidden="true">3 + 2</span><strong>Calcul</strong><span id="mathCount">Test de calcul</span></button>
 <button id="startLogic"><span class="symbol" aria-hidden="true">◆ ● ◆</span><strong>Logică</strong><span>3 min · Găsesc regula</span></button>
+<button id="startFinance"><span class="symbol" aria-hidden="true">🪙</span><strong>Educație financiară</strong><span>3 min · Banii mei</span></button>
 <button id="startFeelings"><span class="symbol" aria-hidden="true">♡</span><strong>Emoții</strong><span>2 min · Ce simt eu?</span></button>
 </div>
 </section>
@@ -319,6 +320,7 @@ Albumul meu <span id="score">0</span></button>
 <div id="choices" role="group" aria-labelledby="problem"></div>
 <div class="advice"><span class="miraFace"></span><p id="feedback" role="status"></p></div><p id="quizSave" role="status"></p>
 <div class="actions">
+<button id="testOpinion" hidden>Cum m-am simțit?</button>
 <button id="skipRound">Continuă în jurnal</button>
 <button id="retryMissed" hidden>Repet ce a fost greu</button>
 <button id="bonus" hidden></button>
@@ -362,6 +364,7 @@ Albumul meu <span id="score">0</span></button>
 <button id="allWorks" aria-pressed="true" aria-controls="works">Toate lucrările</button>
 <button id="diaries" aria-pressed="false" aria-controls="book">Jurnalul meu <span id="bookCount"></span></button>
 </div>
+<div class="parentFeedback"><button id="opinionExport">Exportă feedback</button><small id="opinionExportStatus" role="status">Pentru părinți · Răspunsuri salvate doar în acest browser.</small></div>
 <section id="works">
 <p id="summary"></p>
 <div id="shelf"></div>
@@ -391,6 +394,16 @@ Albumul meu <span id="score">0</span></button>
 </div>
 </section>
 </dialog>
+<dialog id="opinionBox" aria-labelledby="opinionQuestion">
+<div class="row albumTop"><small id="opinionStep"></small><button id="opinionClose">Închid fără să salvez</button></div>
+<div id="opinionArt" aria-hidden="true"></div>
+<h2 id="opinionQuestion" tabindex="-1"></h2>
+<p>Alegi dacă răspunzi. Părerea ta nu schimbă calificativul.</p>
+<div id="opinionAnswers"></div>
+<textarea id="opinionNote" hidden maxlength="280" aria-label="Mesaj opțional" placeholder="Aș vrea să…"></textarea>
+<p id="opinionStatus" role="status"></p>
+<div class="actions"><button id="opinionBack">Înapoi</button><button id="opinionSkip">Sar peste</button><button id="opinionNext" class="primary">Salvez răspunsurile</button></div>
+</dialog>
 <dialog id="reward" aria-labelledby="cheer" aria-describedby="result">
 <svg viewBox="0 0 130 116" aria-hidden="true">
 <path fill="#ffda57" stroke="#f8a728" stroke-width="4" stroke-linejoin="round" d="M65 6L81 40L119 45L91 72L98 109L65 91L32 109L39 72L11 45L49 40Z"/>
@@ -399,7 +412,7 @@ Albumul meu <span id="score">0</span></button>
 <path fill="#ff9262" d="M36 64h12v5H36zm46 0h12v5H82z"/>
 </svg>
 <h2 id="cheer">Bravo, Maya!</h2><p id="result"></p>
-<p id="report"></p><button id="morePractice" hidden>Încă 5 calcule</button><div class="row"><button id="return">Acasă</button><button id="rewardMission" class="primary">Misiunea de azi</button><button class="primary" id="viewAlbum">Vezi albumul</button></div>
+<p id="report"></p><button id="lessonOpinion">Părerea mea</button><button id="morePractice" hidden>Încă 5 calcule</button><div class="row"><button id="return">Acasă</button><button id="rewardMission" class="primary">Misiunea de azi</button><button class="primary" id="viewAlbum">Vezi albumul</button></div>
 </dialog>
 <script>
 'use strict'
@@ -682,6 +695,7 @@ $('next').onclick = () => {
     $('result').textContent = already
       ? 'Ai deja steluța pentru această lecție. O găsești în albumul tău.'
       : 'Ai câștigat o steluță pentru „'+lessons[day].title+'”! '+totalText()
+    $('lessonOpinion').textContent='Părerea mea'
     adventure.report(day)
     $('reward').showModal()
   }catch{statusMessage('Nu am putut salva steluța pe dispozitiv.',true)}
@@ -952,12 +966,14 @@ async function refresh(){
 }
 </script>
 <script src="exercitii.js"></script>
-<script src="program.js"></script>
+<script src="program.js?v=7"></script>
 <script>lessons.push(...curriculum.map(prepareLesson))</script>
 <script src="adaptare.js"></script>
-<script src="aventura.js"></script>
+<script src="aventura.js?v=7"></script>
 <script src="mentor.js"></script>
-<script src="activitati.js"></script>
+<script src="bani.js"></script>
+<script src="pareri.js"></script>
+<script src="activitati.js?v=7"></script>
 <script>
 'use strict'
 if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{})

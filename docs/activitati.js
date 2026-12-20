@@ -93,44 +93,44 @@ const activities=(()=>{
     ['⋆ ★ ★ ⋆ ★ ★ ?','🩷 💚 💙','★ ★ ★']
   ]
   function illustrate(){
-    const quadrant=emotion?(lessons[day].face??[[0,0],[1,2],[1,3]][day%3][index]):items[index][6]??[0,1,2][index]
     const art=$('sceneArt')
-    art.style.backgroundImage='url("'+artFile(emotion?'feelings':'logic')+'")'
-    art.style.backgroundPosition=['left top','right top','left bottom','right bottom'][quadrant]
-    art.setAttribute('aria-label','Mira și Daria '+(emotion?['se ascultă','se încurajează în culise','au idei diferite','sărbătoresc împreună']:['potrivesc piese','urmăresc un traseu','sortează recuzita','compară panglici'])[quadrant])
+    const kind=emotion?'feelings':money?'money':'logic'
+    art.style.backgroundImage='url("'+dailyArt(day,kind)+'")'
+    art.setAttribute('aria-label','Mira și Daria · '+lessons[day].title+' · '+(emotion?'Emoții':money?'Banii mei':'Logică'))
     art.replaceChildren()
     const line=emotion?'':items[index][5]||clues[day%3][index]
-    $('sequence').replaceChildren(...line.split(/ +/).filter(Boolean).map((token,i)=>{
+    $('sequence').replaceChildren(...(money?items[index][5]:line.split(/ +/).filter(Boolean)).map((token,i)=>{
       const tile=document.createElement('span')
       tile.textContent=token
       tile.style.animationDelay=i*.11+'s'
       return tile
     }))
   }
-  let emotion,index,items
+  let emotion,money,index,items
   function start(mode){
     if(active || !save()) return
-    emotion=mode
+    emotion=mode===true
+    money=mode==='money'
     index=0
-    items=lessons[day].scene?(emotion?conversation(lessons[day]):puzzles(day)):(emotion?feelings:logic)[day%logic.length]
+    items=money?finance.lesson(day):lessons[day].scene?(emotion?conversation(lessons[day]):puzzles(day)):(emotion?feelings:logic)[day%logic.length]
     if(!$('challengeBox').open) $('challengeBox').showModal()
     present()
   }
   function present(){
     const [prompt,options,answer,hint,why]=items[index]
     illustrate()
-    $('activityName').textContent=emotion?'Vorbim despre emoții':'Descopăr regula'
+    $('activityName').textContent=money?'Educație financiară':emotion?'Vorbim despre emoții':'Descopăr regula'
     $('activityStep').textContent=(emotion?'2 min':'3 min')+' · '+(index+1)+' din '+items.length
     $('activityPrompt').textContent=prompt
-    $('activityHint').textContent=emotion?'Poți alege, poți răspunde cu vorbele tale sau poți trece mai departe.':'Alege un răspuns și spune cum ai gândit.'
+    $('activityHint').textContent=money && tutor.needs(day).includes('finance')?hint:emotion?'Poți alege, poți răspunde cu vorbele tale sau poți trece mai departe.':'Alege un răspuns și spune cum ai gândit.'
     $('nextActivity').hidden=true
-    $('nextActivity').textContent=index<items.length-1?'Mai departe →':emotion?'Scriu în jurnal →':'La emoții →'
+    $('nextActivity').textContent=index<items.length-1?'Mai departe →':emotion?'Scriu în jurnal →':money?'La emoții →':'La bani →'
     $('passActivity').hidden=false
     const buttons=options.map((option,i)=>{
       const b=document.createElement('button')
       b.textContent=emotion?option[0]:option
       b.onclick=()=>{
-        if(!emotion)tutor.record(day,'logic',i===answer,index)
+        if(!emotion)tutor.record(day,money?'finance':'logic',i===answer,index)
         if(!emotion && i!==answer){
           b.disabled=true
           $('activityHint').textContent=hint
@@ -152,10 +152,11 @@ const activities=(()=>{
   }
   function next(){
     if(++index<items.length) return present()
-    if(!emotion) return start(true)
+    if(!emotion) return start(money?true:'money')
     $('challengeBox').close()
     openPage(day,lessons[day].mathPage+2)
   }
+  $('startFinance').onclick=()=>start('money')
   $('startLogic').onclick=()=>start(false)
   $('startFeelings').onclick=()=>start(true)
   $('nextActivity').onclick=$('passActivity').onclick=next

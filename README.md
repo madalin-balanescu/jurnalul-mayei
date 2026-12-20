@@ -1,6 +1,6 @@
 # Jurnalul Mayei pe tabletă
 
-„Încep ziua” deschide un parcurs ghidat de aproximativ 25 de minute. Mira oferă indicii în exerciții. Maya poate deschide și o activitate direct de pe prima pagină.
+„Încep ziua” deschide un parcurs ghidat de aproximativ 28 de minute. Mira oferă indicii în exerciții. Maya poate deschide și o activitate direct de pe prima pagină.
 
 | Activitate | Minute orientative | Cum lucrează Maya |
 | --- | ---: | --- |
@@ -8,6 +8,7 @@
 | Scriere | 7 | Trasează literele unui cuvânt, scrie propoziția lecției și încheie cu o notă în jurnal. |
 | Calcul | 6 | Rezolvă zece exerciții și scrie pe pătrățele. Poate relua doar exercițiile la care a folosit indicii. |
 | Logică | 3 | Descoperă reguli, ordonează sau elimină variante. |
+| Educație financiară | 3 | Ia o decizie și rezolvă o problemă cu bani de joc. |
 | Emoții | 2 | Explorează două situații și poate alege să nu răspundă. Răspunsurile rămân nesalvate și nu se notează. |
 | Misiune în familie | 5 | Alege un gest concret, lasă tableta și revine pentru o întrebare de reflecție. |
 
@@ -19,7 +20,15 @@ Sunt 30 de lecții și 30 de misiuni care se rotesc după data locală. Misiunea
 
 La final, raportul folosește cel mai bun test complet de calcul, două întrebări de citire și trei de logică. Pragurile orientative sunt 90% pentru „Foarte bine”, 70% pentru „Bine” și 50% pentru „În progres”. Sub 50% apare „Cu sprijin”. Corecturile sunt recunoscute separat. Dacă lipsesc răspunsuri, se afișează doar rezultatul testului complet sau un mesaj pentru jurnal. Scrisul liber, emoțiile și misiunea nu primesc note.
 
-Cele două seturi suplimentare de câte cinci calcule sunt opționale. Ele se pot relua separat, în afara celor 25 de minute, fără a schimba calificativul. Ilustrațiile pentru logică și emoții folosesc efecte care respectă preferința dispozitivului pentru mișcare redusă.
+Cele două seturi suplimentare de câte cinci calcule sunt opționale. Ele se pot relua separat, în afara celor 28 de minute, fără a schimba calificativul. Ilustrațiile pentru logică și emoții folosesc efecte care respectă preferința dispozitivului pentru mișcare redusă.
+
+## Educație financiară și feedback
+
+Fiecare zi are câte o scenă distinctă pentru poveste, logică, bani și emoții. La bani, Maya compară alternative, alege ce este necesar și calculează cu sume până la 20 de lei. Dacă a avut dificultăți, Mira afișează un indiciu de la începutul exercițiului următor dintr-o zi viitoare. Aceste răspunsuri nu schimbă calificativul de bază.
+
+După test, „Cum m-am simțit?” deschide întrebările opționale. La finalul lecției, „Părerea mea” permite o nouă înregistrare. Maya poate sări peste întrebări, reveni la ele sau închide fără salvare. Butonul „Salvez răspunsurile” păstrează răspunsurile în browserul curent pe tabletă, separat de Firebase.
+
+Pentru analiză, deschide „Albumul meu” și apasă „Exportă feedback”. Fișierul JSON include toate răspunsurile păstrate în acest browser, cu data în UTC, ziua, titlul, momentul, opțiunile alese și mesajul opțional. Verifică mesajele înainte de a partaja fișierul. Exportul nu șterge răspunsurile și nu include imagini, pagini scrise, contul sau notele. Descarcă fișierul înainte să ștergi datele browserului.
 
 ## Modele și date
 

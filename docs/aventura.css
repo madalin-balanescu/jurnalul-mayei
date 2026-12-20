@@ -1,8 +1,8 @@
 #reading.illustrated{display:grid;grid-template-columns:46% minmax(0,1fr);padding:14px;min-height:0;gap:clamp(16px,3vw,38px);box-shadow:0 6px 24px #44228f0d}
 #reading.illustrated[hidden]{display:none}
 #story{border-radius:18px;background:#30224e;color:white;overflow:hidden}
-#poster,#quizFace{background-size:200% 200%;background-repeat:no-repeat}
-#poster{aspect-ratio:16/8.9}
+#poster,#quizFace{background-size:cover;background-repeat:no-repeat}
+#poster{aspect-ratio:1.62}
 .intro{padding:13px 20px 19px}
 .intro h2{color:#ffe598;font-size:clamp(20px,2.1vw,26px)}
 .intro p{font-size:clamp(16px,1.6vw,19px)}
@@ -87,13 +87,14 @@ button:focus-visible,select:focus-visible{outline:4px solid #1963bb;outline-offs
 .welcome{margin:8px 0 14px}
 .welcome small{color:#5c419e}
 #beginDay{font-size:20px;padding:0 24px;min-height:54px}
-#paths{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+#paths{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
 #paths button{display:grid;justify-items:start;justify-content:stretch;gap:2px;text-align:left;border-radius:20px;padding:14px 20px;box-shadow:0 4px var(--shade);transition:transform .15s}
 #paths button:active{transform:translateY(3px)}
-#paths strong{font-size:clamp(22px,2.4vw,30px)}
+#paths strong{font-size:clamp(19px,2vw,27px);line-height:1.12}
 #paths button>span:last-child{font-size:clamp(14px,1.5vw,17px)}
 #startWriting{background:#e2d9ff;--shade:#c5b2ff;color:#472493}
 #startMath{background:#ccf2e7;--shade:#93d9c5;color:#145844}
+#startFinance{background:#d6eeff;--shade:#a0c9ee;color:#12477e}
 #startLogic{background:#ffe9b6;--shade:#f7ce77;color:#704402}
 #startFeelings{background:#ffdce6;--shade:#f3aec5;color:#862650}
 .symbol{font-size:25px;line-height:36px}
@@ -122,7 +123,8 @@ button:focus-visible,select:focus-visible{outline:4px solid #1963bb;outline-offs
  .note{gap:9px}
  .intro{padding:8px 15px 14px}
 }
-@media(max-width:820px){
+@media(max-width:940px){
+ #paths #startFinance{grid-column:1/-1;grid-row:3;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px}
  #paths{grid-template-columns:1fr 1fr;gap:12px}
  #paths button{padding:12px 14px}
  #mission{flex-wrap:wrap;padding:14px}
@@ -143,9 +145,10 @@ button:focus-visible,select:focus-visible{outline:4px solid #1963bb;outline-offs
  #paths button:nth-child(2){animation-delay:.06s}
  #paths button:nth-child(3){animation-delay:.12s}
  #paths button:nth-child(4){animation-delay:.18s}
+ #paths button:nth-child(5){animation-delay:.24s}
 }
 .activityScene{display:grid;grid-template-columns:34% 1fr;gap:20px;align-items:center;margin-top:12px}
-#sceneArt{position:relative;background-size:202% 202%;border-radius:22px;aspect-ratio:1;box-shadow:0 4px 0 #e1ccff}
+#sceneArt{position:relative;background-size:cover;background-position:center;border-radius:22px;aspect-ratio:1.35;box-shadow:0 4px 0 #e1ccff}
 #sceneArt span{position:absolute;bottom:6%;right:6%;font-size:38px;line-height:1;color:#ffce40;text-shadow:0 2px 4px #662344}
 #activityPrompt{font-size:clamp(19px,2.4vw,25px);line-height:1.28;outline:none}
 #sequence{display:flex;flex-wrap:wrap;gap:4px}
@@ -163,4 +166,21 @@ button:focus-visible,select:focus-visible{outline:4px solid #1963bb;outline-offs
  #sceneArt span{animation:tileIn .5s ease-out,kindness 1.2s ease-in-out .5s 2}
  @keyframes tileIn{from{transform:translateY(-13px) scale(.5);opacity:0}70%{transform:translateY(3px) scale(1.09)}}
  @keyframes kindness{50%{transform:translateY(-10px) scale(1.25)}}
+}
+#opinionBox{width:min(94%,690px);text-align:center}
+#opinionArt{width:min(100%,330px);aspect-ratio:2.4;background-position:center 40%;background-size:cover;border-radius:20px;margin:12px auto}
+#opinionQuestion{font-size:clamp(22px,3vw,31px);outline:none}
+#opinionAnswers{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:10px;margin:14px 0}
+#opinionAnswers button{display:grid;align-content:center;justify-items:center;gap:8px;line-height:1.15;min-height:96px;font-size:17px;padding:8px;background:#fff;border:2px solid #e6deff}
+#opinionAnswers span{font-size:33px}
+#opinionAnswers [aria-pressed=true]{border-color:#7656dc;background:#e7e1ff}
+#opinionNote{width:100%;border:2px solid #b5a5ed;border-radius:16px;padding:12px;font:inherit;min-height:90px}
+#opinionStatus{margin:10px auto}
+.parentFeedback{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:12px auto}
+#testOpinion,#lessonOpinion,#opinionExport{background:#e2daff;color:#452399}
+#lessonOpinion{margin:12px}
+@media(prefers-reduced-motion:no-preference){
+ #opinionAnswers span{animation:tileIn .42s ease-out backwards,kindness 1s .45s ease-in-out}
+ #opinionAnswers button:nth-child(even) span{animation-delay:.11s,.65s}
+ #testOpinion:not([hidden]),#lessonOpinion{animation:shine .55s ease-out}
 }

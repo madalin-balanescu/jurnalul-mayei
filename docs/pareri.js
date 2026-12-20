@@ -1,0 +1,97 @@
+'use strict'
+const opinions=(()=>{
+  const storage='maya30:pareri:1'
+  const subjects=['Scrisul','Calculele','Logica','Emoțiile','Banii','Cititul','Misiunea în familie']
+  const prompts=[
+    ['stare','Cum te-ai simțit?',['Bucuroasă','Liniștită','Curioasă','Obosită','Supărată']],
+    ['dificultate','Cum ți s-a părut?',['Prea ușor','Potrivit','Prea greu']],
+    ['preferat','Ce ți-a plăcut cel mai mult?',[...subjects,'Altceva']],
+    ['maiMult','Ce ai vrea mai des?',[...subjects,'Mai multe pauze']]
+  ]
+  const icons=[['😄','😌','🤔','🥱','😟'],['🪶','🎯','⛰️'],['✍️','🔢','🧩','💛','🐷','📖','🏡','✨'],['✍️','🔢','🧩','💛','🐷','📖','🏡','🌿']]
+  let step,draft
+  function history(){
+    const list=JSON.parse(localStorage.getItem(storage)||'[]')
+    if(!Array.isArray(list))throw Error()
+    return list
+  }
+  function show(){
+    const complete=step===prompts.length
+    $('opinionBack').hidden=!step
+    $('opinionNext').hidden=!complete
+    $('opinionSkip').hidden=complete
+    $('opinionStatus').textContent=''
+    $('opinionStep').textContent=complete?'Mira te ascultă':'Mira te întreabă · '+(step+1)+' din '+prompts.length
+    $('opinionArt').style.backgroundImage='url("'+dailyArt(draft.zi-1,'story')+'")'
+    $('opinionAnswers').replaceChildren()
+    if(complete){
+      $('opinionQuestion').textContent='Ce ai mai vrea să îmi spui?'
+      $('opinionNote').hidden=false
+      $('opinionStatus').textContent='Poți scrie câteva cuvinte sau poți salva direct. Părintele îți poate citi răspunsurile.'
+    }else{
+      $('opinionNote').hidden=true
+      const [key,title,options]=prompts[step]
+      $('opinionQuestion').textContent=title
+      options.forEach((value,i)=>{
+        const b=document.createElement('button')
+        const face=document.createElement('span')
+        face.setAttribute('aria-hidden','true')
+        face.textContent=icons[step][i]
+        b.append(face,value)
+        b.setAttribute('aria-pressed',String(draft[key]===value))
+        b.onclick=()=>{draft[key]=value;step++;show()}
+        $('opinionAnswers').append(b)
+      })
+    }
+    $('opinionQuestion').focus()
+  }
+  function open(source){
+    draft={zi:day+1,lectie:lessons[day].title,moment:source}
+    step=0
+    $('opinionNote').value=''
+    $('opinionBox').showModal()
+    show()
+  }
+  $('opinionSkip').onclick=()=>{delete draft[prompts[step][0]];step++;show()}
+  $('opinionBack').onclick=()=>{if(step){step--;show()}}
+  $('opinionClose').onclick=()=>$('opinionBox').close()
+  $('opinionNext').onclick=()=>{
+    if(!$('opinionBox').open)return
+    const note=$('opinionNote').value.trim()
+    if(!note && !prompts.some(([key])=>draft[key]))return $('opinionBox').close()
+    try{
+      const data=history()
+      data.push({...draft,mesaj:note,data:new Date().toISOString()})
+      localStorage.setItem(storage,JSON.stringify(data))
+      $('opinionBox').close()
+      $(draft.moment==='test'?'testOpinion':'lessonOpinion').textContent='Mulțumesc pentru răspuns! ♥'
+      count()
+    }catch{
+      $('opinionStatus').textContent='Nu am putut salva. Verifică spațiul de pe tabletă și încearcă din nou.'
+    }
+  }
+  function count(){
+    try{
+      const n=history().length
+      $('opinionExport').textContent='Exportă feedback ('+n+')'
+      $('opinionExport').disabled=!n
+    }catch{$('opinionExportStatus').textContent='Răspunsurile locale nu sunt disponibile.'}
+  }
+  $('opinionExport').onclick=()=>{
+    try{
+      const data={versiune:1,raspunsuri:history()}
+      const link=document.createElement('a')
+      link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}))
+      link.download='Feedback-jurnal-'+new Date().toISOString().slice(0,10)+'.json'
+      $('album').append(link)
+      link.click()
+      link.remove()
+      setTimeout(()=>URL.revokeObjectURL(link.href),60000)
+      $('opinionExportStatus').textContent='Fișier pregătit. Îl poți atașa în conversație pentru analiză.'
+    }catch{$('opinionExportStatus').textContent='Nu pot pregăti fișierul. Încearcă din nou.'}
+  }
+  $('testOpinion').onclick=()=>open('test')
+  $('lessonOpinion').onclick=()=>open('lecție')
+  count()
+  return {count}
+})()

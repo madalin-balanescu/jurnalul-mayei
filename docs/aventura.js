@@ -3,7 +3,34 @@ const adventure = (() => {
   const captions = [
     'Scena s-a prăbușit. Ce o poate ține în picioare?',
     'Mira s-a împiedicat. Ajut-o să țină ritmul!',
-    'Luma, unicornul de pe cortină, a lăsat un bilet.'
+    'Luma, unicornul de pe cortină, a lăsat un bilet.',
+    'Stelele strălucesc pe cortină. Cine pregătește biletele?',
+    'Mira deschide cutia cu jetoane. Îi ajung pentru decor?',
+    'Cum poate Daria să repete fără să facă zgomot?',
+    'Se aud pași la ușă. Oare are fiecare un loc?',
+    'Mura a găsit ceva sclipitor în cutia roz.',
+    'Piu vrea să danseze pe urmele stelelor. Îi arăți cum?',
+    'Cercul se mărește. Mai facem loc pentru doi?',
+    'Pe masă e un curcubeu. Ce panglică ai alege?',
+    'Costumele așteaptă pe umerașe. E timpul pentru o probă!',
+    'Pe cine invităm la spectacol? Mira se gândește la bunici.',
+    'Felicitările sunt gata. Oare există un plic pentru fiecare?',
+    'Dansatorilor le este sete. Ajută la pregătirea tăvii.',
+    'La intrare se aud șoapte. Cine intră primul în sală?',
+    'Din hârtie galbenă și mov răsare o grădină.',
+    'O rafală de vânt! Mura aleargă după florile desprinse.',
+    'Piu vrea să treacă peste grădină. Îi construim un pod?',
+    'Cine cântă și cine dansează? Daria pregătește perechile.',
+    'Se lasă seara. Luma aprinde câte o lumină la fereastră.',
+    'Daria urmărește luminile. Când va începe dansul?',
+    'Piu răspunde cu o bătaie de tobă. Poți ține ritmul?',
+    'Din culise se aude doar o șoaptă. Unde sunt muzicienii?',
+    'Se umplu rândurile. Găsește locurile încă libere.',
+    'Mai sunt bilete în plic pentru prietenii Dariei?',
+    'Pălării mari și mici! Pe care ar purta-o Mira?',
+    'Un ultim drum cu invitații. Cine va deschide ușa?',
+    'Toată lumea pe scenă! Mai repetăm o dată finalul.',
+    'Cortina se ridică. Maya, acesta este spectacolul vostru!'
   ]
   let bonus=null
   let current, state, questions, reviewing=false
@@ -50,8 +77,8 @@ const adventure = (() => {
     if(!reading) return
     $('storyTitle').textContent=lessons[d].title
     $('sceneText').textContent=captions[d]||'Citește biletul. Ajută fetele să pregătească spectacolul.'
-    $('poster').style.backgroundImage='url("'+artFile(d%3+1)+'")'
-    $('poster').style.backgroundPosition=['left top','right top','right bottom'][d%3]
+    $('poster').style.backgroundImage='url("'+dailyArt(d,'story')+'")'
+    $('poster').style.backgroundPosition='center'
 
   }
   function nextSet(d){
@@ -93,6 +120,8 @@ const adventure = (() => {
     $('advance').hidden=!done && !state.solved
     const extra=bonus!==null
     if(!done && questions[state.index][5]) $('roundNumber').textContent+=' · Mai exersăm '+tutor.labels[questions[state.index][4]]
+    $('testOpinion').hidden=!done || reviewing || extra
+    $('testOpinion').textContent='Cum m-am simțit?'
     $('bonus').hidden=!done || reviewing || nextSet(current)===undefined
     $('bonus').textContent='Încă 5 calcule · opțional'
     $('again').hidden=!done || reviewing || extra
@@ -137,8 +166,8 @@ const adventure = (() => {
     tutor.start(current,questions)
     state=load(current)
     $('quizDay').textContent='Ziua '+(current+1)+' · '+lessons[current].title
-    $('quizFace').style.backgroundImage='url("'+artFile(current%3+1)+'")'
-    $('quizFace').style.backgroundPosition=['right bottom','right top','right bottom'][current%3]
+    $('quizFace').style.backgroundImage='url("'+dailyArt(current,'story')+'")'
+    $('quizFace').style.backgroundPosition='center'
     drawRound()
     $('quiz').showModal()
     $('problem').focus()

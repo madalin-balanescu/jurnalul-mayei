@@ -69,3 +69,7 @@ function artFile(name){
   const path='media/'+name+'.webp'
   return typeof resources==='undefined'?path:resources[path]
 }
+
+function dailyArt(d,kind){
+  return artFile('scenes/'+String(d%30+1).padStart(2,'0')+'-'+kind)
+}

@@ -71,3 +71,35 @@ test('Firebase separă copiile vechi și restaurează numai paginile și stelele
   }
   assert.equal(Object.keys(editionRecords(data)).length,60)
 })
+test('Educație financiară · 30 de situații și calcule în bugetul de 20 de lei',()=>{
+  const finance=vm.runInNewContext(script('bani')+'\n;finance')
+  const seen=new Set()
+  for(let day=0;day<30;day++){
+    const pair=finance.lesson(day)
+    assert.equal(pair.length,2)
+    seen.add(pair[0][0])
+    for(const [q,choices,answer,hint,why,amounts] of pair){
+      assert.ok(q&&hint&&why)
+      assert.equal(new Set(choices).size,3)
+      assert.ok(choices[answer])
+      if(amounts.length){
+        const value=amounts.reduce((sum,n)=>sum+parseInt(n.replace('− ','-').replace('+ ','')),0)
+        assert.ok(value>=0&&value<=20)
+        assert.equal(parseInt(choices[answer]),value)
+      }
+    }
+  }
+  assert.equal(seen.size,30)
+})
+test('Fiecare zi are patru scene distincte, fără duplicate între zile',()=>{
+  const files=new Set()
+  for(let d=1;d<=30;d++){
+    for(const kind of ['story','logic','money','feelings']){
+      const path=__dirname+'/docs/media/scenes/'+String(d).padStart(2,'0')+'-'+kind+'.webp'
+      const bytes=fs.readFileSync(path)
+      assert.equal(bytes.toString('ascii',8,12),'WEBP')
+      files.add(bytes.toString('base64'))
+    }
+  }
+  assert.equal(files.size,120)
+})

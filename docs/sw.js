@@ -1,12 +1,15 @@
-const cacheName = 'jurnal-maya-6'
-const media = [1,2,3,'logic','feelings'].map(n=>'./media/'+n+'.webp')
-const files = [...media,'./program.js','./adaptare.js','./activitati.js','./mentor.js','./fonts/PlaywriteRO.ttf','./aventura.css','./aventura.js','./exercitii.js','./','./coperta.png','./export.js','./pdf-lib.js','./backup30.js','./firebase.js','./fonts/nunito-latin-800-normal.woff2','./fonts/nunito-latin-ext-800-normal.woff2']
+const cacheName = 'jurnal-maya-7'
+const media = ['./media/1.webp']
+for(let day=1;day<=30;day++){
+  for(const kind of ['story','logic','feelings','money'])media.push('./media/scenes/'+String(day).padStart(2,'0')+'-'+kind+'.webp')
+}
+const files = [...media,'./bani.js','./pareri.js','./program.js','./adaptare.js','./activitati.js','./mentor.js','./fonts/PlaywriteRO.ttf','./aventura.css','./aventura.js','./exercitii.js','./','./coperta.png','./export.js','./pdf-lib.js','./backup30.js','./firebase.js','./fonts/nunito-latin-800-normal.woff2','./fonts/nunito-latin-ext-800-normal.woff2']
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(files.map(path=>new Request(path,{cache:'reload'})))).then(()=>self.skipWaiting()))
 })
 self.addEventListener('activate', event => event.waitUntil((async()=>{
     for(const name of await caches.keys()){
-      if(/^jurnal-maya-[12345]$/.test(name)) await caches.delete(name)
+      if(/^jurnal-maya-[123456]$/.test(name)) await caches.delete(name)
     }
     await self.clients.claim()
   })()))

@@ -75,6 +75,9 @@ async function test(){
      assert.equal(await page.$eval('#nextActivity',el=>el.hidden),false)
      await click('#nextActivity')
    }
+   assert.match(await txt('#activityName'),/financiară/)
+   await click('#passActivity')
+   await click('#passActivity')
    assert.match(await txt('#activityName'),/emoții/)
    await click('#activityAnswers button:first-child')
    await click('#nextActivity')
@@ -98,6 +101,11 @@ async function test(){
    }
    assert.match(await txt('#feedback'),d?/10 din 10/:/9 din 10/)
    if(!d){
+     await click('#testOpinion')
+     for(let i=0;i<4;i++)await click('#opinionAnswers button:first-child')
+     await page.type('#opinionNote','Mai multe jocuri.')
+     await click('#opinionNext')
+     assert.equal(await page.$eval('#opinionBox',el=>el.open),false)
      await click('#retryMissed')
      assert.match(await txt('#roundNumber'),/1 din 1/)
      await click('#choices button:nth-child(2)')
@@ -143,7 +151,8 @@ async function test(){
    await page.mouse.up()
    await click('#next')
    if(expected==='writing'){
-     for(const n of [2,1,3,1,2]){
+     const moneyKeys=await page.evaluate(()=>finance.lesson(0).map(row=>row[2]+1))
+     for(const n of [2,1,3,...moneyKeys,1,2]){
        await click('#activityAnswers button:nth-child('+n+')')
        await click('#nextActivity')
      }
@@ -162,6 +171,19 @@ async function test(){
  await page.reload({waitUntil:'domcontentloaded'})
  assert.equal(await page.$eval('#home',el=>el.hidden),false)
  await click('#collection')
+ assert.match(await txt('#opinionExport'),/1/)
+ const records=await page.evaluate(async()=>{
+   let file
+   const create=URL.createObjectURL
+   URL.createObjectURL=blob=>{file=blob;return create.call(URL,blob)}
+   document.addEventListener('click',e=>{if(e.target.download)e.preventDefault()},{capture:true})
+   $('opinionExport').click()
+   URL.createObjectURL=create
+   return JSON.parse(await file.text()).raspunsuri
+ })
+ assert.equal(records[0].zi,1)
+ assert.equal(records[0].stare,'Bucuroasă')
+ assert.equal(records[0].mesaj,'Mai multe jocuri.')
  await click('#gallery button:first-child')
  assert.match(await txt('#gallery'),/Arhivă/)
  assert.equal(await page.$eval('#album',el=>el.open),true)
@@ -171,10 +193,10 @@ async function test(){
    await page.select('#lesson',String(d))
    await page.evaluate(async()=>{
      $('startLogic').click()
-     for(let i=0;i<5;i++){
-       if(i===0 || i===3){
+     for(let i=0;i<7;i++){
+       if(i===0 || i===3 || i===5){
          const img=new Image()
-         img.src=artFile(i===0?'logic':'feelings')
+         img.src=dailyArt(day,i===0?'logic':i===3?'money':'feelings')
          await img.decode()
          if(!$('sceneArt').style.backgroundImage)throw Error('Missing art')
        }
@@ -204,6 +226,10 @@ async function test(){
  for(const [width,height] of [[768,1024],[1180,820],[390,844]]){
    await page.setViewport({width,height,hasTouch:true})
    await page.select('#lesson','0')
+   assert.ok(await page.evaluate(()=>[...document.querySelectorAll('#paths button')].every(b=>b.scrollWidth<=b.clientWidth+1)))
+   await click('#startFinance')
+   assert.ok(await page.evaluate(()=>$('challengeBox').scrollWidth<=$('challengeBox').clientWidth+1))
+   await click('#exitActivity')
    await click('#startWriting')
 
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth && document.querySelector('#mentor').scrollWidth<=document.querySelector('#mentor').clientWidth+1))
