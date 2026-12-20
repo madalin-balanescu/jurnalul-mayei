@@ -96,6 +96,8 @@ Pe laptop, deschide „Backup” → „Memoria Mirei” → „Statistici de re
 - Graficul grupează citirile după săptămâna în care s-au făcut, începând de luni, ora României. Compară și ultimele două săptămâni cu date. Pentru o estimare mai reprezentativă, verifică și exemple aparent corecte. Dacă alegi doar citiri nesigure, procentul poate subestima precizia pe toate rândurile.
 - Topurile arată cele mai frecvente cinci perechi pentru fiecare categorie, de la citirea Mirei la transcrierea părintelui. Cuvintele se aliniază înainte de compararea literelor. Un cuvânt întreg omis contează o dată la cuvinte. Simbolul ∅ indică text lipsă. Numerele și punctuația nu intră în topuri.
 
+Apasă o pereche de litere sau cuvinte pentru a vedea rândurile din etapa selectată. Fiecare exemplu arată scrisul original, citirea Mirei și ultima transcriere confirmată de părinte. În text, portocaliul indică ce a citit Mira, iar verdele ce ai confirmat. Dacă o pereche apare de două ori pe același rând, vezi o singură imagine și ambele apariții marcate. Folosește „Mai multe rânduri” pentru restul listei. „Înapoi la statistici” sau Escape păstrează etapa selectată.
+
 Exportul cu memoria inclusă conține și `memoriaMirei.statistici`, cu seriile săptămânale și listele complete de confuzii. Statisticile se calculează în browser din istoricul existent.
 
 ## Cum testezi fără să modifici progresul Mayei

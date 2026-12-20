@@ -225,3 +225,32 @@ test('Statistici · aliniază cuvintele, omisiunile și diacriticele',()=>{
   assert.ok(stats.textAfisat.cuvinte.some(e=>e.citit===null&&e.corect==='multe'))
   assert.ok(stats.textAfisat.cuvinte.some(e=>e.citit==='o'&&e.corect===null))
 })
+
+test('Confuzii · păstrează pozițiile exacte și grupează aparițiile după rând și etapă',()=>{
+  const stats=vm.runInNewContext(script('statistici')+'\n;readingStats')
+  const rows=[
+    {id:'1',created:1,raw:'casa casa',shown:'casă casa',parent:{text:'casă casă'}},
+    {id:'2',created:2,raw:'casa',shown:'casă',parent:{text:'casă'}},
+    {id:'3',created:3,raw:'casa',shown:'casa'}
+  ]
+  const data=stats.analyze(rows)
+  const pair=data.primaCitire.litere[0]
+  assert.equal(pair.aparitii,3)
+  const matches=stats.matches(pair)
+  assert.equal(matches.length,2)
+  assert.equal(matches[0].row,rows[0])
+  assert.deepEqual(Array.from(matches[0].hits,h=>h.left).sort(),[3,8])
+  assert.equal(stats.matches(data.textAfisat.litere[0])[0].hits[0].right,8)
+  assert.equal(stats.matches(data.textAfisat.cuvinte[0])[0].hits[0].left,5)
+  assert.doesNotMatch(JSON.stringify(data),/"hits"|"row"|"parent"/)
+})
+test('Confuzii · distinge omisiunile de adaosuri în texte cu diacritice',()=>{
+  const stats=vm.runInNewContext(script('statistici')+'\n;readingStats')
+  const data=stats.analyze([{created:1,raw:'Și cat',shown:'Și un cart',parent:{text:'Și cart'}}])
+  const missing=stats.matches(data.primaCitire.litere[0])[0].hits[0]
+  assert.equal(missing.left,null)
+  assert.equal(missing.right,5)
+  const extra=stats.matches(data.textAfisat.cuvinte[0])[0].hits[0]
+  assert.equal(extra.left,3)
+  assert.equal(extra.right,null)
+})

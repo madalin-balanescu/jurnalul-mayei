@@ -16,21 +16,39 @@ const readingStats=(()=>{
     while(i||j){
       if(i&&j&&a[i-1]===b[j-1]){i--;j--;continue}
       const prev=costs[i][j]-1
-      if(i&&j&&costs[i-1][j-1]===prev)visit(a[--i],b[--j])
-      else if(i&&costs[i-1][j]===prev)visit(a[--i],null)
-      else visit(null,b[--j])
+      if(i&&j&&costs[i-1][j-1]===prev)visit(a[--i],b[--j],i,j)
+      else if(i&&costs[i-1][j]===prev)visit(a[--i],null,i,j)
+      else visit(null,b[--j],i,j)
     }
   }
-  function count(map,citit,corect){
+  // Keep the link to the original rows out of serialized statistics.
+  const examples=new WeakMap()
+  function count(map,citit,corect,row,left,right){
     const key=JSON.stringify([citit,corect])
-    if(!map.has(key))map.set(key,{citit,corect,aparitii:0})
-    map.get(key).aparitii++
+    if(!map.has(key)){
+      const pair={citit,corect,aparitii:0}
+      map.set(key,pair)
+      examples.set(pair,[])
+    }
+    const pair=map.get(key),list=examples.get(pair)
+    pair.aparitii++
+    if(list.at(-1)?.row!==row)list.push({row,hits:[]})
+    list.at(-1).hits.push({left,right})
   }
-  function mistakes(lists,read,truth){
-    const words=s=>s.match(/\p{L}+/gu)||[]
-    differences(words(read),words(truth),(a,b)=>{
-      count(lists.cuvinte,a,b)
-      if(a&&b)differences([...a],[...b],(x,y)=>count(lists.litere,x,y))
+  function mistakes(lists,read,truth,row){
+    const words=s=>Array.from(s.matchAll(/\p{L}+/gu))
+    const left=words(read),right=words(truth)
+    const tokens=matches=>matches.map(m=>m[0])
+    differences(tokens(left),tokens(right),(a,b,i,j)=>{
+      const x=a?left[i].index:null,y=b?right[j].index:null
+      count(lists.cuvinte,a,b,row,x,y)
+      if(!a||!b)return
+      const lettersA=[...a],lettersB=[...b]
+      // Word offsets and DOM text slices use UTF-16 indices.
+      const offset=(letters,n)=>letters.slice(0,n).join('').length
+      differences(lettersA,lettersB,(from,to,k,l)=>{
+        count(lists.litere,from,to,row,from?x+offset(lettersA,k):null,to?y+offset(lettersB,l):null)
+      })
     })
   }
   const date=new Intl.DateTimeFormat('ro-RO',{timeZone:'Europe/Bucharest',year:'numeric',month:'2-digit',day:'2-digit'})
@@ -67,8 +85,8 @@ const readingStats=(()=>{
       if(prior && prior.reviewedAt<row.created)record(later,raw===truth,displayed===truth)
       record(total,raw===truth,displayed===truth)
       record(weeks.get(key),raw===truth,displayed===truth)
-      if(raw!==truth)mistakes(initial,raw,truth)
-      if(displayed!==truth)mistakes(shown,displayed,truth)
+      if(raw!==truth)mistakes(initial,raw,truth,row)
+      if(displayed!==truth)mistakes(shown,displayed,truth,row)
     }
     function rank(list){
       const sorted=m=>Array.from(m.values()).sort((a,b)=>b.aparitii-a.aparitii)
@@ -97,7 +115,75 @@ const readingStats=(()=>{
     }
     return group
   }
-  function render(stats){
+  const matches=pair=>examples.get(pair)||[]
+  const pairLabel=pair=>(pair.citit??'∅')+' → '+(pair.corect??'∅')
+  function marked(label,text,token,hits,side){
+    const line=node('p'),value=node('span')
+    line.append(node('b',label),value)
+    let pos=0
+    if(token){
+      const starts=hits.map(hit=>hit[side]).sort((a,b)=>a-b)
+      for(const start of starts){
+        value.append(text.slice(pos,start),node('mark',text.slice(start,start+token.length)))
+        pos=start+token.length
+      }
+    }
+    value.append(text.slice(pos)||(!text?'Fără transcriere':''))
+    return line
+  }
+  function showExamples(pair,stage,key,preview){
+    const dialog=$('confusionDialog'),list=$('confusionRows')
+    const rows=matches(pair),first=stage==='primaCitire'
+    const heading=pairLabel(pair)
+    dialog.dataset.stage=stage
+    dialog.dataset.kind=key
+    dialog.dataset.pair=heading
+    $('confusionTitle').textContent=heading
+    $('confusionInfo').textContent=(first?'Prima citire':'Ce a afișat Mira')+' · '+
+      pair.aparitii+(pair.aparitii===1?' apariție':' apariții')+' · '+rows.length+(rows.length===1?' rând':' rânduri')
+    const limit=dialog.open?Math.max(10,list.childElementCount):10
+    list.replaceChildren()
+    function add(amount){
+      const from=list.childElementCount
+      for(const {row,hits} of rows.slice(from,from+amount)){
+        const block=node('section')
+        const title='Ziua '+row.day+' · '+(row.diary?'Jurnalul meu':'Scriu')+' · Rândul '+row.number
+        const context=new Date(row.created).toLocaleString('ro-RO')+(hits.length>1?' · '+hits.length+' apariții':'')
+        block.append(node('strong',title),node('small',context),preview(row))
+        block.append(marked(first?'Prima citire':'Mira a afișat',clean(first?row.raw:row.shown),pair.citit,hits,'left'))
+        block.append(marked('Ai confirmat',clean(row.parent.text),pair.corect,hits,'right'))
+        if(row.raw!==row.shown){
+          block.append(node('small',(first?'Mira a afișat „':'Prima citire a fost „')+(first?row.shown:row.raw)+'”.'))
+        }
+        list.append(block)
+      }
+      $('confusionMore').hidden=list.childElementCount>=rows.length
+    }
+    add(limit)
+    $('confusionMore').onclick=()=>add(10)
+    $('confusionBack').onclick=()=>dialog.close()
+    dialog.onclose=()=>{if(!dialog.open)clearExamples()}
+    if(!dialog.open){
+      dialog.showModal()
+      dialog.scrollTop=0
+    }
+  }
+  function clearExamples(){
+    const dialog=$('confusionDialog')
+    if(dialog.open)dialog.close()
+    $('confusionMore').onclick=null
+    $('confusionRows').replaceChildren()
+    $('confusionTitle').textContent=$('confusionInfo').textContent=''
+    delete dialog.dataset.pair
+  }
+  function render(stats,preview){
+    const dialog=$('confusionDialog')
+    if(dialog.open){
+      const {stage,kind,pair}=dialog.dataset
+      const current=stats[stage][kind].find(item=>pairLabel(item)===pair)
+      if(current)showExamples(current,stage,kind,preview)
+      else clearExamples()
+    }
     const out=$('statBody'),m=stats.total
     const stage=$('statStage')?.value||'textAfisat'
     out.replaceChildren()
@@ -141,8 +227,12 @@ const readingStats=(()=>{
         const data=stats[choice.value][key]
         if(!data.length)col.append(node('p','Nicio confuzie observată.'))
         for(const pair of data.slice(0,5)){
-          const item=node('div')
-          item.append(node('span',(pair.citit??'∅')+' → '+(pair.corect??'∅')),node('b','×'+pair.aparitii))
+          const item=node('button')
+          item.type='button'
+          item.setAttribute('aria-haspopup','dialog')
+          item.setAttribute('aria-label','Vezi rândurile pentru '+pairLabel(pair)+' ×'+pair.aparitii)
+          item.onclick=()=>showExamples(pair,choice.value,key,preview)
+          item.append(node('span',pairLabel(pair)),node('b','×'+pair.aparitii+' ›'))
           col.append(item)
         }
         pairs.append(col)
@@ -150,8 +240,8 @@ const readingStats=(()=>{
     }
     choice.onchange=refresh
     refresh()
-    out.append(node('h3','Cele mai frecvente confuzii'),choice,node('p','Citirea Mirei → textul confirmat de tine. ∅ indică o omisiune sau un adaos.'),pairs,
+    out.append(node('h3','Cele mai frecvente confuzii'),choice,node('p','Apasă pe o pereche pentru a vedea scrisul Mayei și textul confirmat de tine. ∅ indică o omisiune sau un adaos.'),pairs,
       node('p','Comparăm aceleași rânduri revizuite, inclusiv majusculele și punctuația. Procentul poate varia mult dacă verifici puține rânduri sau doar citirile nesigure. „pp” înseamnă puncte procentuale.'))
   }
-  return {analyze,render}
+  return {analyze,render,matches,clearExamples}
 })()

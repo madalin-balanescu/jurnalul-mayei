@@ -298,7 +298,21 @@ button:focus-visible,select:focus-visible{outline:4px solid #1963bb;outline-offs
 .statPairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .statPairs>div{background:#f8f6ff;padding:12px;border-radius:12px}
 .statPairs strong{color:#52399a}
-.statPairs>div>div{display:flex;justify-content:space-between;gap:8px;overflow-wrap:anywhere;margin-top:8px}
+.statPairs button{width:100%;justify-content:space-between;gap:8px;overflow-wrap:anywhere;margin-top:8px;text-align:left;color:#52399a;border:1px solid #e6dff5}
+.statPairs button b{flex-shrink:0}
+#confusionDialog{width:min(94%,820px);overflow-wrap:anywhere}
+#confusionTitle{min-width:0;color:#52399a}
+#confusionInfo{margin:10px 0;color:#524873}
+#confusionRows section{margin:12px 0;background:white;border-radius:16px;padding:16px}
+#confusionRows small{display:block;color:#544f70;margin-top:5px}
+#confusionRows img,#confusionRows canvas{display:block;max-width:100%;height:auto;max-height:128px;margin:12px 0}
+#confusionRows p{display:grid;grid-template-columns:130px minmax(0,1fr);gap:10px;line-height:1.55;margin:6px 0}
+#confusionRows p b{color:#544f70;font-size:15px}
+#confusionRows mark{color:#774106;background:#ffedc5;border-radius:4px}
+#confusionRows p:last-of-type mark{color:#0c594e;background:#c9f3e7}
+@media(max-width:540px){
+ #confusionRows p{grid-template-columns:1fr;gap:0}
+}
 @media(max-width:540px){
  .statPairs{grid-template-columns:1fr}
  .statBars{grid-template-columns:1fr auto;gap:4px}

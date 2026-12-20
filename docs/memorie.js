@@ -9,7 +9,7 @@ const inkMemory=(()=>{
     return analysis??=readingStats.analyze(entries)
   }
   function showStats(){
-    if(authorized && panel.open && $('memoryStats').open)readingStats.render(statistics())
+    if(authorized && panel.open && $('memoryStats').open)readingStats.render(statistics(),preview)
   }
   $('memoryStats').ontoggle=showStats
   function notify(){window.dispatchEvent(new Event('journalchange'))}
@@ -141,6 +141,7 @@ const inkMemory=(()=>{
     analysis=null
     $('memoryStats').open=false
     $('statBody').replaceChildren()
+    if($('confusionDialog').open)readingStats.clearExamples()
     panel.close()
     $('memoryList').replaceChildren()
   }
