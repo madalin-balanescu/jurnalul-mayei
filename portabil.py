@@ -8,7 +8,7 @@ def data(name,mime):
     return 'data:'+mime+';base64,'+b64encode((docs/name).read_bytes()).decode()
 def read(name):
     return (docs/name).read_text()
-html=read('index.html').replace('?v=7"', '"').replace('?v=8"', '"').replace('<link rel="stylesheet" href="aventura.css">','<style>'+read('aventura.css')+'</style>')
+html=read('index.html').replace('?v=7"', '"').replace('?v=8"', '"').replace('?v=9"', '"').replace('<link rel="stylesheet" href="aventura.css">','<style>'+read('aventura.css')+'</style>')
 for font in (docs/'fonts').iterdir():
     if font.suffix in ('.woff2','.ttf'):
         name='fonts/'+font.name
@@ -18,7 +18,7 @@ assets={p.relative_to(docs).as_posix():data(p.relative_to(docs),'image/webp') fo
 assert len(assets)==120
 import json
 html=html.replace('<script src="exercitii.js"></script>', '<script>const resources='+json.dumps(assets)+'\n'+read('exercitii.js')+'</script>')
-for name in ['program.js','adaptare.js','aventura.js','mentor.js','bani.js','raport.js','pareri.js','activitati.js']:
+for name in ['program.js','adaptare.js','aventura.js','caiet.js','mentor.js','bani.js','raport.js','pareri.js','activitati.js']:
     source=read(name)
     html=html.replace('<script src="'+name+'"></script>','<script>'+source+'</script>')
 html=html.replace('<button id="cloud"','<button hidden id="cloud"').replace('<script type="module" src="./backup30.js"></script>','')

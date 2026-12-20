@@ -124,3 +124,24 @@ test('Raportul combină două dispozitive, fără dubluri, fără a reîncărca 
   assert.equal(b.exportData().raspunsuri.length,1)
   assert.equal(b.exportData().raspunsuri[0].stare,'laptop')
 })
+test('Modelele sunt corecte și rezervă câte o celulă pentru fiecare cifră',()=>{
+  const {curriculum}=setup()
+  const notebook=vm.runInNewContext(script('caiet').split(';(()=>')[0]+'\n;notebook')
+  const sum=text=>text.replaceAll('−','-').match(/[+-]?\d+/g).reduce((a,b)=>a+Number(b),0)
+  for(let d=0;d<30;d++){
+    const lesson=curriculum[d-3]
+    const {sample,tasks,lines}=notebook.exercise(d,lesson)
+    const [left,right]=sample.split('=')
+    assert.equal(sum(left),Number(right))
+    assert.equal(tasks.length,lines.length)
+    tasks.forEach((task,i)=>{
+      const number=lines[i].match(/\d+/)[0]
+      assert.equal(task.match(/□/g).length,number.length)
+      const [a,b]=task.replace(/□+/,number).split('=')
+      assert.equal(sum(a),Number(b))
+      assert.notEqual(sample,a+'='+b)
+      assert.match(lines[i],/\.$/)
+      assert.doesNotMatch(lines[i],/_/)
+    })
+  }
+})

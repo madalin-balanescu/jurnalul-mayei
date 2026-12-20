@@ -29,7 +29,7 @@ const curriculum=(()=>{
     ['Proba de costume','Sunt 15 pălării în cutie. Copiii iau 7 și aduc înapoi 2.','pă-lă-rii','15-7+2','Ce aduc înapoi copiii?','Pălării|Mănuși|Bentițe','Acum avem ___ pălării în cutie.','Mira alege o pălărie prea mare. Aude un râset în spate.',0],
     ['Ultimele invitații','Daria are 9 invitații. Scrie încă 8, apoi împarte 6 vecinilor.','ve-cini','9+8-6','Cine primește invitații?','Vecinii|Bunicii|Colegii','Mai am ___ invitații.','Daria vrea să invite o vecină nouă. Nu știe cum să înceapă.',1],
     ['Repetiția generală','Pe scenă sunt 18 copii. Coboară 9, apoi urcă 5. Mira pregătește finalul.','fi-nal','18-9+5','Ce pregătește Mira?','Finalul|Pauza|Decorul','Pe scenă sunt ___ copii.','Mira și Daria au idei diferite pentru ultimul pas.',2],
-    ['Spectacolul nostru','În sală vin 7 prieteni, apoi 8 rude și încă 5 colegi. Fetele se înclină.','spec-ta-col','7+8+5','Ce fac fetele la final?','Se înclină|Pleacă acasă|Aprind luminile','Ne aplaudă ___ oameni.','Mira și Daria se privesc după ultimul pas. Sala aplaudă.',3]
+    ['Spectacolul nostru','În sală vin 7 prieteni, apoi 8 rude și încă 5 colegi. Fetele se înclină.','spec-ta-col','7+8+5','Ce fac fetele la final?','Se înclină|Pleacă acasă|Aprind luminile','Ne aplaudă ___ de oameni.','Mira și Daria se privesc după ultimul pas. Sala aplaudă.',3]
   ]
   function calculate(expression){
     const nums=expression.match(/[+-]?\d+/g).map(Number)
@@ -44,7 +44,7 @@ const curriculum=(()=>{
     words.splice(answer,0,words.shift())
     const word=help.replaceAll('-','')
     const task=calculate(expression)
-    const count='Completează „'+start+'” după ce scrii calculul.'
+    const count='Scrie calculul întreg, cu rezultatul găsit.'
     const starters=['Azi am reușit să…','Mi-a fost greu să…','Mâine vreau să…']
     return {title,read,help,ask,start,scene,face,word,...task,count,starters,
       write:'Scrie propoziția întreagă. Citește-o cu voce tare.'+(i>=17?' Adaugă un gând al tău.':''),

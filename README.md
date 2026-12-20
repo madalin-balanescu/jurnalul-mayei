@@ -36,6 +36,12 @@ După test, „Cum m-am simțit?” deschide întrebările opționale. La finalu
 
 Firebase păstrează raportul sub `journal/31000:0`, cu aceleași reguli de acces ale părintelui. Înregistrările proprii sunt separate de cele primite, pentru a evita suprascrierea între dispozitive. Deconectarea închide sincronizarea și elimină din raport înregistrările primite de pe alte dispozitive. Datele create pe acest dispozitiv rămân locale. Exportul nu șterge datele.
 
+## Foaia de lucru și protecția la atingeri
+
+La „Calculez”, exemplul rezolvat arată cum se așază câte o cifră sau un semn în fiecare pătrățel. Maya scrie doar operațiile din „Scrie tu” și completează cifrele lipsă. La „Scriu”, modelul de mână arată propoziția completă. În prima zi se poate alege între suport și decor. Modelele rămân deasupra foii și nu intră în album sau PDF.
+
+„Doar S Pen” este activ la deschiderea aplicației. Pe foile de calcul, scris și jurnal și la trasarea literelor, folosește vârful stylusului inclusiv pentru butoane. Pentru scrisul cu degetul, ține apăsat o secundă pe „Doar S Pen” și ridică degetul. Atinge „Activează S Pen” pentru a reveni. Se poate folosi și mouse-ul. Protecția depinde de identificarea stylusului de către browser și nu controlează gesturile sistemului de operare.
+
 ## Modele și date
 
 În activitatea de scris, Maya poate alege un cuvânt sau alfabetul, de mână sau de tipar. După încercare, „Verific litera” compară urmele cu litera de referință. Portocaliul arată porțiunile neacoperite. Mira compară poziția și conturul. Nu recunoaște scrisul liber, ordinea trasăturilor sau pronunția. Modelele de mână folosesc Playwrite RO, distribuit sub licența din docs/fonts/PlaywriteRO-OFL.txt.
@@ -44,6 +50,6 @@ Ediția portabilă de 30 de zile pornește cu o memorie separată de prototip. S
 
 ## Verificare locală
 
-Din acest director, pornește `python3 -m http.server 8472 --bind 127.0.0.1 --directory docs`. Deschide http://127.0.0.1:8472/ și rulează `node verifica.cjs` într-un al doilea terminal. Testul folosește Chrome și puppeteer-core din proiectul proba3d. Prima încărcare a site-ului necesită conexiune pentru salvarea resurselor offline.
+Din acest director, pornește `python3 -m http.server 8472 --bind 127.0.0.1 --directory docs`. Deschide http://127.0.0.1:8472/ și rulează `node verifica.cjs` într-un al doilea terminal. Pentru modelele tuturor zilelor și simularea simultană a stylusului și a palmei, rulează și `node verifica-scris.cjs`. Testul folosește Chrome și puppeteer-core din proiectul proba3d. Prima încărcare a site-ului necesită conexiune pentru salvarea resurselor offline.
 
 Pentru o copie portabilă, rulează `python3 portabil.py`. Fișierul HTML rezultat include cele 30 de lecții și resursele pentru exerciții. Deschide-l în browser. Progresul din această copie este separat de site. Copia nu sincronizează conturi sau lecții noi.

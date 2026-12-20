@@ -184,3 +184,49 @@ button:focus-visible,select:focus-visible{outline:4px solid #1963bb;outline-offs
  #opinionAnswers button:nth-child(even) span{animation-delay:.11s,.65s}
  #testOpinion:not([hidden]),#lessonOpinion{animation:shine .55s ease-out}
 }
+#paperModel{background:#f3f1ff;border-radius:14px;padding:9px 16px;margin-bottom:8px;color:#522fab;user-select:none}
+#mathGuide:not([hidden]),#writingGuide:not([hidden]),.modelPart,#yourSums,#modelChoice:not([hidden]){display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#mathGuide .modelPart:first-child{padding-right:18px;border-right:2px solid #dcd5f5}
+#mathGuide .modelPart:last-child{color:#145c51}
+#yourSums{gap:18px}
+.sampleGrid{display:inline-flex;font:800 clamp(19px,2.4vw,27px)/1 Nunito,Arial,sans-serif;background:#fff;border:1px solid #b5cbe4;border-radius:6px;overflow:hidden}
+.sampleGrid span{display:grid;place-items:center;width:1.35em;aspect-ratio:1}
+.sampleGrid span+span{border-left:1px solid #b5cbe4}
+.sampleGrid .missingNumber{background:#ffdf89;color:#704402}
+#modelChoice:not([hidden]){gap:5px}
+#modelChoice button{min-height:42px;padding:0 12px}
+#modelChoice [aria-pressed=true]{color:white;background:#6646ce}
+#copyLine{font:400 clamp(18px,2.3vw,26px)/2 Playwrite,cursive;color:#224c94;background:repeating-linear-gradient(transparent 0 calc(.94em - 1px),#cedcf4 calc(.94em - 1px) .94em,transparent .94em calc(1.47em - 1px),#83acd9 calc(1.47em - 1px) 1.47em,transparent 1.47em 2em);flex:1 1 320px;padding:0 8px}
+.penSwitch{position:relative;touch-action:none;user-select:none;-webkit-touch-callout:none;overflow:hidden}
+.penSwitch.holding::after{content:'';position:absolute;inset:auto 0 0;height:5px;background:#6941d8;transform-origin:left;animation:holdPen .95s linear both}
+@keyframes holdPen{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+#letterPractice .penSwitch{width:fit-content;max-width:100%;margin:8px 0 0 auto;font-size:15px}
+@media(min-width:941px) and (max-height:850px){
+ #paperModel{padding:6px 12px;margin-bottom:6px}
+ #copyLine{font-size:21px}
+}
+@media(max-width:940px){
+ #mathGuide .modelPart:first-child{border:0;padding:0}
+ #yourSums{gap:8px}
+ #mathGuide:not([hidden]),#writingGuide:not([hidden]),.modelPart{gap:8px}
+ #paperModel{padding:8px}
+}
+@media(max-width:620px){
+ .modelPart{flex-basis:100%}
+ #yourSums{flex:1}
+ #copyLine{flex-basis:100%}
+}
+@media(min-width:941px) and (max-width:1200px){
+ #lesson{min-width:0;flex:0 1 235px}
+ #work nav{gap:4px}
+ #work nav button:not(#colors button),#penMode{padding:0 9px}
+ #work nav .tool{display:none}
+}
+@media(min-width:941px) and (max-height:850px){
+ main:has(#work:not([hidden])){width:min(94%,1120px,max(890px,calc(250dvh - 992px)))}
+ main:has(#work:not([hidden])) footer{flex-wrap:nowrap;gap:6px}
+ main:has(#work:not([hidden])) footer button{min-width:0;white-space:nowrap;font-size:16px;padding:0 10px}
+ main:has(#work:not([hidden])) #progress{width:auto;order:0;gap:5px}
+ #work nav{padding:5px 0}
+ #hero:not(.reflection){min-height:91px}
+}

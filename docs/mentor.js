@@ -120,7 +120,7 @@ const coaching=(()=>{
     previous=point
   }
   pad.onpointerdown=e=>{
-    if(!ready || pointer!==null || e.button!==0) return
+    if(!ready || pointer!==null || e.button!==0 || (e.pointerType==='touch' && $('pen').checked)) return
     pointer=e.pointerId
     pad.setPointerCapture(pointer)
     previous=null

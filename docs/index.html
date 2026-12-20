@@ -178,7 +178,7 @@ dialog::backdrop{background:#21174688}
 #artChoices label:has(:checked){border-color:#7951db}
 #artChoices canvas{grid-column:1/-1;width:100%;height:auto;max-height:140px;object-fit:contain}
 </style>
-<link rel="stylesheet" href="aventura.css?v=7">
+<link rel="stylesheet" href="aventura.css?v=9">
 <main>
 <header>
 <div class="row">
@@ -278,6 +278,7 @@ Albumul meu <span id="score">0</span></button>
 <button class="primary" id="readNext">Mai departe</button>
 </section>
 <section id="letterPractice">
+<label class="penSwitch"><input type="checkbox" id="tracePen" checked><span>Doar S Pen</span></label>
 <div class="modes">
 <select id="words" aria-label="Cuvânt sau alfabet"></select>
 <select id="letters" aria-label="Alege litera"></select>
@@ -337,8 +338,18 @@ Albumul meu <span id="score">0</span></button>
 <button id="undo" aria-label="Anulează"><svg viewBox="0 0 24 24"><path d="M4 10h10a7 7 0 010 14" transform="translate(0 -3)"/><path d="M9 2L4 7l5 5"/></svg></button>
 <button id="redo" aria-label="Refă"><svg viewBox="0 0 24 24"><path d="M20 7H10a7 7 0 000 14m5-19 5 5-5 5"/></svg></button>
 <button id="reveal">Verific</button>
-<label id="penMode"><input type="checkbox" id="pen" checked>Doar S Pen</label>
+<label id="penMode" class="penSwitch"><input type="checkbox" id="pen" checked><span>Doar S Pen</span></label>
 </nav>
+<section id="paperModel" aria-label="Model de scriere" hidden>
+<div id="mathGuide" hidden>
+<div class="modelPart"><b>Exemplu</b><div id="sampleSum"></div></div>
+<div class="modelPart"><b>Scrie tu</b><div id="yourSums"></div></div>
+</div>
+<div id="writingGuide" hidden>
+<b>Model de copiat</b><div id="modelChoice" role="group" aria-label="Ce alegi?" hidden></div>
+<div id="copyLine" aria-live="polite"></div>
+</div>
+</section>
 <div id="paper"><canvas width="2400" height="960" aria-label="Spațiu pentru scris și calcule"></canvas><span id="hint"></span></div>
 </article>
 <footer>
@@ -487,9 +498,7 @@ function controls(){
   $('undo').disabled = !strokes.length
   $('redo').disabled = !future.length
   $('hint').hidden = !!strokes.length
-  const writing = page>lessons[day].mathPage
-  const hint = writing?'Scrie de mână pe rânduri':'Scrie calculul pe pătrățele'
-  $('hint').textContent = hint+($('pen').checked?' cu S Pen':' aici')
+  $('hint').textContent = notebook.instruction(day,page)
 }
 function segment(stroke,i,context=ctx){
   const points = stroke.points
@@ -516,7 +525,6 @@ function historyMove(from,to){
 }
 $('undo').onclick = () => historyMove(strokes,future)
 $('redo').onclick = () => historyMove(future,strokes)
-$('pen').onchange = controls
 function choose(color){
   ink = color
   for(const b of $('colors').children) b.setAttribute('aria-pressed', b.dataset.color===color)
@@ -603,6 +611,7 @@ function openPage(d,p){
   $('step').textContent = 'Ziua '+(d+1)+' · '+(diary?'Jurnalul meu':writing?'Scris de mână':'Calcul pe pătrățele')
   $('question').textContent = reading?'Citește cu voce tare':pages[p][0]
   $('prompt').textContent = reading?lesson.ask:pages[p][1]
+  notebook.show(d,p,lesson)
   $('ticket').textContent = lesson.read
   $('syllables').textContent = lesson.help
   $('help').hidden = !lesson.help
@@ -967,11 +976,12 @@ async function refresh(){
 }
 </script>
 <script src="exercitii.js"></script>
-<script src="program.js?v=7"></script>
+<script src="program.js?v=9"></script>
 <script>lessons.push(...curriculum.map(prepareLesson))</script>
 <script src="adaptare.js"></script>
 <script src="aventura.js?v=8"></script>
-<script src="mentor.js?v=8"></script>
+<script src="caiet.js"></script>
+<script src="mentor.js?v=9"></script>
 <script src="bani.js"></script>
 <script src="raport.js"></script>
 <script src="pareri.js?v=8"></script>
