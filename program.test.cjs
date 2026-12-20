@@ -145,3 +145,37 @@ test('Modelele sunt corecte și rezervă câte o celulă pentru fiecare cifră',
     })
   }
 })
+
+test('Raportul păstrează inclusiv rândurile neconfirmate și exemplele peste limita profilului',()=>{
+  const localStorage={
+    getItem(k){return this[k]??null},
+    setItem(k,v){this[k]=v},
+    removeItem(k){delete this[k]}
+  }
+  const ui={close(){},replaceChildren(){}}
+  const memory=vm.runInNewContext(script('memorie')+'\n;inkMemory',{
+    location:{protocol:'https:'},trial:false,localStorage,$:()=>ui
+  })
+  const snapshot={}
+  for(let i=0;i<205;i++){
+    const shape=Array.from({length:8},(_,j)=>i&(1<<j)?'B':'A').join('').padEnd(384,'A')
+    const sample={day:1,number:1,raw:'acasa',shown:'acasa',created:i,image:'data:image/png;base64,AAAA',
+      features:[{kind:'line',ratio:2,shape,original:'acasa'}]}
+    snapshot['s-'+i]={time:i,value:JSON.stringify(sample)}
+    if(i)snapshot['a-'+i]={time:i,value:JSON.stringify({text:'acasa'})}
+  }
+  snapshot['p-204']={time:210,value:JSON.stringify({text:'acasă',nonce:'private'})}
+  memory.receive(snapshot)
+  assert.equal(JSON.parse(localStorage['maya-handwriting-v1']).length,200)
+  const data=memory.exportData()
+  assert.equal(data.total,205)
+  assert.equal(data.exemple.length,205)
+  assert.equal(data.exemple[0].confirmareExercitiu,'acasa')
+  assert.equal(data.exemple[0].transcriereConfirmata,'acasă')
+  assert.equal(data.exemple[0].sursaConfirmarii,'părinte')
+  assert.equal(data.exemple.at(-1).transcriereConfirmata,null)
+  assert.equal(data.exemple[0].scorOCR,null)
+  assert.doesNotMatch(JSON.stringify(data),/private|features/)
+  memory.disconnect()
+  assert.equal(memory.exportData(),null)
+})

@@ -182,7 +182,8 @@ async function test(){
    return JSON.parse(await file.text())
  })
  const records=exported.raspunsuri
- assert.equal(exported.versiune,2)
+ assert.equal(exported.versiune,3)
+ assert.equal(exported.memoriaMirei,null)
  assert.equal(exported.rezultate[0].celMaiBunCalculDin10,9)
  assert.equal(exported.testeFinalizate[0].corecteDinPrima,9)
  assert.equal(exported.testeFinalizate[0].greseli[0].corectata,true)

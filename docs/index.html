@@ -178,7 +178,7 @@ dialog::backdrop{background:#21174688}
 #artChoices label:has(:checked){border-color:#7951db}
 #artChoices canvas{grid-column:1/-1;width:100%;height:auto;max-height:140px;object-fit:contain}
 </style>
-<link rel="stylesheet" href="aventura.css?v=12">
+<link rel="stylesheet" href="aventura.css?v=13">
 <main>
 <header>
 <div class="row">
@@ -409,7 +409,9 @@ Albumul meu <span id="score">0</span></button>
 <button id="allWorks" aria-pressed="true" aria-controls="works">Toate lucrările</button>
 <button id="diaries" aria-pressed="false" aria-controls="book">Jurnalul meu <span id="bookCount"></span></button>
 </div>
-<div class="parentFeedback"><button id="opinionExport">Exportă raportul</button><small id="opinionExportStatus" role="status">Raport pentru părinți.</small></div>
+<div class="parentFeedback">
+<label id="memoryExportOption" hidden><input type="checkbox" id="includeMemory" checked><span id="memoryExportLabel">Include memoria Mirei</span></label>
+<button id="opinionExport">Exportă raportul</button><small id="opinionExportStatus" role="status">Raport pentru părinți.</small></div>
 <section id="works">
 <p id="summary"></p>
 <div id="shelf"></div>
@@ -1022,13 +1024,13 @@ async function refresh(){
 <script src="caiet.js?v=10"></script>
 <script src="mentor.js?v=9"></script>
 <script src="bani.js"></script>
-<script src="raport.js"></script>
+<script src="raport.js?v=13"></script>
 <script src="cifre.js"></script>
 <script src="recunoastere.js"></script>
-<script src="memorie.js"></script>
+<script src="memorie.js?v=13"></script>
 <script src="liber.js?v=12"></script>
 <script src="mira.js?v=11"></script>
-<script src="pareri.js?v=8"></script>
+<script src="pareri.js?v=13"></script>
 <script src="activitati.js?v=8"></script>
 <script>
 'use strict'

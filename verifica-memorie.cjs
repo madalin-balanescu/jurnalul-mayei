@@ -71,11 +71,51 @@ const sdk=require('esbuild').buildSync({
  await correct('Mara este aici.')
  await learned('Mara')
  await laptop.click('#memoryBack')
+ await laptop.click('#closeCloud')
+ await laptop.click('#collection')
+ await laptop.waitForSelector('#memoryExportOption',{visible:true})
+ const exported=await laptop.evaluate(async()=>{
+   let file
+   const create=URL.createObjectURL
+   URL.createObjectURL=blob=>{file=blob;return create.call(URL,blob)}
+   document.addEventListener('click',e=>{if(e.target.download)e.preventDefault()},{capture:true})
+   $('opinionExport').click()
+   const report=JSON.parse(await file.text())
+   for(const row of report.memoriaMirei.exemple){
+     const img=new Image()
+     img.src=row.imaginePng
+     await img.decode()
+     if(!img.naturalWidth || !img.naturalHeight)throw Error('PNG invalid')
+   }
+   $('includeMemory').click()
+   $('opinionExport').click()
+   const lite=JSON.parse(await file.text())
+   URL.createObjectURL=create
+   return {report,lite}
+ })
+ const history=exported.report.memoriaMirei
+ assert.equal(history.total,3)
+ assert.equal(history.originale,2)
+ assert.equal(history.revizuiteDeParinte,2)
+ assert.equal(history.corectateDeParinte,2)
+ assert.equal(history.exemple[0].primaCitire,'Maya este aici.')
+ assert.equal(history.exemple[0].textAfisat,'Maia este aici.')
+ assert.equal(history.exemple[0].revizuireParinte,'Mara este aici.')
+ assert.equal(history.exemple[0].transcriereConfirmata,'Mara este aici.')
+ assert.ok(history.exemple[0].scorOCR>0)
+ assert.equal(history.exemple[2].tipImagine,'miniatură reconstruită')
+ assert.equal(history.exemple[2].transcriereConfirmata,'Luma')
+ assert.ok(!('memoriaMirei' in exported.lite))
+ assert.ok(!JSON.stringify(exported.lite).includes('data:image/'))
+ assert.deepEqual(exported.report.rezultate,exported.lite.rezultate)
+ await laptop.click('#closeAlbum')
+ await laptop.click('#cloud')
  await laptop.click('#logout')
  await laptop.waitForFunction(()=>$('reviewInk').hidden)
  assert.equal(await laptop.$$eval('#memoryList img',items=>items.length),0)
+ assert.equal(await laptop.evaluate(()=>reports.exportData().memoriaMirei),null)
  const denied=await open('denied')
  assert.equal(await denied.$eval('#reviewInk',el=>el.hidden),true)
- console.log('OK: import, transcriere neconfirmată, corectură la reconectare și în timp real, deconectare și acces refuzat')
+ console.log('OK: export JSON cu și fără imagini, import, transcriere neconfirmată, corectură la reconectare și în timp real, deconectare și acces refuzat')
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

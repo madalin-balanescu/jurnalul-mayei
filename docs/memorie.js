@@ -35,7 +35,7 @@ const inkMemory=(()=>{
     if(trial||portable)return
     migrate()
     rows.forEach((row,i)=>{
-      const data={day:day+1,diary:!target,number:i+1,raw:row.text,shown:row.value,created:Date.now(),
+      const data={day:day+1,diary:!target,number:i+1,raw:row.text,shown:row.value,score:row.score,created:Date.now(),
         image:row.preview.toDataURL('image/png'),features:features(row,row.text)}
       const id=crypto.randomUUID()
       queue('s-'+id,data)
@@ -83,6 +83,7 @@ const inkMemory=(()=>{
     if(list.length)localStorage.setItem(profile,JSON.stringify(list))
     else localStorage.removeItem(profile)
     status()
+    if($('album').open)opinions.count()
     if(panel.open){
       if(panel.querySelector('[data-draft]'))$('memoryRefresh').hidden=false
       else render()
@@ -105,6 +106,7 @@ const inkMemory=(()=>{
   function offline(){
     online=false
     if(authorized)status()
+    if($('album').open)opinions.count()
   }
   function disconnect(){
     incoming={}
@@ -113,6 +115,7 @@ const inkMemory=(()=>{
     }
     online=authorized=false
     entries=[]
+    if($('album').open)opinions.count()
     $('reviewInk').hidden=true
     panel.close()
     $('memoryList').replaceChildren()
@@ -139,6 +142,39 @@ const inkMemory=(()=>{
       g.fillRect(i%32*8,Math.floor(i/32)*8,8,8)
     }
     return canvas
+  }
+  function summary(){
+    if(!authorized)return null
+    return {
+      total:entries.length,
+      revizuiteDeParinte:entries.filter(e=>e.parent).length,
+      corectateDeParinte:entries.filter(e=>e.parent && e.parent.text!==e.shown).length,
+      originale:entries.filter(e=>!e.legacy && e.image).length,
+      sincronizat:online && !Object.keys(pending()).length
+    }
+  }
+  function exportData(){
+    const stats=summary()
+    if(!stats)return null
+    // Export the reviewed history, independent of filters and the active 200-example index.
+    const exemple=entries.map(row=>{
+      const original=!row.legacy && /^data:image\/png;base64,/.test(row.image)
+      const parent=row.parent?.text??null
+      const child=row.child?.text??null
+      return {
+        id:row.id,zi:row.day??null,rand:row.number??null,
+        activitate:row.legacy?'import':row.diary?'Jurnalul meu':'Scriu',
+        dataCitirii:!row.legacy && Number.isFinite(row.created)?new Date(row.created).toISOString():null,
+        tipExemplu:row.features[0].kind==='word'?'cuvânt':'rând',
+        tipImagine:original?'original':'miniatură reconstruită',
+        imaginePng:original?row.image:preview(row).toDataURL('image/png'),
+        primaCitire:row.raw,textAfisat:row.shown,scorOCR:row.score??null,
+        confirmareExercitiu:child,revizuireParinte:parent,
+        transcriereConfirmata:parent??child??(row.legacy?row.shown:null),
+        sursaConfirmarii:parent!==null?'părinte':child!==null?'exercițiu':row.legacy?'import':null
+      }
+    })
+    return {...stats,exemple}
   }
   function card(row){
     const block=document.createElement('article')
@@ -229,5 +265,5 @@ const inkMemory=(()=>{
     clearJournal(localStorage)
     location.reload()
   }
-  return {capture,confirmRows,receive,pending,acknowledge,offline,disconnect}
+  return {summary,exportData,capture,confirmRows,receive,pending,acknowledge,offline,disconnect}
 })()

@@ -103,12 +103,13 @@ const reports=(()=>{
     }
     if($('album').open)opinions.count()
   }
-  function exportData(){
+  function exportData(includeMemory=true){
     const rows=Object.values({...incoming,...local()})
     const list=type=>rows.filter(r=>r.tip===type).map(r=>r.value)
     const byDate=(a,b)=>String(a.data).localeCompare(String(b.data))
     const attempts=list('incercare').sort(byDate)
-    return {versiune:2,exportat:new Date().toISOString(),sursa:connected?'Firebase și acest browser':'Date disponibile local',
+    return {versiune:3,exportat:new Date().toISOString(),sursa:connected?'Firebase și acest browser':'Date disponibile local',
+      ...(includeMemory && typeof inkMemory!=='undefined'?{memoriaMirei:inkMemory.exportData()}:{}),
       raspunsuri:list('feedback').sort(byDate),rezultate:list('rezultat').sort((a,b)=>a.zi-b.zi),
       testeFinalizate:list('test').sort(byDate),incercari:attempts,greseli:attempts.filter(a=>a.corect===false)}
   }

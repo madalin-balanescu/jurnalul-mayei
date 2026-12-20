@@ -72,16 +72,23 @@ const opinions=(()=>{
   }
   function count(){
     try{
-      const data=reports.exportData()
+      const data=reports.exportData(false)
+      const memory=inkMemory.summary()
+      $('memoryExportOption').hidden=!memory?.total
+      const include=$('includeMemory').checked && memory?.total
+      if(memory)$('memoryExportLabel').textContent='Include memoria Mirei · '+memory.total+' imagini · '+memory.revizuiteDeParinte+' revizuite de părinte'
       const n=data.raspunsuri.length
       $('opinionExport').textContent='Exportă raportul · feedback ('+n+')'
-      $('opinionExport').disabled=!n&&!data.rezultate.length&&!data.incercari.length&&!data.testeFinalizate.length
-      $('opinionExportStatus').textContent=data.sursa+' · '+data.rezultate.length+' rezultate · '+data.greseli.length+' încercări greșite cu detalii.'
+      $('opinionExport').disabled=!include&&!n&&!data.rezultate.length&&!data.incercari.length&&!data.testeFinalizate.length
+      $('opinionExportStatus').textContent=data.sursa+' · '+data.rezultate.length+' rezultate · '+data.greseli.length+' încercări greșite cu detalii.'+
+        (include?' Fișierul conține scrisul și transcrierile Mayei.'+(!memory.sincronizat?' Sincronizare incompletă.':''):
+          !memory && !trial && location.protocol!=='file:'?' Pentru imagini, conectează Backup și așteaptă sincronizarea.':'')
     }catch{$('opinionExportStatus').textContent='Răspunsurile locale nu sunt disponibile.'}
   }
+  $('includeMemory').onchange=count
   $('opinionExport').onclick=()=>{
     try{
-      const data=reports.exportData()
+      const data=reports.exportData($('includeMemory').checked)
       const link=document.createElement('a')
       link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}))
       link.download='Raport-Maya-'+new Date().toISOString().slice(0,10)+'.json'

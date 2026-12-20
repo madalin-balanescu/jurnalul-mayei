@@ -177,6 +177,8 @@ button:focus-visible,select:focus-visible{outline:4px solid #1963bb;outline-offs
 #opinionNote{width:100%;border:2px solid #b5a5ed;border-radius:16px;padding:12px;font:inherit;min-height:90px}
 #opinionStatus{margin:10px auto}
 .parentFeedback{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:12px auto}
+#memoryExportOption{padding:10px 14px;max-width:100%;font-size:16px}
+#memoryExportOption input{flex-shrink:0}
 #testOpinion,#lessonOpinion,#opinionExport{background:#e2daff;color:#452399}
 #lessonOpinion{margin:12px}
 @media(prefers-reduced-motion:no-preference){

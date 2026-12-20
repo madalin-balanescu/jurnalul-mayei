@@ -31,8 +31,18 @@ După test, „Cum m-am simțit?” deschide întrebările opționale. La finalu
 ## Raportul părintelui
 
 1. Pe tabletă, deschide versiunea actualizată a site-ului în browserul folosit la lecții. Conectează contul Google autorizat din „Backup” dacă nu este deja conectat. Așteaptă „Backup ✓”. La prima sincronizare sunt incluse și feedbackul și scorurile disponibile din ediția de 30 de zile. Pentru exercițiile dinaintea actualizării nu se pot recupera opțiunile greșite care nu au fost salvate.
-2. Pe laptop, deschide site-ul cu același cont și așteaptă „Backup ✓”. În „Albumul meu” alege „Exportă raportul”. Datele noi apar și când pagina rămâne deschisă. Dacă tableta a fost offline, următoarea sincronizare necesită ca site-ul să fie deschis cu acces la internet.
-3. Verifică mesajele înainte de a partaja fișierul JSON. Acesta include feedbackul, rezumate pe zi și dispozitiv, testele încheiate, încercările și greșelile. Secțiunea `greseli` este un extras din `incercari`. La scris se transmit litera și observația despre trasare, fără imaginea încercării. Opțiunile din activitatea Emoții nu sunt înregistrate. Nu se includ emailul sau paginile manuscrise în raport.
+2. Pe laptop, deschide site-ul cu același cont și așteaptă „Backup ✓”. În „Albumul meu” verifică numărul de imagini, lasă bifată opțiunea „Include memoria Mirei” și alege „Exportă raportul”. Datele noi apar și când pagina rămâne deschisă. Dacă tableta a fost offline, următoarea sincronizare necesită ca site-ul să fie deschis cu acces la internet.
+3. Verifică mesajele înainte de a partaja fișierul JSON. Acesta include feedbackul, rezumate pe zi și dispozitiv, testele încheiate, încercările și greșelile. Secțiunea `greseli` este un extras din `incercari`. Pentru trasarea unei singure litere, raportul păstrează litera și observația. Opțiunile din activitatea Emoții nu sunt înregistrate. Fișierul nu include adresa contului sau pagini întregi din album.
+4. Atașează aici fișierul `Raport-Maya-AAAA-LL-ZZ.json` pentru analiza recunoașterii. Acesta poate conține fragmente personale din jurnal. Debifează „Include memoria Mirei” dacă vrei să exporți doar raportul obișnuit. Descărcarea nu trimite fișierul automat.
+
+În versiunea 3 a raportului, `memoriaMirei.exemple` cuprinde istoricul disponibil pentru contul părintelui, inclusiv rânduri nerevizuite. Sunt incluse și exemplele din afara filtrului curent sau a profilului activ. Pentru fiecare exemplu sunt disponibile următoarele date.
+
+- `imaginePng` conține imaginea PNG în Base64, cu prefixul `data:image/png;base64,`. Pentru exemplele vechi, `tipImagine` semnalează miniaturile reconstruite din formele stocate. Acestea trebuie analizate separat.
+- `primaCitire` și `textAfisat` disting citirea inițială de rezultatul personalizat. `scorOCR` este media scorurilor caracterelor pentru citirile noi. Nu reprezintă un calificativ.
+- `confirmareExercitiu` și `revizuireParinte` păstrează separat confirmarea de la exercițiu și ultima transcriere salvată de părinte. `transcriereConfirmata` preferă corectura părintelui și are valoarea `null` când nu există confirmare. `sursaConfirmarii` indică proveniența.
+- `id` identifică aceeași citire în exporturi succesive. `zi`, `activitate`, `rand` și `dataCitirii` oferă contextul când este disponibil.
+
+Dacă `sincronizat` este fals, repetă exportul după reconectare și confirmarea salvării pe ambele dispozitive. Fără o sesiune autorizată, istoricul Firebase nu este disponibil în raport.
 
 Firebase păstrează raportul sub `journal/31000:0`, cu aceleași reguli de acces ale părintelui. Înregistrările proprii sunt separate de cele primite, pentru a evita suprascrierea între dispozitive. Deconectarea închide sincronizarea și elimină din raport înregistrările primite de pe alte dispozitive. Datele create pe acest dispozitiv rămân locale. Exportul nu șterge datele.
 
@@ -73,7 +83,7 @@ Dacă Mira a citit greșit, corectează în casetă textul ca să corespundă ex
 
 Firebase păstrează rândurile și etichetele la `journal/31001:0`, sub aceleași reguli de acces ale părintelui ca paginile. Rândurile, confirmările și revizuirile au chei separate. Pentru același rând, revizuirea părintelui are prioritate față de confirmarea din exercițiu. Dacă două dispozitive modifică simultan aceeași revizuire, rămâne ultima salvare primită de server. Evită să modifici același rând în două ferestre.
 
-Pe site, rândurile citite fără ghid se păstrează local până la activarea Backup și confirmarea trimiterii. Profilul activ din browser (`maya-handwriting-v1`) folosește până la 200 de exemple confirmate, cu prioritate pentru cele revizuite de părinte. Istoricul Firebase este separat de acest plafon și de raportul JSON. „Șterg exemplele locale” golește profilul de recunoaștere local. La sincronizare, istoricul și confirmările în așteptare pot reface profilul.
+Pe site, rândurile citite fără ghid se păstrează local până la activarea Backup și confirmarea trimiterii. Profilul activ din browser (`maya-handwriting-v1`) folosește până la 200 de exemple confirmate, cu prioritate pentru cele revizuite de părinte. Raportul poate include istoricul Firebase dincolo de acest plafon. „Șterg exemplele locale” golește profilul de recunoaștere local. La sincronizare, istoricul și confirmările în așteptare pot reface profilul.
 
 ## Cum testezi fără să modifici progresul Mayei
 
