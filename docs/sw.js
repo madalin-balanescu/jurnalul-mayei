@@ -1,7 +1,7 @@
 const cacheName = 'jurnal-maya-1'
 const files = ['./','./coperta.png','./export.js','./pdf-lib.js','./backup.js','./firebase.js','./fonts/nunito-latin-800-normal.woff2','./fonts/nunito-latin-ext-800-normal.woff2']
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(files)).then(()=>self.skipWaiting()))
+  event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(files.map(path=>new Request(path,{cache:'reload'})))).then(()=>self.skipWaiting()))
 })
 self.addEventListener('activate', event => event.waitUntil(self.clients.claim()))
 self.addEventListener('fetch', event => {

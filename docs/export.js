@@ -20,27 +20,68 @@ function star(ctx,x,y,r){
   ctx.fill()
 }
 
+// Trim only transparent margins after applying the eraser.
+function drawArtwork(ctx,day,drawing,x,y,w,h){
+  const art = preview(day-1,drawing.p,JSON.parse(drawing.ink),inkWidth)
+  if(!art) throw Error('Missing artwork')
+  const pixels = art.getContext('2d').getImageData(0,0,art.width,art.height).data
+  let left = art.width, right = -1, top = art.height, bottom = -1
+  for(let row=0;row<art.height;row++){
+    for(let col=0;col<art.width;col++){
+      if(!pixels[(row*art.width+col)*4+3]) continue
+      left = Math.min(left,col)
+      right = Math.max(right,col)
+      top = Math.min(top,row)
+      bottom = row
+    }
+  }
+  if(right<left) throw Error('Empty artwork')
+  const sw = right-left+1, sh = bottom-top+1
+  const factor = Math.min((w-40)/sw,(h-40)/sh,2)
+  ctx.fillStyle = '#fffaf1'
+  ctx.beginPath()
+  ctx.roundRect(x,y,w,h,26)
+  ctx.fill()
+  ctx.drawImage(art,left,top,sw,sh,x+(w-sw*factor)/2,y+(h-sh*factor)/2,sw*factor,sh*factor)
+  art.width = art.height = 0
+}
+
 function renderSheet(ctx,entry,index,total){
-  const ink = preview(entry.day-1,0,JSON.parse(entry.ink),inkWidth)
-  if(!ink) throw Error('Empty journal entry')
+  const drawings = entry.drawings || []
+  const single = drawings.length===1
+  const titleWidth = single?1110:inkWidth-170
   ctx.fillStyle = '#ffffff'
   ctx.fillRect(0,0,inkWidth,sheetHeight)
   ctx.textAlign = 'left'
   ctx.fillStyle = '#80345b'
   ctx.font = '44px Nunito, sans-serif'
   ctx.fillText('ZIUA '+entry.day,4,58)
-  ctx.textAlign = 'right'
-  ctx.fillText(entry.date,inkWidth-4,58)
+  if(!single) ctx.textAlign = 'right'
+  ctx.fillText(entry.date,single?4:inkWidth-4,single?328:58)
   ctx.textAlign = 'left'
   ctx.fillStyle = '#38244e'
   let size = 94
   do{
     ctx.font = size+'px Nunito, sans-serif'
     size -= 2
-  }while(size>48 && ctx.measureText(entry.title).width>inkWidth-170)
-  ctx.fillText(entry.title,0,185,inkWidth-170)
-  star(ctx,inkWidth-62,144,54)
-  const top = 260
+  }while(size>48 && ctx.measureText(entry.title).width>titleWidth)
+  ctx.fillText(entry.title,0,single?208:185,titleWidth)
+  star(ctx,single?1060:inkWidth-62,single?52:144,single?42:54)
+  if(single){
+    drawArtwork(ctx,entry.day,drawings[0],1170,0,1230,390)
+  }else if(drawings.length){
+    const gap = 22
+    const w = (inkWidth-gap*(drawings.length-1))/drawings.length
+    drawings.forEach((drawing,i)=>drawArtwork(ctx,entry.day,drawing,i*(w+gap),225,w,345))
+  }
+
+  const ink = preview(entry.day-1,0,JSON.parse(entry.ink),inkWidth)
+  if(!ink) throw Error('Empty journal entry')
+  const ratio = !drawings.length ? 1 : single ? .92 : .76
+  ctx.save()
+  ctx.translate(inkWidth*(1-ratio)/2,drawings.length?1320-inkHeight*ratio:260)
+  ctx.scale(ratio,ratio)
+  const top = 0
   for(let row=0;row<6;row++){
     const y = top+row*inkHeight/6
     ctx.fillStyle = '#d5e0ef'
@@ -51,6 +92,7 @@ function renderSheet(ctx,entry,index,total){
   ctx.fillStyle = '#edb4b8'
   ctx.fillRect(96,top,3,inkHeight)
   ctx.drawImage(ink,0,top)
+  ctx.restore()
   ink.width = ink.height = 0
   ctx.fillStyle = '#ddcde2'
   ctx.fillRect(0,1350,inkWidth,3)

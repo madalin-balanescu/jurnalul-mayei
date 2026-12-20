@@ -170,6 +170,12 @@ dialog::backdrop{background:#21174688}
  #albumViews button{font-size:15px;padding:0 9px;gap:5px}
  .sheet{padding:10px 4px 10px 14px}
 }
+#illustrations summary{cursor:pointer;color:#5433a8;padding:10px 0}
+#illustrations p{font-size:15px;margin-bottom:10px}
+#artChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
+#artChoices label{display:grid;grid-template-columns:auto 1fr;gap:6px;padding:10px;background:white;border:2px solid #e6e2f1;font-size:15px}
+#artChoices label:has(:checked){border-color:#7951db}
+#artChoices canvas{grid-column:1/-1;width:100%;height:auto;max-height:140px;object-fit:contain}
 </style>
 <main>
 <header>
@@ -277,6 +283,11 @@ Albumul meu <span id="score">0</span></button>
 <button id="compare" aria-pressed="false">Compară cu prima pagină</button>
 <button id="exportPdf" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Descarcă PDF</button>
 </div>
+<details id="illustrations">
+<summary id="artSummary"></summary>
+<p>Bifează lucrările pe care le vrei lângă textul acestei lecții. Selecția se păstrează pe acest dispozitiv.</p>
+<div id="artChoices"></div>
+</details>
 <p id="exportStatus" role="status"></p>
 <div id="leaves"></div>
 <div class="row" id="turn">
@@ -629,9 +640,41 @@ function sheet(entry){
   }catch{figure.append('Pagina nu mai este disponibilă. Redeschide albumul.')}
   return figure
 }
+function showChoices(entry){
+  const {d,works} = entry
+  $('artChoices').replaceChildren()
+  $('illustrations').hidden = !works.length
+  function summary(){
+    const n = works.filter(work=>work.selected).length
+    $('artSummary').textContent = 'Desene în PDF · Ziua '+(d+1)+' · '+n+' din '+works.length
+  }
+  summary()
+  for(const work of works){
+    const option = document.createElement('label')
+    const box = document.createElement('input')
+    box.type = 'checkbox'
+    box.checked = work.selected
+    box.onchange = ()=>{
+      work.selected = box.checked
+      summary()
+      try{
+        localStorage.setItem(work.preference,box.checked?'1':'0')
+      }catch{
+        $('exportStatus').textContent = 'Selecția se aplică doar până închizi albumul.'
+      }
+    }
+    const sample = document.createElement('canvas')
+    sample.width = 400
+    sample.height = 160
+    sample.getContext('2d').drawImage(work.thumb,0,0,400,160)
+    option.append(box,lessons[d].pages[work.p][0],sample)
+    $('artChoices').append(option)
+  }
+}
 function turnTo(index){
   if(index<0 || index>=entries.length) return
   currentEntry = index
+  showChoices(entries[index])
   $('entry').value = index
   $('older').disabled = index===0
   $('newer').disabled = index===entries.length-1
@@ -695,7 +738,8 @@ function showAlbum(keepView=false){
     if(earned(d)) badge.className = 'earned'
     else badge.textContent = '☆ '+badge.textContent
     $('shelf').append(badge)
-    pages.forEach(([question],p)=>{
+    const works = []
+    pages.forEach(([question,prompt],p)=>{
       let thumb
       try{
         const lines = savedLines(d,p)
@@ -703,7 +747,12 @@ function showAlbum(keepView=false){
         if(thumb && p===lessons[d].mathPage+2){
           const created = lines.find(s=>s.color)?.createdAt
           const time = Number.isSafeInteger(created) && created>0 && created<=8640000000000000 ? created : 0
-          entries.push({d,p,time,title:'Ziua '+(d+1)+' · '+title})
+          entries.push({d,p,time,title:'Ziua '+(d+1)+' · '+title,works})
+        }else if(thumb){
+          const preference = prefix+'pdf:'+d+':'+p
+          const choice = localStorage.getItem(preference)
+          const drawing = /desen|schiț|ilustreaz|picteaz/i.test(prompt)
+          works.push({p,thumb,preference,selected:choice===null?drawing:choice==='1'})
         }
       }catch{
         unreadable = true
@@ -744,9 +793,12 @@ $('exportPdf').onclick = async ()=>{
   $('exportPdf').disabled = true
   report('Pregătesc coperta…')
   try{
-    const pages = entries.map(({d,p,time})=>({
+    const pages = entries.map(({d,p,time,works})=>({
       title:lessons[d].title,day:d+1,date:time?dateLabel.format(time):'Fără dată',
-      ink:localStorage.getItem(key(d,p))
+      ink:localStorage.getItem(key(d,p)),
+      drawings:works.filter(work=>work.selected).map(work=>({
+        p:work.p,ink:localStorage.getItem(key(d,work.p))
+      }))
     }))
     const {makeJournal} = await import('./export.js')
     const pdf = await makeJournal(pages,report)
@@ -757,7 +809,8 @@ $('exportPdf').onclick = async ()=>{
     link.click()
     link.remove()
     setTimeout(()=>URL.revokeObjectURL(link.href),120000)
-    report('PDF pregătit pentru tipar pe A4 orizontal. Include coperta și '+(pages.length===1?'o filă.':pages.length+' file.'))
+    const count = pages.reduce((n,entry)=>n+entry.drawings.length,0)
+    report('PDF pregătit pentru tipar pe A4 orizontal. Include coperta, '+(pages.length===1?'o filă':pages.length+' file')+' și '+(count===1?'un desen.':count+' desene.'))
   }catch{
     report('Nu am putut crea PDF-ul complet. Redeschide jurnalul cu internet și încearcă din nou.')
   }finally{
