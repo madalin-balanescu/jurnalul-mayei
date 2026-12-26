@@ -77,10 +77,13 @@ const opinions=(()=>{
       $('memoryExportOption').hidden=!memory?.total
       const include=$('includeMemory').checked && memory?.total
       if(memory)$('memoryExportLabel').textContent='Include memoria Mirei · '+memory.total+' imagini · '+memory.revizuiteDeParinte+' revizuite de părinte'
+      const last=data.partide.filter(p=>p.evaluareMemorie?.mutari).at(-1)?.evaluareMemorie
+      const recall=last?' Ultima partidă de memorie · '+last.mutari+' mutări, '+last.explorari+' explorări, '+
+        (last.ocazii?last.reamintite+' din '+last.ocazii+' perechi cunoscute regăsite.':'încă fără perechi cunoscute de evaluat.'):''
       const n=data.raspunsuri.length
       $('opinionExport').textContent='Exportă raportul · feedback ('+n+')'
       $('opinionExport').disabled=!include&&!n&&!data.rezultate.length&&!data.incercari.length&&!data.testeFinalizate.length&&!data.partide.length
-      $('opinionExportStatus').textContent=data.sursa+' · '+data.rezultate.length+' rezultate · '+data.partide.length+' sesiuni de joc și antrenament · '+data.greseli.length+' încercări greșite cu detalii.'+
+      $('opinionExportStatus').textContent=data.sursa+' · '+data.rezultate.length+' rezultate · '+data.partide.length+' sesiuni de joc și antrenament · '+data.greseli.length+' încercări greșite cu detalii.'+recall+
         (include?' Fișierul conține scrisul și transcrierile Mayei.'+(!memory.sincronizat?' Sincronizare incompletă.':''):
           !memory && !trial && location.protocol!=='file:'?' Pentru imagini, conectează Backup și așteaptă sincronizarea.':'')
     }catch{$('opinionExportStatus').textContent='Răspunsurile locale nu sunt disponibile.'}

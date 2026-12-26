@@ -178,7 +178,7 @@ dialog::backdrop{background:#21174688}
 #artChoices label:has(:checked){border-color:#7951db}
 #artChoices canvas{grid-column:1/-1;width:100%;height:auto;max-height:140px;object-fit:contain}
 </style>
-<link rel="stylesheet" href="aventura.css?v=22">
+<link rel="stylesheet" href="aventura.css?v=23">
 <main>
 <header>
 <div class="row">
@@ -212,15 +212,16 @@ Albumul meu <span id="score">0</span></button>
 <button id="startFeelings"><span class="symbol" aria-hidden="true">♡</span><strong>Emoții</strong><span>2 min · Ce simt eu?</span></button>
 </div>
 <div class="playLinks">
+<button id="reviewDay" hidden></button>
 <button id="dailyPlay" hidden></button>
 <button id="playMenu" aria-haspopup="dialog">Jocuri · 11 aventuri →</button>
 </div>
 </section>
 <dialog id="playRoom" aria-labelledby="playTitle">
-<div class="row"><button id="playBack">Jocuri</button><button id="playClose">Pauză</button></div>
+<div class="row"><button id="playBack">Jocuri</button><button id="reviewMenu" hidden>Recapitulare</button><button id="playClose">Pauză</button></div>
 <h2 id="playTitle" tabindex="-1"></h2>
 <div id="playLevels" role="group" aria-label="Nivel de dificultate">
-<button>1 · Până la 10</button><button>2 · Până la 12</button><button>3 · Până la 15</button>
+<button>Auto</button><button>1 · Până la 10</button><button>2 · Până la 12</button><button>3 · Până la 15</button>
 </div>
 <div id="playCards"></div>
 <section id="playRound" hidden>
@@ -1059,20 +1060,21 @@ async function refresh(){
 <script src="program.js?v=9"></script>
 <script>lessons.push(...curriculum.map(prepareLesson))</script>
 <script src="adaptare.js"></script>
-<script src="aventura.js?v=19"></script>
+<script src="aventura.js?v=23"></script>
 <script src="caiet.js?v=10"></script>
-<script src="mentor.js?v=9"></script>
+<script src="mentor.js?v=23"></script>
 <script src="bani.js"></script>
-<script src="raport.js?v=20"></script>
+<script src="raport.js?v=23"></script>
 <script src="cifre.js"></script>
 <script src="recunoastere.js"></script>
 <script src="statistici.js?v=17"></script>
 <script src="memorie.js?v=18"></script>
 <script src="liber.js?v=14"></script>
 <script src="mira.js?v=11"></script>
-<script src="pareri.js?v=20"></script>
-<script src="jocuri.js?v=22"></script>
-<script src="activitati.js?v=8"></script>
+<script src="pareri.js?v=23"></script>
+<script src="progres.js?v=23"></script>
+<script src="jocuri.js?v=23"></script>
+<script src="activitati.js?v=23"></script>
 <script>
 'use strict'
 if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{})

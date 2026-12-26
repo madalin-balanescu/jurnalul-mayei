@@ -17,12 +17,120 @@ const playRoom=(()=>{
   const room=$('playRoom'), board=$('playBoard'), tiles=$('playTiles'), hint=$('playHint')
   let mode,progress,round,picks,solved,key
   const limits=[10,12,15]
-  let level=1
+  let level=0
   const scene=$('playScene')
   const levels=$('playLevels')
   Array.from(levels.children).forEach((button,i)=>{
-    button.onclick=()=>{level=i+1;menu();button.focus()}
+    button.onclick=()=>{level=i;menu();button.focus()}
   })
+  let reviewItems=null,seenBeforeTurn=[],afterReview=null
+  function due(){
+    const data=reports.exportData(false)
+    return gameCoach.review(data)
+  }
+  function reviewBadge(items=due()){
+    $('reviewDay').hidden=!items.length
+    $('reviewDay').textContent='Reiau de ieri · '+Math.min(items.length,5)
+    $('reviewMenu').hidden=!items.length || !room.open || $('playCards').hidden
+  }
+  function updateToday(){
+    if(room.open && !$('playCards').hidden)menu()
+    else reviewBadge()
+  }
+  function midnight(){
+    const now=new Date()
+    const next=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1)
+    setTimeout(()=>{updateToday();midnight()},next-now+200)
+  }
+  midnight()
+  window.addEventListener('focus',updateToday)
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateToday()})
+  function beforeDay(begin){
+    const today=gameCoach.dateKey(new Date())
+    if(tutor.get('reviewOffered')===today || !due().length)return begin()
+    afterReview=begin
+    beginReview()
+  }
+  function beginReview(){
+    const items=due()
+    if(!items.length)return updateToday()
+    tutor.put('reviewOffered',gameCoach.dateKey(new Date()))
+    const firstByGame=new Map()
+    for(const item of items){
+      const group=item.source.nume||item.source.activitate
+      if(!firstByGame.has(group))firstByGame.set(group,item)
+    }
+    reviewItems=[...new Set([...firstByGame.values(),...items])].slice(0,5)
+    progress={index:0,total:reviewItems.length}
+    mode=-1
+    show(false)
+    if(afterReview){
+      $('playBack').hidden=true
+      $('playClose').textContent='La lecție'
+    }
+    draw()
+  }
+  $('reviewDay').onclick=$('reviewMenu').onclick=beginReview
+  function reviewRound(){
+    const item=reviewItems[progress.index]
+    const a=item.source
+    mode=[0,2,5].includes(item.mode)?item.mode:-1
+    progress.incercari=item.tries
+    progress.indicii=0
+    const base={task:a.cerinta,options:item.options,answer:a.asteptat,
+      help:a.ajutor||'Citește din nou cerința. Ce trebuie să afli?'}
+    if(item.mode===7){
+      return {...base,task:'Privește locurile cărților. Apasă când ești gata.',
+        text:'Unde este perechea pentru '+a.raspuns[0]+'?',
+        answer:item.location+1,preview:item.options,options:item.options.map((_,i)=>i+1),
+        help:'Privește din nou cărțile și ține minte locul perechii.'}
+    }
+    if(mode===0 || mode===2){
+      base.target=a.asteptat
+      base.limit=a.monedeMaxime||Number(a.cerinta.match(/cel mult (\d+)/)?.[1])||undefined
+      if(!a.ajutor)base.help=mode===0?'Alege primul număr și numără până la suma cerută.':'Încearcă întâi moneda cea mai mare care încape.'
+    }else{
+      base.text=a.enunt||'Alege răspunsul.'
+      base.task=a.sarcina||a.cerinta
+    }
+    return base
+  }
+  function reviewAnswer(choice,correct,expected){
+    const item=reviewItems[progress.index]
+    const a=item.source
+    reports.track(day,'recapitulare zilnică',a.cerinta,choice,expected,correct,{
+      reia:item.id,partidaInitiala:a.partida||null,activitateInitiala:a.activitate,
+      numarInitial:a.numar,nume:a.nume||a.activitate,competenta:a.competenta||a.activitate,
+      incercare:++progress.incercari,indicii:progress.indicii
+    })
+    if(correct){
+      progress.index++
+      reviewBadge()
+    }
+  }
+  function revealCards(){
+    board.textContent=round.text
+    tiles.replaceChildren()
+    const cards=document.createElement('div')
+    cards.className='reviewCards'
+    round.preview.forEach((v,i)=>{
+      const card=document.createElement('span')
+      card.textContent=(i+1)+'.  '+v
+      cards.append(card)
+    })
+    const ready=document.createElement('button')
+    ready.textContent='Am reținut'
+    ready.onclick=()=>{
+      $('playTask').textContent='Alege numărul locului.'
+      tiles.replaceChildren(...round.options.map((v,i)=>{
+        const tile=document.createElement('button')
+        tile.textContent=v
+        tile.onclick=()=>choose(i)
+        return tile
+      }))
+    }
+    tiles.append(cards,ready)
+  }
   function refresh(d){
     const extended=d>=4 && d<30
     $('dayLength').textContent=extended?'12 exerciții în plus · 5 min în familie':'23 min pe tabletă · 5 min în familie'
@@ -35,6 +143,7 @@ const playRoom=(()=>{
   function show(menu){
     clearInterval(timer)
     levels.hidden=!menu
+    if(!menu)$('reviewMenu').hidden=true
     $('playCards').hidden=!menu
     $('playRound').hidden=menu
     $('playBack').hidden=menu || mode===3
@@ -43,22 +152,30 @@ const playRoom=(()=>{
     room.scrollTop=0
   }
   function menu(){
+    reviewItems=null
+    const data=reports.exportData(false)
+    room.classList.remove('dailyReview')
     delete room.dataset.game
     $('playTitle').textContent='Ce jucăm, Maya?'
     $('playCards').replaceChildren()
-    Array.from(levels.children).forEach((button,i)=>button.setAttribute('aria-pressed',String(level===i+1)))
+    Array.from(levels.children).forEach((button,i)=>button.setAttribute('aria-pressed',String(level===i)))
     games.forEach(([name,info,kind,d],i)=>{
       if(i===3)return
-      const saved=tutor.get(storageKey(i,day,level))
+      const latest=data.partide.filter(p=>p.mode===i).at(-1)
+      const active=latest && latest.index>0 && !latest.finalizat
+      const tier=level || (active?latest.nivel:data.niveluri[i]) || 1
+      const saved=tutor.get(storageKey(i,day,tier))
       const card=document.createElement('button'),img=document.createElement('img'),label=document.createElement('small')
       img.src=dailyArt(d,kind)
       img.alt=''
       label.textContent=saved?.finalizat?'Joacă din nou':saved?'Continuă · '+saved.index+'/'+saved.total:info
+      if(!level && i<9)label.textContent='Nivel '+tier+(saved?.index && !saved.finalizat?' · '+saved.index+'/20':'')
       card.append(img,name,label)
-      card.onclick=()=>start(i)
+      card.onclick=()=>start(i,tier)
       $('playCards').append(card)
     })
     show(true)
+    reviewBadge(gameCoach.review(data))
     $('playTitle').focus()
   }
   function storageKey(i,d,tier){
@@ -90,10 +207,8 @@ const playRoom=(()=>{
       tutor.put(k,p)
       updated=true
     }
-    if(updated){
-      refresh(day)
-      if(room.open && !$('playCards').hidden)menu()
-    }
+    if(updated)refresh(day)
+    updateToday()
   }
   function saveProgress(){
     progress.data=new Date().toISOString()
@@ -104,16 +219,17 @@ const playRoom=(()=>{
     }
     reports.savePlay(progress)
   }
-  function start(i){
+  function start(i,tier=1){
+    reviewItems=null
     mode=i
-    key=storageKey(i,day,level)
+    key=storageKey(i,day,tier)
     const saved=tutor.get(key)
     if(saved && saved.index<saved.total && valid(saved)){
       progress={...saved}
     }else{
       const previous=saved && !saved.partida && saved.index<saved.total?saved:null
-      progress={index:previous?.index??0,total:i===3?12:i>=9?5:20,cap:previous?.cap??(i===3?[10,12,16,20,20][tutor.level(day)]:limits[level-1]),
-        ...(i===3 || i>=9?{}:{nivel:level}),
+      progress={index:previous?.index??0,total:i===3?12:i>=9?5:20,cap:previous?.cap??(i===3?[10,12,16,20,20][tutor.level(day)]:limits[tier-1]),
+        ...(i===3 || i>=9?{}:{nivel:tier,alegere:level?'manual':'auto'}),
         seed:previous?.seed??Math.floor(Math.random()*100000),partida:crypto.randomUUID(),
         start:new Date().toISOString(),mode,zi:day+1,activitate:games[i][0],incercari:0,indicii:0}
       saveProgress()
@@ -121,12 +237,14 @@ const playRoom=(()=>{
     show(false)
     draw()
   }
-  function recordAnswer(choice,correct,expected=round.target??round.answer){
+  function recordAnswer(choice,correct,expected=round.target??round.answer,details={}){
+    if(reviewItems)return reviewAnswer(choice,correct,expected)
     progress.incercari++
     const task=[round.task,round.text].filter(Boolean).join(' ')
     const activity=mode===3?'antrenament':'joc'
     reports.track(day,activity,task,choice,expected,correct,{
       ...(mode===3?{}:{nivel:progress.nivel??1,limita:progress.cap}),
+      ...details,sarcina:round.task,enunt:round.text,ajutor:round.help,monedeMaxime:round.limit,
       partida:progress.partida,nume:games[mode][0],numar:progress.index+1,total:progress.total,
       incercare:progress.incercari,indicii:progress.indicii,variante:round.options,
       competenta:round.skill || (mode===3?['adunare','scădere','număr lipsă','problemă'][progress.index%4]:
@@ -277,22 +395,29 @@ const playRoom=(()=>{
       }
       picks=[]
     }
+    if(!picks.length)seenBeforeTurn=progress.vazute||[]
     picks.push(i)
     tiles.children[i].removeAttribute('aria-label')
     tiles.children[i].textContent=card.label
     tiles.children[i].disabled=true
     if(picks.length===1){
+      progress.vazute=[...new Set([...(progress.vazute||[]),i])]
+      saveProgress()
       hint.textContent='Întoarce încă o carte.'
       return
     }
     const first=round.cards[picks[0]]
     const match=first.result===card.result
     const pair=picks.map(j=>round.cards[j].label)
+    const remaining=2*(round.size-progress.index%round.size)
+    const memory=gameCoach.memoryMove(round.options,[...picks],seenBeforeTurn,remaining)
+    progress.vazute=[...new Set([...seenBeforeTurn,...picks])]
     if(match){
+      if(remaining===2)progress.vazute=[]
       progress.found=[...(progress.found||[]),card.result]
       if(progress.found.length===round.size)progress.found=[]
     }
-    recordAnswer(pair,match,first.result)
+    recordAnswer(pair,match,first.result,{memorie:memory})
     if(!match){
       hint.textContent='Privește locurile lor. Alege o altă carte sau apasă „Întorc cărțile”.'
       $('playUndo').hidden=false
@@ -397,17 +522,18 @@ const playRoom=(()=>{
   function draw(){
     const {index,total}=progress
     clearInterval(timer)
-    round=challenge()
+    round=reviewItems?reviewRound():challenge()
     room.dataset.game=String(mode)
     landscape()
     picks=[]
     solved=false
-    $('playTitle').textContent=games[mode][0]+(progress.nivel?' · Nivel '+progress.nivel:'')+' · '+(index+1)+' din '+total
+    $('playTitle').textContent=(reviewItems?'Reiau de ieri':games[mode][0])+(progress.nivel?' · Nivel '+progress.nivel:'')+' · '+(index+1)+' din '+total
     $('playMeter').max=total
     $('playMeter').value=index
     $('playTask').textContent=round.task
     $('playNext').hidden=true
     $('playHelp').hidden=mode>=9
+    room.classList.toggle('dailyReview',!!reviewItems)
     $('playUndo').hidden=!round.target
     $('playUndo').textContent=mode===7?'Întorc cărțile':'Șterg'
     hint.textContent=mode===2?'Poți folosi o monedă de mai multe ori.':''
@@ -427,6 +553,8 @@ const playRoom=(()=>{
         el.disabled=!!found
         if(!found)el.setAttribute('aria-label','Cartea '+(i+1))
       })
+    }else if(round.preview){
+      revealCards()
     }else if(mode>=9){
       board.textContent=round.text||''
       hint.textContent=mode===9?'Apasă când apare floarea.':'Poți alege mai multe idei în minte. Răspunsul tău rămâne privat.'
@@ -493,27 +621,31 @@ const playRoom=(()=>{
     recordAnswer(round.target?picks.map(j=>round.options[j]):value,true)
     refresh(day)
     updateBoard()
-    if(round.text)board.textContent=round.text.includes('?')?round.text.replace('?',value):round.text+'  →  '+value
+    if(round.preview)board.textContent='Locul '+value+' · '+round.preview[value-1]
+    else if(round.text)board.textContent=round.text.includes('?')?round.text.replace('?',value):round.text+'  →  '+value
     finishRound()
   }
   function finishRound(){
     landscape()
     $('playMeter').value=progress.index
     const done=progress.index===progress.total
-    if(mode<9)hint.textContent=done?'Ai terminat toate cele '+progress.total+' provocări!':progress.index%5===0?'Ai rezolvat încă 5! Poți lua o pauză sau poți continua.':'Ai reușit!'
+    if(mode===7){
+      hint.textContent=done?'Ai găsit toate perechile!':'Ai găsit perechea!'
+    }else if(mode<9)hint.textContent=done?'Ai terminat toate cele '+progress.total+' provocări!':progress.index%5===0?'Ai rezolvat încă 5! Poți lua o pauză sau poți continua.':'Ai reușit!'
     $('playHelp').hidden=$('playUndo').hidden=true
     $('playNext').hidden=false
-    $('playNext').textContent=done?(mode===3?'Înapoi la lecție':'Aleg un joc'):'Mai departe →'
+    $('playNext').textContent=done?(reviewItems?'Am terminat':mode===3?'Înapoi la lecție':'Aleg un joc'):'Mai departe →'
     $('playNext').focus()
   }
   $('playNext').onclick=()=>{
     if(progress.index<progress.total)return draw()
-    if(mode===3)room.close()
+    if(reviewItems || mode===3)room.close()
     else menu()
   }
   $('playHelp').onclick=()=>{
     progress.indicii++
-    saveProgress()
+    if(!reviewItems)saveProgress()
+    if(round.preview)revealCards()
     hint.textContent=round.help || 'Mai ai de pus '+(round.target-sum())+'. Încearcă moneda cea mai mare care încape.'
   }
   $('playUndo').onclick=()=>{
@@ -522,7 +654,15 @@ const playRoom=(()=>{
     hint.textContent=''
     updateBoard()
   }
-  room.addEventListener('close',()=>clearInterval(timer))
+  room.addEventListener('close',()=>{
+    clearInterval(timer)
+    reviewItems=null
+    reviewBadge()
+    const begin=afterReview
+    afterReview=null
+    if(begin)begin()
+  })
+  queueMicrotask(()=>reviewBadge())
   $('playMenu').onclick=$('playBack').onclick=menu
   $('dailyPlay').onclick=$('dailyQuiz').onclick=()=>start(3)
   $('playClose').onclick=()=>room.close()
@@ -533,5 +673,5 @@ const playRoom=(()=>{
     room.addEventListener('close',continueTest,{once:true})
     return true
   }
-  return {refresh,beforeTest,restore,latest}
+  return {refresh,beforeTest,beforeDay,restore,latest}
 })()

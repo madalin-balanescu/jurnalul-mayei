@@ -154,7 +154,7 @@ const adventure = (() => {
           storeRound()
           reports.track(current,reviewing?'recapitulare':extra?'calcul suplimentar':'calcul',
             questions[state.index][0],value,answer,value===answer,{
-              numar:state.index+1,competenta:questions[state.index][4],set:extra?bonus+1:null,
+              variante:options,ajutor:hint,numar:state.index+1,competenta:questions[state.index][4],set:extra?bonus+1:null,
               incercare:state.wrong.length+Number(state.solved)
             })
           drawRound()

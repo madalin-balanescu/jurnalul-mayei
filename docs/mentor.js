@@ -204,7 +204,7 @@ const coaching=(()=>{
       b.textContent=value
       b.onclick=()=>{
         tutor.record(day,'read',i===answer,question)
-        reports.track(day,'citire',q,value,options[answer],i===answer,{numar:question+1})
+        reports.track(day,'citire',q,value,options[answer],i===answer,{variante:options,numar:question+1})
         if(i!==answer){
           b.disabled=true
           $('readFeedback').textContent=hint
@@ -252,7 +252,7 @@ const coaching=(()=>{
     try{localStorage.setItem(prefix+'read:'+day,'1')}catch{statusMessage('Citirea nu s-a salvat.',true)}
     selectMode(false)
   }
-  $('beginDay').onclick=()=>begin(true)
+  $('beginDay').onclick=()=>playRoom.beforeDay(()=>begin(true))
   $('startWriting').onclick=()=>begin(false)
   $('startMath').onclick=()=>day<30 ? $('practice').click() : openPage(day,lessons[day].mathPage)
   $('mentorClose').onclick=()=>$('mentor').close()

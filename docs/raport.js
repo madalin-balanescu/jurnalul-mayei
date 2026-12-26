@@ -112,7 +112,7 @@ const reports=(()=>{
       }catch{}
     }
     const games=Object.values(incoming).filter(r=>r.tip==='partida').map(r=>r.value)
-    if(online && games.length)playRoom.restore(games)
+    if(typeof playRoom!=='undefined')playRoom.restore(online?games:[])
     if($('album').open)opinions.count()
   }
   function exportData(includeMemory=true){
@@ -120,12 +120,15 @@ const reports=(()=>{
     const list=type=>rows.filter(r=>r.tip===type).map(r=>r.value)
     const byDate=(a,b)=>String(a.data).localeCompare(String(b.data))
     const games=list('partida')
-    const attempts=list('incercare').sort(byDate)
+    const attempts=list('incercare').map(a=>({...a})).sort(byDate)
+    const sessions=games.length?playRoom.latest(games).map(p=>({...p})).sort(byDate):[]
+    const coach=typeof gameCoach==='undefined'?null:gameCoach
+    const niveluri=coach?coach.analyse(sessions,attempts):{}
     return {versiune:3,exportat:new Date().toISOString(),sursa:connected?'Firebase și acest browser':'Date disponibile local',
       ...(includeMemory && typeof inkMemory!=='undefined'?{memoriaMirei:inkMemory.exportData()}:{}),
       raspunsuri:list('feedback').sort(byDate),rezultate:list('rezultat').sort((a,b)=>a.zi-b.zi),
-      partide:games.length?playRoom.latest(games).sort(byDate):[],
-      testeFinalizate:list('test').sort(byDate),incercari:attempts,greseli:attempts.filter(a=>a.corect===false)}
+      partide:sessions,niveluri,
+      testeFinalizate:list('test').sort(byDate),incercari:attempts,greseli:attempts.filter(a=>coach?coach.error(a):a.corect===false)}
   }
   return {patch,receive,savePlay,track,finish,changed,exportData}
 })()
