@@ -2,10 +2,11 @@
 const reports=(()=>{
   // Each browser owns only its own summaries. Attempts are independent events.
   const logKey='maya30:incercare:'
+  const playKey='maya30:partida:1:'
   const completedKey='maya30:final:1:'
   const sourceKey=prefix+'device'
   let incoming={},connected=false
-  const allowed=new Set(['feedback','rezultat','incercare','test'])
+  const allowed=new Set(['feedback','rezultat','incercare','test','partida'])
   const read=k=>JSON.parse(localStorage.getItem(k)||'null')
   function source(){
     let id=localStorage.getItem(sourceKey)
@@ -65,6 +66,12 @@ const reports=(()=>{
       dificultati:Object.keys(skills||{}).filter(k=>skills[k]===false),
       exercitii:Object.entries(tries||{}).map(([id,result])=>({id,rezultat:result===true?'din prima':result==='corrected'?'corectat':'de reluat'}))}
   }
+  function savePlay(value){
+    try{
+      localStorage.setItem(playKey+value.partida,JSON.stringify(value))
+      changed()
+    }catch{statusMessage('Nu am putut salva progresul jocului. Verifică spațiul liber.',true)}
+  }
   function local(){
     const out={},id=source()
     const history=read('maya30:pareri:1')||[]
@@ -74,7 +81,10 @@ const reports=(()=>{
       if(value)out['r-'+id+'-'+d]={tip:'rezultat',value}
     }
     for(const k of Object.keys(localStorage)){
-      if(k.startsWith(completedKey)){
+      if(k.startsWith(playKey)){
+        const value=read(k)
+        if(value)out['p-'+id+'-'+k.slice(playKey.length)]={tip:'partida',value}
+      }else if(k.startsWith(completedKey)){
         const value=read(k)
         if(value)out['t-'+k.slice(completedKey.length)]={tip:'test',value}
       }else if(k.startsWith(logKey)){
@@ -101,17 +111,21 @@ const reports=(()=>{
         if(allowed.has(item.tip)&&Number.isInteger(item.value?.zi)&&item.value.zi>0)incoming[key]=item
       }catch{}
     }
+    const games=Object.values(incoming).filter(r=>r.tip==='partida').map(r=>r.value)
+    if(online && games.length)playRoom.restore(games)
     if($('album').open)opinions.count()
   }
   function exportData(includeMemory=true){
     const rows=Object.values({...incoming,...local()})
     const list=type=>rows.filter(r=>r.tip===type).map(r=>r.value)
     const byDate=(a,b)=>String(a.data).localeCompare(String(b.data))
+    const games=list('partida')
     const attempts=list('incercare').sort(byDate)
     return {versiune:3,exportat:new Date().toISOString(),sursa:connected?'Firebase și acest browser':'Date disponibile local',
       ...(includeMemory && typeof inkMemory!=='undefined'?{memoriaMirei:inkMemory.exportData()}:{}),
       raspunsuri:list('feedback').sort(byDate),rezultate:list('rezultat').sort((a,b)=>a.zi-b.zi),
+      partide:games.length?playRoom.latest(games).sort(byDate):[],
       testeFinalizate:list('test').sort(byDate),incercari:attempts,greseli:attempts.filter(a=>a.corect===false)}
   }
-  return {patch,receive,track,finish,changed,exportData}
+  return {patch,receive,savePlay,track,finish,changed,exportData}
 })()

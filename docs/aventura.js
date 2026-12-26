@@ -124,6 +124,7 @@ const adventure = (() => {
     if(!done && questions[state.index][5]) $('roundNumber').textContent+=' · Mai exersăm '+tutor.labels[questions[state.index][4]]
     $('testOpinion').hidden=!done || reviewing || extra
     $('testOpinion').textContent='Cum m-am simțit?'
+    $('dailyQuiz').hidden=!done || reviewing || current<4 || current>=30
     $('bonus').hidden=!done || reviewing || nextSet(current)===undefined
     $('bonus').textContent='Încă 5 calcule · opțional'
     $('again').hidden=!done || reviewing || extra
@@ -220,7 +221,7 @@ const adventure = (() => {
   }
   return {report,pageChanged,afterReading(){
     if(!questions || state.index===questions.length) return false
-    open()
+    if(!playRoom.beforeTest(current,open))open()
     return true
   }}
 })()

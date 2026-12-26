@@ -342,3 +342,24 @@ button:focus-visible,select:focus-visible{outline:4px solid #1963bb;outline-offs
 #revisionList p{margin:8px 0;line-height:1.45;color:#544f70}
 #revisionList .revisionText{color:#29254d;font-size:20px}
 #revisionList button{background:#eee9ff;color:#52399a}
+
+.playLinks{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}
+.playLinks button{flex:1 1 270px;padding:12px;border-radius:18px;background:#d7f6ef;color:#154e4e;box-shadow:0 4px #a4dcd2}
+#playMenu{background:#392964;color:white;box-shadow:0 4px #201541}
+#playRoom{width:min(94%,820px);text-align:center;background:#f6f4ff}
+#playRoom .row{justify-content:space-between}
+#playClose{margin-left:auto}
+#playTitle{font-size:clamp(20px,4vw,30px);margin:10px 0}
+#playCards:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px}
+#playCards button{display:grid;gap:6px;align-content:start;padding:8px 8px 18px;font-size:21px;box-shadow:0 4px #dfd6ff}
+#playCards img{width:100%;height:clamp(82px,18vh,165px);object-fit:cover;border-radius:12px}
+#playCards small{font-size:16px;color:#52399a}
+#playMeter{accent-color:#218571;width:92%;height:16px}
+#playTask{font-size:clamp(20px,3vw,26px);margin:10px auto}
+#playBoard{background:#33235b;color:#fff4bb;border-radius:20px;padding:16px 6px;font-size:clamp(23px,5vw,39px);white-space:pre-line}
+#playTiles{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:18px 0}
+#playTiles button{font-size:clamp(23px,4vw,34px);width:clamp(58px,15vw,94px);height:68px;padding:0;box-shadow:0 4px #cfc3f8}
+#playTiles button.coin{border-radius:50%;width:68px;background:#ffe28c;box-shadow:0 4px #cf872d;border:3px solid #ffc44d}
+#playTiles button[aria-pressed=true]{background:#b4f1dc;opacity:1;color:#154e4e}
+#playHint{min-height:2.6em;font-size:19px}
+#playRoom .actions{justify-content:center;flex-wrap:wrap}

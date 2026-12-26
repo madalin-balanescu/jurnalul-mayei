@@ -1,16 +1,16 @@
-const cacheName = 'jurnal-maya-18'
+const cacheName = 'jurnal-maya-19'
 const media = ['./media/1.webp']
 for(let day=1;day<=30;day++){
   for(const kind of ['story','logic','feelings','money'])media.push('./media/scenes/'+String(day).padStart(2,'0')+'-'+kind+'.webp')
 }
 const ocr=['alphabet.json','latin.onnx','ort.wasm.bundle.min.mjs','ort-wasm-simd-threaded.mjs','ort-wasm-simd-threaded.wasm'].map(name=>'./ocr/'+name)
-const files = [...media,...ocr,'./statistici.js','./memorie.js','./liber.js','./cifre.js','./recunoastere.js','./mira.js','./caiet.js','./raport.js','./bani.js','./pareri.js','./program.js','./adaptare.js','./activitati.js','./mentor.js','./fonts/PlaywriteRO.ttf','./aventura.css','./aventura.js','./exercitii.js','./','./coperta.png','./export.js','./pdf-lib.js','./backup30.js','./firebase.js','./fonts/nunito-latin-800-normal.woff2','./fonts/nunito-latin-ext-800-normal.woff2']
+const files = ['./jocuri.js',...media,...ocr,'./statistici.js','./memorie.js','./liber.js','./cifre.js','./recunoastere.js','./mira.js','./caiet.js','./raport.js','./bani.js','./pareri.js','./program.js','./adaptare.js','./activitati.js','./mentor.js','./fonts/PlaywriteRO.ttf','./aventura.css','./aventura.js','./exercitii.js','./','./coperta.png','./export.js','./pdf-lib.js','./backup30.js','./firebase.js','./fonts/nunito-latin-800-normal.woff2','./fonts/nunito-latin-ext-800-normal.woff2']
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(files.map(path=>new Request(path,{cache:'reload'})))).then(()=>self.skipWaiting()))
 })
 self.addEventListener('activate', event => event.waitUntil((async()=>{
     for(const name of await caches.keys()){
-      if(/^jurnal-maya-([1-9]|10|11|12|13|14|15|16|17)$/.test(name)) await caches.delete(name)
+      if(/^jurnal-maya-([1-9]|10|11|12|13|14|15|16|17|18)$/.test(name)) await caches.delete(name)
     }
     await self.clients.claim()
   })()))

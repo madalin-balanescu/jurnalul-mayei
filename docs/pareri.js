@@ -79,8 +79,8 @@ const opinions=(()=>{
       if(memory)$('memoryExportLabel').textContent='Include memoria Mirei · '+memory.total+' imagini · '+memory.revizuiteDeParinte+' revizuite de părinte'
       const n=data.raspunsuri.length
       $('opinionExport').textContent='Exportă raportul · feedback ('+n+')'
-      $('opinionExport').disabled=!include&&!n&&!data.rezultate.length&&!data.incercari.length&&!data.testeFinalizate.length
-      $('opinionExportStatus').textContent=data.sursa+' · '+data.rezultate.length+' rezultate · '+data.greseli.length+' încercări greșite cu detalii.'+
+      $('opinionExport').disabled=!include&&!n&&!data.rezultate.length&&!data.incercari.length&&!data.testeFinalizate.length&&!data.partide.length
+      $('opinionExportStatus').textContent=data.sursa+' · '+data.rezultate.length+' rezultate · '+data.partide.length+' sesiuni de joc și antrenament · '+data.greseli.length+' încercări greșite cu detalii.'+
         (include?' Fișierul conține scrisul și transcrierile Mayei.'+(!memory.sincronizat?' Sincronizare incompletă.':''):
           !memory && !trial && location.protocol!=='file:'?' Pentru imagini, conectează Backup și așteaptă sincronizarea.':'')
     }catch{$('opinionExportStatus').textContent='Răspunsurile locale nu sunt disponibile.'}

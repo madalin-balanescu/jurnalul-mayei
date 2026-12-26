@@ -178,7 +178,7 @@ dialog::backdrop{background:#21174688}
 #artChoices label:has(:checked){border-color:#7951db}
 #artChoices canvas{grid-column:1/-1;width:100%;height:auto;max-height:140px;object-fit:contain}
 </style>
-<link rel="stylesheet" href="aventura.css?v=18">
+<link rel="stylesheet" href="aventura.css?v=19">
 <main>
 <header>
 <div class="row">
@@ -201,7 +201,7 @@ Albumul meu <span id="score">0</span></button>
 <select id="lesson" aria-label="Alege lecția"></select>
 </header>
 <section id="home" hidden aria-labelledby="homeTitle">
-<div class="welcome"><div><small><span id="dayNumber"></span>23 min pe tabletă · 5 min în familie</small>
+<div class="welcome"><div><small><span id="dayNumber"></span><span id="dayLength">23 min pe tabletă · 5 min în familie</span></small>
 <h2 id="homeTitle">Bună, Maya!</h2></div>
 <button id="beginDay" class="primary">Încep ziua →</button></div>
 <div id="paths">
@@ -211,7 +211,24 @@ Albumul meu <span id="score">0</span></button>
 <button id="startFinance"><span class="symbol" aria-hidden="true">🪙</span><strong>Educație financiară</strong><span>3 min · Banii mei</span></button>
 <button id="startFeelings"><span class="symbol" aria-hidden="true">♡</span><strong>Emoții</strong><span>2 min · Ce simt eu?</span></button>
 </div>
+<div class="playLinks">
+<button id="dailyPlay" hidden></button>
+<button id="playMenu" aria-haspopup="dialog">Jocuri · Perechi, ritm și bani →</button>
+</div>
 </section>
+<dialog id="playRoom" aria-labelledby="playTitle">
+<div class="row"><button id="playBack">Jocuri</button><button id="playClose">Pauză</button></div>
+<h2 id="playTitle" tabindex="-1"></h2>
+<div id="playCards"></div>
+<section id="playRound" hidden>
+<progress id="playMeter" aria-label="Provocări rezolvate"></progress>
+<h3 id="playTask" tabindex="-1"></h3>
+<div id="playBoard"></div>
+<div id="playTiles"></div>
+<p id="playHint" role="status"></p>
+<div class="actions"><button id="playHelp">Un indiciu</button><button id="playUndo">Șterg</button><button id="playNext" class="primary">Mai departe →</button></div>
+</section>
+</dialog>
 <section id="mission" hidden>
 <svg id="buddy" viewBox="0 0 110 110" aria-hidden="true">
 <path fill="#ffdb63" stroke="#df8b22" stroke-width="4" stroke-linejoin="round" d="M55 5 70 35 103 41 79 65 85 99 55 83 25 99 31 65 7 41 40 35Z"/>
@@ -329,6 +346,7 @@ Albumul meu <span id="score">0</span></button>
 <button id="testOpinion" hidden>Cum m-am simțit?</button>
 <button id="skipRound">Continuă în jurnal</button>
 <button id="retryMissed" hidden>Repet ce a fost greu</button>
+<button id="dailyQuiz" hidden></button>
 <button id="bonus" hidden></button>
 <button id="again" hidden>Încă o dată</button>
 <button id="advance" class="primary" hidden></button>
@@ -649,6 +667,7 @@ function openPage(d,p){
   $('dayNumber').textContent=d<30?'Ziua '+(d+1)+' din 30 · ':''
   const reading = p===-1
   adventure.pageChanged(d,reading)
+  playRoom.refresh(d)
   $('mission').hidden=!reading
   $('home').hidden=!reading
   $('hero').hidden=reading
@@ -1036,18 +1055,19 @@ async function refresh(){
 <script src="program.js?v=9"></script>
 <script>lessons.push(...curriculum.map(prepareLesson))</script>
 <script src="adaptare.js"></script>
-<script src="aventura.js?v=8"></script>
+<script src="aventura.js?v=19"></script>
 <script src="caiet.js?v=10"></script>
 <script src="mentor.js?v=9"></script>
 <script src="bani.js"></script>
-<script src="raport.js?v=13"></script>
+<script src="raport.js?v=20"></script>
 <script src="cifre.js"></script>
 <script src="recunoastere.js"></script>
 <script src="statistici.js?v=17"></script>
 <script src="memorie.js?v=18"></script>
 <script src="liber.js?v=14"></script>
 <script src="mira.js?v=11"></script>
-<script src="pareri.js?v=13"></script>
+<script src="pareri.js?v=20"></script>
+<script src="jocuri.js?v=20"></script>
 <script src="activitati.js?v=8"></script>
 <script>
 'use strict'
