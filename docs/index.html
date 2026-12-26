@@ -178,7 +178,7 @@ dialog::backdrop{background:#21174688}
 #artChoices label:has(:checked){border-color:#7951db}
 #artChoices canvas{grid-column:1/-1;width:100%;height:auto;max-height:140px;object-fit:contain}
 </style>
-<link rel="stylesheet" href="aventura.css?v=21">
+<link rel="stylesheet" href="aventura.css?v=22">
 <main>
 <header>
 <div class="row">
@@ -213,16 +213,20 @@ Albumul meu <span id="score">0</span></button>
 </div>
 <div class="playLinks">
 <button id="dailyPlay" hidden></button>
-<button id="playMenu" aria-haspopup="dialog">Jocuri · Perechi, ritm și bani →</button>
+<button id="playMenu" aria-haspopup="dialog">Jocuri · 11 aventuri →</button>
 </div>
 </section>
 <dialog id="playRoom" aria-labelledby="playTitle">
 <div class="row"><button id="playBack">Jocuri</button><button id="playClose">Pauză</button></div>
 <h2 id="playTitle" tabindex="-1"></h2>
+<div id="playLevels" role="group" aria-label="Nivel de dificultate">
+<button>1 · Până la 10</button><button>2 · Până la 12</button><button>3 · Până la 15</button>
+</div>
 <div id="playCards"></div>
 <section id="playRound" hidden>
 <progress id="playMeter" aria-label="Provocări rezolvate"></progress>
 <h3 id="playTask" tabindex="-1"></h3>
+<div id="playScene" hidden></div>
 <div id="playBoard"></div>
 <div id="playTiles"></div>
 <p id="playHint" role="status"></p>
@@ -1067,7 +1071,7 @@ async function refresh(){
 <script src="liber.js?v=14"></script>
 <script src="mira.js?v=11"></script>
 <script src="pareri.js?v=20"></script>
-<script src="jocuri.js?v=20"></script>
+<script src="jocuri.js?v=22"></script>
 <script src="activitati.js?v=8"></script>
 <script>
 'use strict'

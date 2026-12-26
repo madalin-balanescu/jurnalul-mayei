@@ -346,14 +346,14 @@ button:focus-visible,select:focus-visible{outline:4px solid #1963bb;outline-offs
 .playLinks{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}
 .playLinks button{flex:1 1 270px;padding:12px;border-radius:18px;background:#d7f6ef;color:#154e4e;box-shadow:0 4px #a4dcd2}
 #playMenu{background:#392964;color:white;box-shadow:0 4px #201541}
-#playRoom{width:min(94%,820px);text-align:center;background:#f6f4ff}
+#playRoom{width:min(96%,980px);max-height:96dvh;padding:14px;text-align:center;background:#f6f4ff}
 #playRoom .row{justify-content:space-between}
 #playClose{margin-left:auto}
 #playTitle{font-size:clamp(20px,4vw,30px);margin:10px 0}
-#playCards:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px}
-#playCards button{display:grid;gap:6px;align-content:start;padding:8px 8px 18px;font-size:21px;box-shadow:0 4px #dfd6ff}
-#playCards img{width:100%;height:clamp(82px,18vh,165px);object-fit:cover;border-radius:12px}
-#playCards small{font-size:16px;color:#52399a}
+#playCards:not([hidden]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#playCards button{display:grid;justify-content:stretch;grid-template-columns:minmax(0,1fr);gap:3px;align-content:start;padding:6px 6px 9px;font-size:clamp(16px,1.8vw,20px);line-height:1.15;box-shadow:0 4px #dfd6ff}
+#playCards img{width:100%;height:clamp(54px,calc((94dvh - 420px)/3),122px);object-fit:cover;object-position:center 36%;border-radius:12px}
+#playCards small{font-size:14px;text-transform:none;letter-spacing:0;color:#52399a}
 #playMeter{accent-color:#218571;width:92%;height:16px}
 #playTask{font-size:clamp(20px,3vw,26px);margin:10px auto}
 #playBoard{background:#33235b;color:#fff4bb;border-radius:20px;padding:16px 6px;font-size:clamp(23px,5vw,39px);white-space:pre-line}
@@ -431,4 +431,46 @@ button:focus-visible,select:focus-visible{outline:4px solid #1963bb;outline-offs
  #reading .note{grid-template-columns:auto 1fr;align-items:center;gap:4px 10px;padding:0}
  #reading .note :is(#ticket,#askRead){grid-column:1/-1}
  #reading #syllables{font-size:18px}
+}
+
+#playLevels:not([hidden]){display:flex;justify-content:center;gap:6px;margin:6px auto 12px}
+#playLevels button[aria-pressed=true]{background:#5335ad;color:white}
+#playCards button:nth-child(n+9){background:#d9f6ec;box-shadow:0 4px #a5dbcc}
+#playRoom:has(#playCards:not([hidden])) #playTitle{margin:-42px 95px 14px;font-size:23px}
+#playScene:not([hidden]){background:linear-gradient(#c6e7ff,#e2f4d0);border-radius:16px;margin-bottom:8px}
+#playScene svg{display:block;width:100%;height:clamp(90px,18dvh,155px)}
+#playRoom[data-game="8"] #playScene{background:#92e0dc}
+#playRoom:is([data-game="1"],[data-game="4"],[data-game="5"],[data-game="8"],[data-game="10"],[data-game="11"]) #playBoard{font-size:clamp(21px,3vw,30px)}
+#playRoom[data-game="5"] #playTiles button{width:clamp(110px,19vw,174px);font-size:22px}
+#playRoom[data-game="7"] #playTiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:680px;margin:12px auto}
+#playRoom[data-game="7"] #playTiles:has(:nth-child(10)){grid-template-columns:repeat(5,minmax(0,1fr))}
+#playRoom[data-game="7"] #playTiles button{width:100%;font-size:clamp(18px,3vw,28px);background:#7144bd;color:white}
+#playRoom[data-game="7"] #playTiles button:disabled{background:#c9f3e5;color:#134745;opacity:1}
+#playRoom:is([data-game="9"],[data-game="10"],[data-game="11"]) #playTiles button{width:auto;height:auto;min-height:60px;font-size:19px;padding:8px 14px}
+#playRoom:is([data-game="9"],[data-game="10"],[data-game="11"]) #playHint{font-size:21px;color:#245349}
+@media(max-width:599px){
+ #playCards:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}
+ #playLevels button{font-size:15px;padding:4px 8px}
+ #playRoom:has(#playCards:not([hidden])) #playTitle{margin:8px auto}
+}
+@media(max-height:680px){
+ #playRoom #playTask,#playRoom #playTitle{font-size:20px;margin-block:5px}
+ #playRoom #playTiles{margin:10px auto}
+ #playRoom #playBoard{padding:10px}
+ #playRoom #playHint{font-size:17px}
+ #playCards img{height:clamp(44px,calc((94dvh - 395px)/3),82px)}
+}
+
+@media(min-width:600px){
+ #playCards:not([hidden]){grid-template-columns:repeat(12,minmax(0,1fr))}
+ #playCards button{grid-column:span 3}
+ #playCards button:nth-child(n+9){grid-column:span 4}
+}
+
+@media(min-width:600px) and (max-width:760px){
+ #playCards button{font-size:15px}
+ #playCards small{font-size:13px}
+}
+@media(min-width:600px) and (max-height:610px){
+ #playCards small{display:none}
 }

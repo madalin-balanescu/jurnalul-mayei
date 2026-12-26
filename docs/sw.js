@@ -1,4 +1,4 @@
-const cacheName = 'jurnal-maya-21'
+const cacheName = 'jurnal-maya-22'
 const media = ['./media/1.webp']
 for(let day=1;day<=30;day++){
   for(const kind of ['story','logic','feelings','money'])media.push('./media/scenes/'+String(day).padStart(2,'0')+'-'+kind+'.webp')
@@ -10,7 +10,7 @@ self.addEventListener('install', event => {
 })
 self.addEventListener('activate', event => event.waitUntil((async()=>{
     for(const name of await caches.keys()){
-      if(/^jurnal-maya-([1-9]|10|11|12|13|14|15|16|17|18|19|20)$/.test(name)) await caches.delete(name)
+      if(/^jurnal-maya-([1-9]|10|11|12|13|14|15|16|17|18|19|20|21)$/.test(name)) await caches.delete(name)
     }
     await self.clients.claim()
   })()))
