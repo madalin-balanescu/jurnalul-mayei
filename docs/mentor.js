@@ -252,7 +252,7 @@ const coaching=(()=>{
     try{localStorage.setItem(prefix+'read:'+day,'1')}catch{statusMessage('Citirea nu s-a salvat.',true)}
     selectMode(false)
   }
-  $('beginDay').onclick=()=>playRoom.beforeDay(()=>begin(true))
+  $('beginDay').onclick=()=>begin(true)
   $('startWriting').onclick=()=>begin(false)
   $('startMath').onclick=()=>day<30 ? $('practice').click() : openPage(day,lessons[day].mathPage)
   $('mentorClose').onclick=()=>$('mentor').close()

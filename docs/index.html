@@ -178,7 +178,7 @@ dialog::backdrop{background:#21174688}
 #artChoices label:has(:checked){border-color:#7951db}
 #artChoices canvas{grid-column:1/-1;width:100%;height:auto;max-height:140px;object-fit:contain}
 </style>
-<link rel="stylesheet" href="aventura.css?v=23">
+<link rel="stylesheet" href="aventura.css?v=24">
 <main>
 <header>
 <div class="row">
@@ -214,7 +214,7 @@ Albumul meu <span id="score">0</span></button>
 <div class="playLinks">
 <button id="reviewDay" hidden></button>
 <button id="dailyPlay" hidden></button>
-<button id="playMenu" aria-haspopup="dialog">Jocuri · 11 aventuri →</button>
+<button id="playMenu" aria-haspopup="dialog">Jocuri · 12 aventuri →</button>
 </div>
 </section>
 <dialog id="playRoom" aria-labelledby="playTitle">
@@ -231,7 +231,7 @@ Albumul meu <span id="score">0</span></button>
 <div id="playBoard"></div>
 <div id="playTiles"></div>
 <p id="playHint" role="status"></p>
-<div class="actions"><button id="playHelp">Un indiciu</button><button id="playUndo">Șterg</button><button id="playNext" class="primary">Mai departe →</button></div>
+<div class="actions"><button id="confirmChoice" class="primary" hidden>Confirm alegerea</button><button id="playHelp">Un indiciu</button><button id="playUndo">Șterg</button><button id="playNext" class="primary">Mai departe →</button></div>
 </section>
 </dialog>
 <section id="mission" hidden>
@@ -295,7 +295,7 @@ Albumul meu <span id="score">0</span></button>
 <p id="syllables" hidden></p></div>
 </section>
 <dialog id="mentor" aria-labelledby="mentorTitle">
-<div class="row albumTop"><h2 id="mentorTitle">Scriem împreună</h2><button id="mentorClose">Înapoi la jurnal</button></div>
+<div class="row albumTop"><h2 id="mentorTitle">Scriem împreună</h2><button id="reviewInLesson" hidden>Mai exersez</button><button id="mentorClose">Înapoi la jurnal</button></div>
 
 <section id="readPractice" hidden>
 <p id="readLine"></p>
@@ -1060,21 +1060,21 @@ async function refresh(){
 <script src="program.js?v=9"></script>
 <script>lessons.push(...curriculum.map(prepareLesson))</script>
 <script src="adaptare.js"></script>
-<script src="aventura.js?v=23"></script>
+<script src="aventura.js?v=24"></script>
 <script src="caiet.js?v=10"></script>
-<script src="mentor.js?v=23"></script>
+<script src="mentor.js?v=24"></script>
 <script src="bani.js"></script>
-<script src="raport.js?v=23"></script>
+<script src="raport.js?v=24"></script>
 <script src="cifre.js"></script>
 <script src="recunoastere.js"></script>
 <script src="statistici.js?v=17"></script>
 <script src="memorie.js?v=18"></script>
 <script src="liber.js?v=14"></script>
 <script src="mira.js?v=11"></script>
-<script src="pareri.js?v=23"></script>
-<script src="progres.js?v=23"></script>
-<script src="jocuri.js?v=23"></script>
-<script src="activitati.js?v=23"></script>
+<script src="pareri.js?v=24"></script>
+<script src="progres.js?v=24"></script>
+<script src="jocuri.js?v=24"></script>
+<script src="activitati.js?v=24"></script>
 <script>
 'use strict'
 if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{})

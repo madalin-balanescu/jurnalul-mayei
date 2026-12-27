@@ -3,9 +3,7 @@ const gameCoach=(()=>{
   function dateKey(date){
     return [date.getFullYear(),date.getMonth()+1,date.getDate()].map(n=>String(n).padStart(2,'0')).join('-')
   }
-  function yesterday(now){
-    return dateKey(new Date(now.getFullYear(),now.getMonth(),now.getDate()-1))
-  }
+
   function result(label){
     const parts=String(label).match(/^(\d+)(?: ([+−]) (\d+))?$/)
     return parts?Number(parts[1])+(parts[2]==='−'?-1:1)*Number(parts[3]||0):NaN
@@ -47,6 +45,70 @@ const gameCoach=(()=>{
     }
     return {...counts,table: [...boards.values()].map(b=>({tabla:b.tabla,mutari:b.mutari,cartiVazute:b.vazute.length}))}
   }
+  function skill(a){
+    if(a.abilitate)return a.abilitate
+    if(a.nume==='Ritmul Dariei' && a.competenta==='șir numeric' && a.nivel>=2)return 'salturi alternate'
+    if(a.activitate==='logică' && /elimină|nu este|în afară/i.test(a.cerinta))return 'excludere'
+    if(a.nume==='Detectivul Mura' && a.nivel>=2)return 'excludere'
+    return a.competenta||a.activitate
+  }
+  // Count each challenge once, even when it took several choices to solve.
+  function profile(attempts){
+    const groups=new Map()
+    const retries=new Set()
+    for(const a of attempts){
+      if(a.reia || a.memorie)continue
+      const id=a.partida?a.partida+'-'+a.numar:[dateKey(new Date(a.data)),a.zi,a.cerinta].join('|')
+      if(a.corect===false)retries.add(id)
+      if(!a.corect || !['joc','logică','antrenament'].includes(a.activitate))continue
+      const name=skill(a)
+      if(!groups.has(name))groups.set(name,new Map())
+      groups.get(name).set(id,{...a,id})
+    }
+    const result={}
+    for(const [name,rows] of groups){
+      const recent=[...rows.values()].slice(-10)
+      const independent=recent.filter(a=>!retries.has(a.id) && !(a.incercare>1) && !a.indicii).length
+      const last=recent.at(-1)
+      const level=last.nivelExercitiu||last.nivel||1
+      const assisted=recent.length-independent
+      result[name]={total:recent.length,independente:independent,nivel:level,
+        plafon:assisted>=2?Math.max(1,level-Number(assisted>recent.length/2)):3}
+    }
+    return result
+  }
+  function route(id,tier,data){
+    const pending=review(data)
+    const skills=data.subcompetente
+    const plan=[]
+    const practiced=new Set()
+    const targeted=['excludere','salturi alternate','plată','rest']
+    for(let n=0;n<20;n++){
+      let name
+      if(id===12)name=targeted[n%4]
+      if(id===1)name=n%2?(tier>1?'salturi alternate':'șir numeric'):'model vizual'
+      if(id===2)name=tier>1?'plată cu monede limitate':'plată'
+      if(id===4)name=['rest','buget','economisire'][tier-1]
+      if(id===5)name=tier>1?'excludere':'deducție'
+      if(id===0)name='perechi'
+      if(id===6)name=['calcul','număr lipsă','două operații'][tier-1]
+      if(id===8)name=['șir crescător','șir descrescător','orientare'][tier-1]
+      if(id===5 && n%3===0)name='excludere'
+      if(id===2 && n%5===1 && skills['plată']?.plafon===1)name='plată'
+      const difficulty=Math.min(tier,skills[name]?.plafon||3)
+      if(id===2 && difficulty===1)name='plată'
+      if(id===4)name=['rest','buget','economisire'][difficulty-1]
+      if(id===5 && difficulty===1 && n%3!==0)name='deducție'
+      if(id===1 && n%2 && difficulty===1)name='șir numeric'
+      const item=pending.find(q=>skill(q.source)===name && !practiced.has(q.id))
+      // Keep new examples between transfer tasks. An old answer is never copied.
+      if(item && (id===12?n<4:n%5===1) && [0,1,2,4,5,12].includes(id)){
+        practiced.add(item.id)
+        plan.push({name,difficulty,source:item.id})
+      }else plan.push({name,difficulty})
+    }
+    return plan
+  }
   function analyse(sessions,attempts){
     const byId=new Map(),levels={}
     for(const a of attempts){
@@ -55,7 +117,7 @@ const gameCoach=(()=>{
       byId.get(a.partida).push(a)
     }
     for(const p of sessions){
-      if(p.mode>=9 || p.mode===3)continue
+      if(calm(p.mode) || p.mode===3)continue
       const moves=byId.get(p.partida)||[]
       if(p.mode===7)p.evaluareMemorie=memoryStats(moves)
       if(!p.finalizat || p.index!==p.total)continue
@@ -87,20 +149,22 @@ const gameCoach=(()=>{
     return a.corect===false && (!a.memorie || a.memorie.tip==='reamintire') && !(a.nume==='Memoria unicornilor'&&!a.memorie)
   }
   function review(data,now=new Date()){
-    const date=yesterday(now)
+    const today=dateKey(now)
     const sessions=new Map(data.partide.map(p=>[p.partida,p]))
     const queue=new Map(),done=new Set(),counts=new Map()
     for(const a of data.incercari){
+      if(a.consolidare && a.corect && a.incercare===1 && !a.indicii)done.add(a.consolidare)
       if(a.reia){
         if(a.corect)done.add(a.reia)
         counts.set(a.reia,(counts.get(a.reia)||0)+1)
         continue
       }
-      if(!error(a)||dateKey(new Date(a.data))!==date)continue
+      const date=dateKey(new Date(a.data))
+      if(!error(a)||date>=today)continue
       if(!['joc','antrenament','calcul','calcul suplimentar','logică','educație financiară','citire'].includes(a.activitate))continue
       const p=sessions.get(a.partida)
       const mode=p?.mode
-      if(mode>=9 || (a.partida && !p))continue
+      if(calm(mode) || (a.partida && !p))continue
       const id=JSON.stringify([date,a.nume||a.activitate,a.cerinta,a.asteptat,mode===7?a.raspuns[0]:null])
       if(queue.has(id))continue
       const options=a.variante||[a.raspuns,a.asteptat]
@@ -114,5 +178,6 @@ const gameCoach=(()=>{
     }
     return [...queue.values()].filter(item=>!done.has(item.id)).map(item=>({...item,tries:counts.get(item.id)||0}))
   }
-  return {dateKey,analyse,review,error,memoryMove}
+  function calm(id){return id>=9 && id<=11}
+  return {dateKey,analyse,review,error,memoryMove,profile,route,calm}
 })()

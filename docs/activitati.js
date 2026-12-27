@@ -132,7 +132,7 @@ const activities=(()=>{
       b.onclick=()=>{
         if(!emotion){
           tutor.record(day,money?'finance':'logic',i===answer,index)
-          reports.track(day,money?'educație financiară':'logică',prompt,option,options[answer],i===answer,{variante:options,numar:index+1})
+          reports.track(day,money?'educație financiară':'logică',prompt,option,options[answer],i===answer,{variante:options,numar:index+1,ajutor:hint,enunt:Array.from($('sequence').children,el=>el.textContent).join(' ')})
         }
         if(!emotion && i!==answer){
           b.disabled=true
