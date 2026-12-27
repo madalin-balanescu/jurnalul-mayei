@@ -77,35 +77,52 @@ const gameCoach=(()=>{
     }
     return result
   }
-  function route(id,tier,data){
-    const pending=review(data)
+  function route(id,tier,data,manual=false){
+    // New games may revisit today's mistakes. The separate review still waits until tomorrow.
+    const tomorrow=new Date()
+    tomorrow.setDate(tomorrow.getDate()+1)
+    const pending=review(data,tomorrow).reverse()
     const skills=data.subcompetente
     const plan=[]
     const practiced=new Set()
     const targeted=['excludere','salturi alternate','plată','rest']
     for(let n=0;n<20;n++){
-      let name
-      if(id===12)name=targeted[n%4]
-      if(id===1)name=n%2?(tier>1?'salturi alternate':'șir numeric'):'model vizual'
-      if(id===2)name=tier>1?'plată cu monede limitate':'plată'
-      if(id===4)name=['rest','buget','economisire'][tier-1]
-      if(id===5)name=tier>1?'excludere':'deducție'
-      if(id===0)name='perechi'
-      if(id===6)name=['calcul','număr lipsă','două operații'][tier-1]
-      if(id===8)name=['șir crescător','șir descrescător','orientare'][tier-1]
-      if(id===5 && n%3===0)name='excludere'
-      if(id===2 && n%5===1 && skills['plată']?.plafon===1)name='plată'
-      const difficulty=Math.min(tier,skills[name]?.plafon||3)
-      if(id===2 && difficulty===1)name='plată'
-      if(id===4)name=['rest','buget','economisire'][difficulty-1]
-      if(id===5 && difficulty===1 && n%3!==0)name='deducție'
-      if(id===1 && n%2 && difficulty===1)name='șir numeric'
-      const item=pending.find(q=>skill(q.source)===name && !practiced.has(q.id))
-      // Keep new examples between transfer tasks. An old answer is never copied.
-      if(item && (id===12?n<4:n%5===1) && [0,1,2,4,5,12].includes(id)){
+      const practice=n%5===2,bonus=n%10===9
+      const type=practice?'consolidare':bonus?'bonus':'nou'
+      let name,template
+      if(id===13)name='excludere'
+      if(id===12){
+        name=targeted[n%4]
+        if(practice){
+          const weak=pending.find(q=>targeted.includes(skill(q.source)) && !practiced.has(q.id))
+          if(weak)name=skill(weak.source)
+          template=4*Math.floor(n/4)+targeted.indexOf(name)
+        }
+      }
+      function category(level){
+        if(id===0)return 'perechi'
+        if(id===1)return n%2?(level>1?'salturi alternate':'șir numeric'):'model vizual'
+        if(id===2)return level>1?'plată cu monede limitate':'plată'
+        if(id===4)return ['rest','buget','economisire'][level-1]
+        if(id===5)return level>1 || n%3===0?'excludere':'deducție'
+        if(id===6)return ['calcul','număr lipsă','două operații'][level-1]
+        if(id===8)return ['șir crescător','șir descrescător','orientare'][level-1]
+        return name
+      }
+      const focus=id===2 && practice && skills['plată']?.plafon===1?'plată':category(tier)
+      const max=id===13?4:3
+      const base=manual || id===13?tier:Math.min(tier,skills[focus]?.plafon||3)
+      const difficulty=bonus?Math.min(max,base+1):base
+      name=category(difficulty)
+      const item=practice && pending.find(q=>skill(q.source)===name && !practiced.has(q.id))
+      const step={name,difficulty,type}
+      if(template!==undefined)step.template=template
+      if(item){
         practiced.add(item.id)
-        plan.push({name,difficulty,source:item.id})
-      }else plan.push({name,difficulty})
+        step.source=item.id
+        step.avoid=item.source.cerinta
+      }
+      plan.push(step)
     }
     return plan
   }
@@ -140,7 +157,7 @@ const gameCoach=(()=>{
         if(first>=18 && independent>=17)next++
         else if(first<14 || independent<12)next--
       }
-      p.nivelRecomandat=Math.max(1,Math.min(3,next))
+      p.nivelRecomandat=Math.max(1,Math.min(p.mode===13?4:3,next))
       levels[p.mode]=p.nivelRecomandat
     }
     return levels
@@ -166,7 +183,7 @@ const gameCoach=(()=>{
       const mode=p?.mode
       if(calm(mode) || (a.partida && !p))continue
       const id=JSON.stringify([date,a.nume||a.activitate,a.cerinta,a.asteptat,mode===7?a.raspuns[0]:null])
-      if(queue.has(id))continue
+      if(queue.has(id) || (a.deEliminat && a.deEliminat.length>1))continue
       const options=a.variante||[a.raspuns,a.asteptat]
       if(!Array.isArray(options)||options.length<2)continue
       const item={id,mode,source:a,options:[...options]}
@@ -178,6 +195,6 @@ const gameCoach=(()=>{
     }
     return [...queue.values()].filter(item=>!done.has(item.id)).map(item=>({...item,tries:counts.get(item.id)||0}))
   }
-  function calm(id){return id>=9 && id<=11}
+  function calm(id){return (id>=9 && id<=11) || id===14}
   return {dateKey,analyse,review,error,memoryMove,profile,route,calm}
 })()

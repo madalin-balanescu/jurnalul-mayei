@@ -13,11 +13,13 @@ const playRoom=(()=>{
     ['Floarea răbdării','Așteaptă semnul.','story',17],
     ['Ce simte Mira?','Descoperă emoții.','feelings',4],
     ['Prietenii se ajută','Găsește soluții.','feelings',7],
-    ['Gândește înainte să alegi','Alege, verifică și confirmă.','logic',13]
+    ['Gândește înainte să alegi','Alege, verifică și confirmă.','logic',13],
+    ['Elimină și descoperă','Scoate semnele pe rând.','logic',7],
+    ['Pot să mai încerc','Aleg ce pot face.','feelings',12]
   ]
   const room=$('playRoom'), board=$('playBoard'), tiles=$('playTiles'), hint=$('playHint')
   let mode,progress,round,picks,solved,key
-  const limits=[10,12,15]
+  const limits=[10,12,15,15]
   let level=0
   const scene=$('playScene')
   const levels=$('playLevels')
@@ -80,6 +82,7 @@ const playRoom=(()=>{
     const item=reviewItems[progress.index]
     const a=item.source
     mode=[0,2,5,12].includes(item.mode)?item.mode:-1
+    delete progress.indiciiInainte
     progress.incercari=item.tries
     progress.indicii=0
     const base={skill:a.abilitate||a.competenta,check:a.verificare,task:a.cerinta,options:item.options,answer:a.asteptat,
@@ -100,11 +103,11 @@ const playRoom=(()=>{
     }
     return base
   }
-  function reviewAnswer(choice,correct,expected){
+  function reviewAnswer(choice,correct,expected,details){
     const item=reviewItems[progress.index]
     const a=item.source
     reports.track(day,'recapitulare zilnică',a.cerinta,choice,expected,correct,{
-      reia:item.id,partidaInitiala:a.partida||null,activitateInitiala:a.activitate,
+      ...details,reia:item.id,partidaInitiala:a.partida||null,activitateInitiala:a.activitate,
       numarInitial:a.numar,nume:a.nume||a.activitate,competenta:a.competenta||a.activitate,
       incercare:++progress.incercari,indicii:progress.indicii
     })
@@ -165,7 +168,7 @@ const playRoom=(()=>{
     $('playCards').replaceChildren()
     Array.from(levels.children).forEach((button,i)=>button.setAttribute('aria-pressed',String(level===i)))
     games.forEach(([name,info,kind,d],i)=>{
-      if(i===3)return
+      if(i===3 || (level===4 && i!==13))return
       const latest=data.partide.filter(p=>p.mode===i).at(-1)
       const active=latest && latest.index>0 && !latest.finalizat
       const tier=level || (active?latest.nivel:data.niveluri[i]) || 1
@@ -190,7 +193,7 @@ const playRoom=(()=>{
   function valid(p){
     return p && Number.isInteger(p.mode) && games[p.mode] && Number.isInteger(p.zi) && p.zi>0 && p.zi<=lessons.length &&
       p.total===(p.mode===3?12:gameCoach.calm(p.mode)?5:20) && Number.isInteger(p.index) && p.index>=0 && p.index<=p.total &&
-      [10,12,15,16,20].includes(p.cap) && [1,2,3].includes(p.nivel??1) && Number.isInteger(p.seed) && /^[a-f0-9-]{36}$/.test(p.partida) &&
+      [10,12,15,16,20].includes(p.cap) && ([1,2,3].includes(p.nivel??1) || (p.mode===13 && p.nivel===4)) && Number.isInteger(p.seed) && /^[a-f0-9-]{36}$/.test(p.partida) &&
       Number.isFinite(Date.parse(p.start)) && Number.isFinite(Date.parse(p.data)) &&
       Number.isInteger(p.incercari) && p.incercari>=0 && Number.isInteger(p.indicii) && p.indicii>=0
   }
@@ -246,24 +249,26 @@ const playRoom=(()=>{
         ...(i===3 || gameCoach.calm(i)?{}:{nivel:tier,alegere:level?'manual':'auto'}),
         seed:previous?.seed??Math.floor(Math.random()*100000),partida:crypto.randomUUID(),
         start:new Date().toISOString(),mode,zi:day+1,activitate:games[i][0],incercari:0,indicii:0}
-      if(!level && i!==3 && i!==7 && !gameCoach.calm(i)){
-        progress.traseu=gameCoach.route(i,tier,reports.exportData(false))
+      if(i!==3 && i!==7 && !gameCoach.calm(i)){
+        progress.traseu=gameCoach.route(i,tier,reports.exportData(false),!!level)
       }
       saveProgress()
     }
+    if(level===4)level=0
     show(false)
     draw()
   }
   function recordAnswer(choice,correct,expected=round.target??round.answer,details={}){
-    if(reviewItems)return reviewAnswer(choice,correct,expected)
+    if(mode===12)details={...details,...decision(choice,expected)}
+    if(reviewItems)return reviewAnswer(choice,correct,expected,details)
     progress.incercari++
     const task=[round.task,round.text].filter(Boolean).join(' ')
     const step=progress.traseu?.[progress.index]
     const activity=mode===3?'antrenament':'joc'
     reports.track(day,activity,task,choice,expected,correct,{
-      ...(mode===3?{}:{nivel:progress.nivel??1,limita:progress.cap}),
+      ...(mode===3?{}:{nivel:progress.nivel??1,limita:step?limits[step.difficulty-1]:progress.cap}),
       nivelExercitiu:step?.difficulty??progress.nivel,abilitate:round.skill||step?.name,
-      consolidare:step?.source,verificare:round.check,schimbari:mode===12?changes:undefined,
+      consolidare:step?.source,verificare:round.check,tipExercitiu:step?.type,
       ...details,sarcina:round.task,enunt:round.text,ajutor:round.help,monedeMaxime:round.limit,
       partida:progress.partida,nume:games[mode][0],numar:progress.index+1,total:progress.total,
       incercare:progress.incercari,indicii:progress.indicii,variante:round.options,
@@ -271,6 +276,7 @@ const playRoom=(()=>{
         ['perechi',progress.index%2?'șir numeric':'model vizual','plată'][mode])
     })
     if(correct){
+      if(step?.type)progress.enunturi=[...(progress.enunturi||[]),[round.initialTask||round.task,round.text].filter(Boolean).join(' ')]
       progress.index++
       progress.incercari=0
       progress.indicii=0
@@ -313,7 +319,7 @@ const playRoom=(()=>{
         ['Cutia nu e '+opposite+'.','Pe ea vezi '+shape+'.'],
         ['Elimină cutiile cu '+other+'.','Lasă deoparte cutiile de culoare '+opposite+'.']][t-1]
       return {task:'Mura a ascuns cheia. În ce cutie este?',text:clues.join('\n'),options,answer,
-        skill:'deducție',help:'Aplică primul indiciu. Dintre cele două cutii rămase, alege după al doilea.'}
+        skill:t>1?'excludere':'deducție',help:'Aplică primul indiciu. Dintre cele două cutii rămase, alege după al doilea.'}
     }
     if(id===6){
       const c=1+random(total-1)
@@ -387,7 +393,82 @@ const playRoom=(()=>{
     ['Ține degetul deasupra butonului. Așteaptă floarea.','Pot să aleg când să apăs.'],
     ['Așteaptă ultima floare. Apoi întinde brațele.','Când aștept să îmi vină rândul, pot privi ce fac ceilalți.']
   ]
+  const tryAgain=[
+    ['Turnul Mirei cade. Mira e supărată. Ce poate face?',
+      ['Respiră și pune o piesă mare jos.','Aruncă piesele.'],
+      ['Cu o bază lată, turnul stă mai bine. Când sunt supărată, pot face o pauză și apoi încerc altfel.',
+       'O piesă poate lovi pe cineva. Mira poate lăsa piesele jos, respira și începe cu una mare.']],
+    ['Daria ține panglica. Maya vrea și ea să danseze. Cum își așteaptă rândul?',
+      ['Trage de panglică.','Întreabă „După tine pot eu?”'],
+      ['Panglica se poate rupe. Maya poate întreba când îi vine rândul și poate bate ritmul până atunci.',
+       'Daria termină dansul și îi dă panglica. Cât aștept, pot învăța pașii.']],
+    ['Piu pierde ritmul. Îi este rușine. Ce i-ai spune?',
+      ['Hai să facem doi pași încet!','Mai bine stai pe scaun.'],
+      ['Piu prinde ritmul. O greșeală îmi arată ce pas pot exersa.',
+       'Piu poate crede că nu mai are voie să danseze. Îl poți invita să încerce un singur pas cu tine.']],
+    ['Mura a vărsat vopseaua. E tristă. Ce faci?',
+      ['Îi spun „Iar ai greșit!”','Întreb „Vrei să ștergem împreună?”'],
+      ['Mura se întristează și mai tare. Pot să o întreb ce o ajută și să aduc o cârpă.',
+       'Mura se simte ascultată. Când întreb, îi dau timp să îmi spună de ce are nevoie.']],
+    ['Mira a încercat de două ori să lege funda. Încă se desface. Ce poate încerca?',
+      ['Cere să vadă primul pas.','Ascunde funda.'],
+      ['Daria îi arată prima buclă. Mira o face pe a doua. Pot cere un indiciu și pot continua singură.',
+       'Funda rămâne nelegată. Mira poate spune „Îmi arăți cum încep?” și poate încerca din nou.']]
+  ]
+  function eliminateRound(n,tier,shuffle){
+    const colors=shuffle(['roz','verde','mov','galben','albastru'])
+    const shapes=shuffle(['★','●','▲','◆'])
+    const [a,b,c,d]=colors,[s,t]=shapes
+    const skill='excludere'
+    const place=['Cortina Lumei','Cutia Murei','Scena Dariei','Atelierul Mirei','Dansul lui Piu'][n%5]
+    if(tier===1){
+      return {skill,options:shuffle([a,b,c]),answer:a,remove:[b,c],
+        task:'Atinge semnul '+b+' ca să îl scoți.',text:place,
+        help:'Scoate pe rând semnele cerute. La final atinge ce rămâne.'}
+    }
+    const grid=shuffle([s+' '+a,s+' '+b,t+' '+a,t+' '+b])
+    if(tier===4 && progress.traseu[n].type==='bonus'){
+      const extra=shapes[2]
+      return {skill,task:'Luma caută un semn. Scoate în gând toate semnele '+extra+' și '+t+'. Apoi lasă deoparte culoarea '+b+'.',
+        text:'Ce semn deschide cortina?',options:shuffle([...grid,extra+' '+a,extra+' '+b]),answer:s+' '+a,
+        help:'Verifică întâi cele două forme care dispar. Ce culoare păstrezi?'}
+    }
+    if(tier===2)return {skill,options:grid,answer:s+' '+a,remove:[t+' '+a,t+' '+b,s+' '+b],
+      task:'Scoate ambele semne '+t+'. Apoi scoate semnul '+b+'.',text:place,
+      help:'Atinge fiecare '+t+'. Când dispar amândouă, caută culoarea '+b+'.'}
+    if(tier===3){
+      const clues=['Nu e '+b+', nici '+c+', nici '+d+'. Ce culoare este?',
+        'Lasă deoparte '+c+' și '+d+'. Din cele două rămase alege ce nu e '+b+'.',
+        'Pune în cutie toate semnele, în afară de cel '+a+'. Ce rămâne pe masă?']
+      return {skill,task:clues[n%3],text:'Atinge doar răspunsul final.',options:shuffle([a,b,c,d]),answer:a,
+        help:'Acoperă cu degetul culorile care pleacă. Ce rămâne?'}
+    }
+    const clues=[
+      'Cheia e sub un semn care nu e '+t+'. Culoarea lui nu e '+b+'.',
+      'Piu caută un bilet cu '+s+'. Biletele de culoare '+b+' sunt pentru Mira.',
+      'Pe cadoul Dariei scrie „'+a+'”. Cadourile cu '+t+' sunt pentru Mura.',
+      'Mira caută semnul de pe hartă. Are forma '+s+' și culoarea cerului din decor, '+a+'.'
+    ]
+    return {skill,task:clues[n%4],text:'Care este semnul secret?',options:grid,answer:s+' '+a,
+      help:'Verifică forma, apoi culoarea. Un singur semn respectă ambele indicii.'}
+  }
+  function removalStep(){
+    round.initialTask??=round.task
+    const left=round.remove.filter(v=>!progress.scoase?.includes(v))
+    const both=left.length===3
+    round.answer=left[0]??round.options.find(v=>!round.remove.includes(v))
+    if(left.length<round.remove.length){
+      round.task=left.length?'Scoate acum semnul '+left[0]+'.':'Ce a rămas? Atinge ultimul semn.'
+    }
+    $('playTask').textContent=round.task
+    Array.from(tiles.children).forEach((el,i)=>el.hidden=!!progress.scoase?.includes(round.options[i]))
+    return both?left.slice(0,2):left.slice(0,1)
+  }
   function calmRound(id,n){
+    if(id===14){
+      const [text,options,lessons]=tryAgain[n]
+      return {task:'Ce ai putea încerca?',text,lessons,options:[...options,'Prefer să trec']}
+    }
     if(id===9){
       const [task,lesson]=patience[n]
       return {task,lesson,options:['Aștept…']}
@@ -502,9 +583,26 @@ const playRoom=(()=>{
       answer:left,skill:'rest',check:'Prețul și restul trebuie să dea suma plătită.',
       help:'Numără de la preț până la suma cu care ai plătit.'}
   }
-  let candidate=null,changes=0
+  let candidate=null,selectionLog,started
+  function resetChoice(){
+    selectionLog=[]
+    started=performance.now()
+    candidate=null
+  }
+  function decision(choice,expected){
+    const first=selectionLog[0]
+    const before=progress.indiciiInainte??0
+    const details={primaAlegere:first.valoare,istoricAlegeri:selectionLog,schimbari:selectionLog.length-1,
+      timpPrimaAlegereMs:first.ms,timpVerificareMs:Math.round(performance.now()-started)-first.ms,
+      autocorectare:first.valoare!==expected && choice===expected,
+      corectataDupaFeedback:progress.incercari>0 && choice===expected,
+      corectInGresit:first.valoare===expected && choice!==expected,
+      indiciiInainteDeGreseala:before,indiciiDupaGreseala:progress.indicii-before}
+    if(choice===expected)delete progress.indiciiInainte
+    return details
+  }
   function selectCandidate(i){
-    if(candidate!==null && candidate!==i)changes++
+    if(candidate!==i)selectionLog.push({valoare:round.options[i],ms:Math.round(performance.now()-started)})
     candidate=i
     Array.from(tiles.children).forEach((el,j)=>el.setAttribute('aria-pressed',String(i===j)))
     hint.textContent=round.check
@@ -517,10 +615,22 @@ const playRoom=(()=>{
     $('confirmChoice').hidden=true
     for(const tile of tiles.children)tile.removeAttribute('aria-pressed')
     choose(index,true)
-    changes=0
+    resetChoice()
   }
   function challenge(){
-    const {index:n,seed}=progress
+    const step=progress.traseu?.[progress.index]
+    let next=generate(progress.seed)
+    if(step?.type){
+      const recent=new Set(progress.enunturi||[])
+      if(step.avoid)recent.add(step.avoid)
+      for(let i=1;i<=30 && recent.has([next.task,next.text].filter(Boolean).join(' '));i++){
+        next=generate(progress.seed+104729*i)
+      }
+    }
+    return next
+  }
+  function generate(seed){
+    const n=progress.index
     const tier=progress.traseu?.[n]?.difficulty??progress.nivel??1
     const cap=progress.traseu?limits[tier-1]:progress.cap
     const group=mode===7?[2,4,5][progress.nivel-1]:1
@@ -536,7 +646,16 @@ const playRoom=(()=>{
       }
       return list
     }
-    if(mode===12)return thinkRound(n,tier,random,shuffle)
+    if(mode===13)return eliminateRound(n,tier,shuffle)
+    if(mode===12){
+      const step=progress.traseu?.[n]
+      const task=thinkRound(step?.template??n,tier,random,shuffle)
+      if(step?.type==='consolidare'){
+        task.task=task.task.replace('Daria','Piu').replace('Biletul','Cadoul')
+        task.text=task.text.replace('Semnele de pe cortină','Baloanele de pe scenă').replace('Preț ','Decor de ')
+      }
+      return task
+    }
     if(mode>=4)return adventureRound(mode,{...progress,cap,nivel:tier},random,shuffle)
     const decor=mode===3 && day===4 && n===7
     const total=decor?7:4+(seed+n)%(cap-3)
@@ -615,14 +734,14 @@ const playRoom=(()=>{
     const {index,total}=progress
     clearInterval(timer)
     round=reviewItems?reviewRound():challenge()
-    candidate=null
-    changes=0
+    resetChoice()
     $('confirmChoice').hidden=true
     room.dataset.game=String(mode)
     landscape()
     picks=[]
     solved=false
     $('playTitle').textContent=(reviewItems?'Mai exersez':games[mode][0])+(progress.nivel?' · Nivel '+progress.nivel:'')+' · '+(index+1)+' din '+total
+    if(progress.traseu?.[index]?.type==='bonus')$('playTitle').textContent+=' · Bonus'
     $('playMeter').max=total
     $('playMeter').value=index
     $('playTask').textContent=round.task
@@ -637,10 +756,10 @@ const playRoom=(()=>{
       const tile=document.createElement('button')
       tile.textContent=value
       if(mode===2 || (mode===12 && round.skill==='plată'))tile.className='coin'
-      if(mode===12 && round.skill==='excludere'){
+      if((mode===12 || mode===13) && round.skill==='excludere'){
         const ink={roz:'#ef6ba4',verde:'#269e68',mov:'#9160d6',galben:'#ffc932',albastru:'#3785d8'}
         tile.className='signChoice'
-        tile.style.setProperty('--swatch',ink[value])
+        tile.style.setProperty('--swatch',ink[value.split(' ').at(-1)])
       }
       tile.onclick=()=>choose(i)
       tiles.append(tile)
@@ -653,6 +772,9 @@ const playRoom=(()=>{
         el.disabled=!!found
         if(!found)el.setAttribute('aria-label','Cartea '+(i+1))
       })
+    }else if(round.remove){
+      board.textContent=round.text
+      removalStep()
     }else if(round.preview){
       revealCards()
     }else if(gameCoach.calm(mode)){
@@ -683,11 +805,29 @@ const playRoom=(()=>{
       solved=true
       progress.index++
       saveProgress()
-      hint.textContent=i===3?'E în regulă să treci mai departe.':round.lesson
+      hint.textContent=i===round.options.length-1 && mode!==9?'E în regulă să treci mai departe.':round.lessons?.[i]??round.lesson
       tiles.replaceChildren()
       return finishRound()
     }
     const value=round.options[i]
+    if(round.remove){
+      const allowed=removalStep()
+      if(allowed.length){
+        if(!allowed.includes(value)){
+          recordAnswer(value,false,round.answer,{deEliminat:allowed})
+          hint.textContent='Mai privește o dată. '+round.task
+          return
+        }
+        progress.scoase=[...(progress.scoase||[]),value]
+        saveProgress()
+        removalStep()
+        hint.textContent='Ai scos '+value+'.'
+        return
+      }
+      round.task='Scoate pe rând '+progress.scoase.join(' → ')+'. Ce rămâne?'
+      round.removed=progress.scoase
+      delete progress.scoase
+    }
     if(round.target){
       if(round.limit && picks.length+1===round.limit && sum()+value<round.target){
         recordAnswer([...picks,i].map(j=>round.options[j]),false)
@@ -719,7 +859,7 @@ const playRoom=(()=>{
       return
     }
     solved=true
-    recordAnswer(round.target?picks.map(j=>round.options[j]):value,true)
+    recordAnswer(round.target?picks.map(j=>round.options[j]):value,true,undefined,round.removed?{eliminate:round.removed}:{})
     refresh(day)
     updateBoard()
     if(round.preview)board.textContent='Locul '+value+' · '+round.preview[value-1]
@@ -744,6 +884,7 @@ const playRoom=(()=>{
     else menu()
   }
   $('playHelp').onclick=()=>{
+    if(mode===12 && !progress.incercari)progress.indiciiInainte=(progress.indiciiInainte||0)+1
     progress.indicii++
     if(!reviewItems)saveProgress()
     if(round.preview)revealCards()

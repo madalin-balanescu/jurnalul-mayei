@@ -433,21 +433,21 @@ button:focus-visible,select:focus-visible{outline:4px solid #1963bb;outline-offs
  #reading #syllables{font-size:18px}
 }
 
-#playLevels:not([hidden]){display:flex;justify-content:center;gap:6px;margin:6px auto 12px}
+#playLevels:not([hidden]){display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:6px auto 12px}
 #playLevels button[aria-pressed=true]{background:#5335ad;color:white}
-#playCards button:is([data-game="9"],[data-game="10"],[data-game="11"]){background:#d9f6ec;box-shadow:0 4px #a5dbcc}
+#playCards button:is([data-game="9"],[data-game="10"],[data-game="11"],[data-game="14"]){background:#d9f6ec;box-shadow:0 4px #a5dbcc}
 #playRoom:has(#playCards:not([hidden])) #playTitle{margin:-42px 142px 14px;font-size:23px}
 #playScene:not([hidden]){background:linear-gradient(#c6e7ff,#e2f4d0);border-radius:16px;margin-bottom:8px}
 #playScene svg{display:block;width:100%;height:clamp(90px,18dvh,155px)}
 #playRoom[data-game="8"] #playScene{background:#92e0dc}
-#playRoom:is([data-game="1"],[data-game="4"],[data-game="5"],[data-game="8"],[data-game="10"],[data-game="11"]) #playBoard{font-size:clamp(21px,3vw,30px)}
+#playRoom:is([data-game="1"],[data-game="4"],[data-game="5"],[data-game="8"],[data-game="10"],[data-game="11"],[data-game="14"]) #playBoard{font-size:clamp(21px,3vw,30px)}
 #playRoom[data-game="5"] #playTiles button{width:clamp(110px,19vw,174px);font-size:22px}
 #playRoom[data-game="7"] #playTiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:680px;margin:12px auto}
 #playRoom[data-game="7"] #playTiles:has(:nth-child(10)){grid-template-columns:repeat(5,minmax(0,1fr))}
 #playRoom[data-game="7"] #playTiles button{width:100%;font-size:clamp(18px,3vw,28px);background:#7144bd;color:white}
 #playRoom[data-game="7"] #playTiles button:disabled{background:#c9f3e5;color:#134745;opacity:1}
-#playRoom:is([data-game="9"],[data-game="10"],[data-game="11"]) #playTiles button{width:auto;height:auto;min-height:60px;font-size:19px;padding:8px 14px}
-#playRoom:is([data-game="9"],[data-game="10"],[data-game="11"]) #playHint{font-size:21px;color:#245349}
+#playRoom:is([data-game="9"],[data-game="10"],[data-game="11"],[data-game="14"]) #playTiles button{width:auto;height:auto;min-height:60px;font-size:19px;padding:8px 14px}
+#playRoom:is([data-game="9"],[data-game="10"],[data-game="11"],[data-game="14"]) #playHint{font-size:21px;color:#245349}
 @media(max-width:599px){
  #playCards:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}
  #playLevels button{font-size:15px;padding:4px 8px}
@@ -484,9 +484,9 @@ button:focus-visible,select:focus-visible{outline:4px solid #1963bb;outline-offs
 }
 
 #playCards button[data-game="12"]{background:#fff1c8;box-shadow:0 4px #edcd78}
-#playRoom[data-game="12"] #playTiles button{font-size:clamp(18px,2.7vw,25px);width:auto;min-width:82px;padding:8px 14px}
+#playRoom:is([data-game="12"],[data-game="13"]) #playTiles button{font-size:clamp(18px,2.7vw,25px);width:auto;min-width:82px;padding:8px 14px}
 #playRoom[data-game="12"] #playTiles button[aria-pressed=true]{outline:3px solid #19755b;outline-offset:2px}
-#playRoom[data-game="12"] #playBoard{font-size:clamp(20px,3vw,30px)}
+#playRoom:is([data-game="12"],[data-game="13"]) #playBoard{font-size:clamp(20px,3vw,30px)}
 #reviewInLesson{background:#ffdf8d;color:#51320a}
 #mentor .albumTop:has(#reviewInLesson:not([hidden])){flex-wrap:wrap}
 @media(min-width:600px) and (max-width:930px){
@@ -495,3 +495,10 @@ button:focus-visible,select:focus-visible{outline:4px solid #1963bb;outline-offs
 
 #playTiles .signChoice::before{content:'';width:22px;height:22px;flex-shrink:0;border-radius:50%;background:var(--swatch);box-shadow:inset 0 0 0 2px #33235b26}
 #playRoom[data-game="12"] #playTiles button.coin{min-width:68px}
+
+#playCards button[data-game="13"]{background:#dcecff;box-shadow:0 4px #a5c7ee}
+#playRoom[data-game="13"] #playTiles button[hidden]{display:none}
+@media(min-width:760px){
+ #playCards:not([hidden]):has([data-game="14"]){grid-template-columns:repeat(5,minmax(0,1fr))}
+ #playCards:has([data-game="14"]) button{grid-column:auto;font-size:clamp(14px,1.65vw,18px)}
+}
