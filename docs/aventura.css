@@ -349,6 +349,7 @@ button:focus-visible,select:focus-visible{outline:4px solid #1963bb;outline-offs
 #playRoom{width:min(96%,980px);max-height:96dvh;padding:14px;text-align:center;background:#f6f4ff}
 #playRoom .row{justify-content:space-between}
 #playClose{margin-left:auto}
+#playLength{margin-left:auto;background:#ede6ff;color:#4f3685;padding-inline:8px}
 #playTitle{font-size:clamp(20px,4vw,30px);margin:10px 0}
 #playCards:not([hidden]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 #playCards button{display:grid;justify-content:stretch;grid-template-columns:minmax(0,1fr);gap:3px;align-content:start;padding:6px 6px 9px;font-size:clamp(16px,1.8vw,20px);line-height:1.15;box-shadow:0 4px #dfd6ff}
@@ -532,3 +533,88 @@ button:focus-visible,select:focus-visible{outline:4px solid #1963bb;outline-offs
  #playCards:has([data-game="19"]) img{height:clamp(20px,calc((94dvh - 550px)/5),90px)}
  #playRoom:has(#playCards:not([hidden])) #playTitle{font-size:18px}
 }
+
+#home #openIsland{background:linear-gradient(115deg,#075e71,#087b64);color:white;box-shadow:0 4px #154c58}
+#mayaWorld{width:min(97vw,1060px);max-height:97dvh;color:#362755;background:#fff9e9;text-align:center;padding:clamp(8px,2vw,20px);border:0;border-radius:26px}
+#mayaWorld .isBar,#islandActions{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}
+#islandTitle{margin:0 auto;font-size:clamp(20px,3vw,30px)}
+#islandCount{background:#ffdf80;color:#67471c;padding:6px 12px;border-radius:25px}
+#islandMessage{font-size:clamp(17px,2.4vw,22px);margin:12px auto;max-width:900px;line-height:1.28}
+#mayaWorld button{box-shadow:0 3px #d5c9b0;font-size:clamp(16px,2vw,20px)}
+#mayaWorld button.primary{background:#653dc1;color:white;box-shadow:0 3px #402489}
+#islandStage{display:flex;position:relative;align-items:center;justify-content:center;gap:12px;flex-direction:column;isolation:isolate;overflow:hidden;height:clamp(265px,min(49vw,60dvh),510px);margin:12px auto 0;border-radius:22px;background:linear-gradient(#92d9ff,#fff2ce 72%,#acd687 72%)}
+#islandStage>svg{position:absolute;width:100%;height:100%;inset:0}
+#mayaWorld .isPin{position:absolute;transform:translate(-50%,-20%);border:3px solid white;border-radius:26px;box-shadow:0 4px 0 #75503c55,0 6px 16px #324b7626;background:#fff6d8;white-space:nowrap;min-height:44px;padding:4px 13px}
+#mayaWorld .isNext{background:#5639a5;color:white;outline:4px solid #ffd15a}
+#mayaWorld .isNext::before{content:'★';color:#ffdc6b}
+.isPet{width:clamp(100px,19vw,210px);line-height:0;filter:drop-shadow(0 5px 3px #44295823)}
+.isPet svg{width:100%;height:auto;display:block}
+.isPin .isPet{position:absolute;bottom:96%;width:clamp(60px,min(11vw,12dvh),116px);pointer-events:auto}
+#islandStage[data-place="6"]{flex-direction:row;background:radial-gradient(ellipse at 50% 100%,#fdf1ae,#ffd2bf 45%,#daa9f6)}
+#mayaWorld .isFriend{max-width:30%;flex-direction:column-reverse;border-radius:28px;padding:14px;gap:4px;border:4px solid white}
+#mayaWorld .isFriend[aria-pressed=true],#mayaWorld .isPick[aria-pressed=true]{border-color:#7044c5;background:#f8edff}
+#mayaWorld .isInk{width:46px;color:white;border-radius:50%;border:3px solid white}
+#islandStage[data-place="1"]{background:repeating-linear-gradient(90deg,#f3bd82 0 90px,#e6a972 90px 94px)}
+.isNote{background:#fff3b1;padding:4px 16px;font-size:clamp(20px,3vw,30px);transform:rotate(-2deg)}
+.isPaper,.isFrame{background:#fffdf6;box-shadow:0 5px 12px #50342e38;border-radius:7px;touch-action:none}
+.isPaper{width:auto;height:auto;max-height:74%;max-width:92%;aspect-ratio:900/380;cursor:crosshair}
+#islandStage[data-place="4"]{background:radial-gradient(circle at 85% 22%,#fff492 0 6%,transparent 6.2%),linear-gradient(#7dd6fe,#cff3fe 53%,#83cb79 53%,#c9ee8d)}
+.isPlot,.isStall,.isActors,.isFamily{display:flex;align-items:flex-end;justify-content:center;gap:1vw;width:96%}
+#mayaWorld .isPot{flex-direction:column;gap:0;min-width:16%;font-size:clamp(34px,7vw,85px);padding:0;background:none;box-shadow:none;color:#256a4c}
+.isPot:after{content:'';width:94%;height:clamp(38px,7vw,76px);background:linear-gradient(#ffab77 0 20%,#b75338 21% 28%,#ed784c 29%);clip-path:polygon(0 0,100% 0,100% 25%,92% 25%,83% 100%,17% 100%,8% 25%,0 25%)}
+#islandStage[data-place="3"]{background:linear-gradient(#ffdfa9 0 72%,#bb674a 72%)}
+.isStall:before{content:'';position:absolute;inset:0 0 auto;height:16%;background:repeating-linear-gradient(90deg,#f76578 0 6.25%,#fffcdb 6.25% 12.5%);border-bottom:7px solid #86374944;border-radius:0 0 30px 30px}
+#mayaWorld .isStall button{flex-direction:column;padding:10px 4px;font-size:clamp(36px,6vw,72px);width:22%;gap:0}
+.isStall small,.isBasket{font-size:clamp(15px,2.2vw,22px)}
+.isBasket{background:#6d3445;color:white;border-radius:12px;padding:8px 18px}
+#islandStage[data-place="5"]{background:radial-gradient(ellipse at 50% 100%,#fcbe70 0 16%,#c58beb 17%,#5f368d 70%)}
+.isActors:before,.isActors:after{content:'';position:absolute;inset:0 auto 0 0;width:18%;background:repeating-linear-gradient(90deg,#8b195c,#e44470 28%,#8b195c 50%);border-radius:0 0 100% 0}
+.isActors:after{transform:scaleX(-1);left:auto;right:0}
+.isWall{width:100%;height:100%;position:relative;background:repeating-linear-gradient(90deg,#ffe4c5 0 50px,#ffedd6 50px 100px);touch-action:none}
+.isNight .isWall{background:radial-gradient(ellipse at 50% 90%,#bb91e4,#483575)}
+.isWall>*:not(button){pointer-events:none}
+.isWall:before{content:'';position:absolute;inset:69% 0 0;background:repeating-linear-gradient(0deg,#ce8258 0 4px,#eca674 4px 38px);border-top:12px solid #fff3d4}
+.isFrame{position:absolute;top:10%;left:7%;width:34%;border:7px solid #ad6742;outline:4px solid #ffd685}
+.isTable,.isPlates{position:absolute;right:5%;top:43%;width:46%;font-size:clamp(18px,min(3.5vw,5dvh),36px);line-height:1.2;white-space:nowrap}
+.isPlates{top:57%;background:#c95471;color:white;border:5px solid #f98c96;border-radius:20px;min-height:14%;box-shadow:0 10px #82374f}
+.isFamily{position:absolute;left:2%;bottom:3%;width:48%;justify-content:start;gap:0}
+.isFamily .isPet{max-width:33%}
+.isFamily .isPet:only-child{max-width:48%}
+.isBanner{position:absolute;top:11%;right:5%;max-width:50%;padding:5px 16px;transform:rotate(3deg);border-radius:12px;color:#672b62;background:#ffdd79;font-size:clamp(19px,3vw,32px)}
+#mayaWorld .isToy{position:absolute;transform:translate(-50%,-50%);font-size:clamp(32px,5vw,58px);background:none;box-shadow:none;padding:0;touch-action:none;cursor:grab}
+#mayaWorld .isPick{padding:2px 6px;font-size:26px;border:3px solid transparent}
+@keyframes islandHop{to{transform:translateY(-13%) rotate(9deg)}}
+@media(prefers-reduced-motion:no-preference){
+ .isDance .isPet{animation:islandHop .5s ease-in-out infinite alternate}
+ .isDance .isPet:nth-child(2){animation-delay:-.5s}
+}
+@media(max-height:700px){
+ #islandStage{height:clamp(230px,48dvh,340px)}
+ #islandMessage{margin:7px auto}
+}
+@media(max-width:599px){
+ #mayaWorld .isPin{font-size:14px;padding:3px 6px}
+ .isPet{width:23vw}
+ .isTable,.isPlates{font-size:4vw}
+ #mayaWorld .isFriend{padding:4px}
+ #islandTitle{font-size:17px}
+ #islandCount{padding:3px 6px}
+ #mayaWorld .isBar button{padding:0 6px;font-size:14px}
+}
+
+#islandStage .isRhythm{position:absolute;top:6%;color:#51286b;background:#ffed9b;border-radius:20px;padding:8px 14px;font-size:clamp(18px,3vw,28px)}
+.isActors .isPet{width:min(20vw,28dvh)}
+#islandStage .isActors{padding-top:48px}
+#mayaWorld .isPin::after{content:'';position:absolute;bottom:100%;width:100%;height:clamp(39px,8vw,85px)}
+#islandStage .isPin:last-child::after{display:none}
+
+.isBunting{position:absolute;top:-3%;width:100%;display:flex;justify-content:space-around;pointer-events:none}
+.isBunting i{height:clamp(20px,3vw,34px);width:4.7%;clip-path:polygon(0 0,100% 0,50% 100%)}
+.isTraveller{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);width:clamp(60px,min(11vw,12dvh),116px);pointer-events:none;z-index:2}
+.isWalking .isPin .isPet{visibility:hidden}
+@media(prefers-reduced-motion:no-preference){
+ .isTraveller{transition:top .45s ease-out,left .45s ease-out}
+ .isPot:focus-visible{animation:shine .25s ease-out}
+}
+
+#mayaWorld .isBlock{line-height:1;min-height:0}

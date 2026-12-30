@@ -153,9 +153,33 @@ const playRoom=(()=>{
     const label=n===12?'Repet antrenamentul':n?'Continuă antrenamentul · '+n+'/12':'Antrenament · 12 exerciții'
     $('dailyPlay').textContent=$('dailyQuiz').textContent=label
   }
+  const lengthChoice=$('playLength')
+  let segmentStart=0
+  function segmentEnd(){
+    return lengthChoice.hidden?progress.total:Math.min(progress.total,segmentStart+Number(lengthChoice.value))
+  }
+  function showPosition(){
+    const end=segmentEnd()
+    const offset=lengthChoice.hidden?0:segmentStart
+    $('playTitle').textContent=(reviewItems?'Mai exersez':games[mode][0])+(progress.nivel?' · Nivel '+progress.nivel:'')+' · '+(progress.index-offset+1)+' din '+(end-offset)
+    if(progress.traseu?.[progress.index]?.type==='bonus')$('playTitle').textContent+=' · Bonus'
+    $('playMeter').max=end-offset
+    $('playMeter').value=progress.index-offset
+  }
+  lengthChoice.onchange=()=>{
+    segmentStart=progress.index
+    progress.lungimeRunda=Number(lengthChoice.value)
+    saveProgress()
+    showPosition()
+  }
   function show(menu){
     clearInterval(timer)
     levels.hidden=!menu
+    lengthChoice.hidden=menu || !!reviewItems || progress?.total!==20
+    if(!lengthChoice.hidden){
+      segmentStart=progress.index
+      lengthChoice.value=String(progress.lungimeRunda||20)
+    }
     if(!menu)$('reviewMenu').hidden=true
     $('playCards').hidden=!menu
     $('playRound').hidden=menu
@@ -794,10 +818,8 @@ const playRoom=(()=>{
     landscape()
     picks=[]
     solved=false
-    $('playTitle').textContent=(reviewItems?'Mai exersez':games[mode][0])+(progress.nivel?' · Nivel '+progress.nivel:'')+' · '+(index+1)+' din '+total
-    if(progress.traseu?.[index]?.type==='bonus')$('playTitle').textContent+=' · Bonus'
-    $('playMeter').max=total
-    $('playMeter').value=index
+    lengthChoice.disabled=false
+    showPosition()
     $('playTask').textContent=round.task
     $('playNext').hidden=true
     $('playHelp').hidden=gameCoach.calm(mode)
@@ -935,7 +957,8 @@ const playRoom=(()=>{
   }
   function finishRound(){
     landscape()
-    $('playMeter').value=progress.index
+    lengthChoice.disabled=true
+    $('playMeter').value=progress.index-(lengthChoice.hidden?0:segmentStart)
     const done=progress.index===progress.total
     if(mode===7){
       hint.textContent=done?'Ai găsit toate perechile!':'Ai găsit perechea!'
@@ -943,9 +966,14 @@ const playRoom=(()=>{
     $('playHelp').hidden=$('playUndo').hidden=true
     $('playNext').hidden=false
     $('playNext').textContent=done?(reviewItems?'Am terminat':mode===3?'Înapoi la lecție':'Aleg un joc'):'Mai departe →'
+    if(!lengthChoice.hidden && progress.index===segmentEnd() && !done){
+      hint.textContent='Ai terminat runda! Poți continua altă dată.'
+      $('playNext').textContent='Aleg un joc'
+    }
     $('playNext').focus()
   }
   $('playNext').onclick=()=>{
+    if(!lengthChoice.hidden && progress.index===segmentEnd())return menu()
     if(progress.index<progress.total)return draw()
     if(reviewItems || mode===3)room.close()
     else menu()

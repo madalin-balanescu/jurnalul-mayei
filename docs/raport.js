@@ -7,7 +7,7 @@ const reports=(()=>{
   const completedKey='maya30:final:1:'
   const sourceKey=prefix+'device'
   let incoming={},connected=false
-  const allowed=new Set(['feedback','rezultat','incercare','test','partida','recapitulare'])
+  const allowed=new Set(['lume','feedback','rezultat','incercare','test','partida','recapitulare'])
   const read=k=>JSON.parse(localStorage.getItem(k)||'null')
   function source(){
     let id=localStorage.getItem(sourceKey)
@@ -82,6 +82,8 @@ const reports=(()=>{
   }
   function local(){
     const out={},id=source()
+    const world=read('maya30:lume:1')
+    if(world)out['w-'+id]={tip:'lume',value:world}
     const history=read('maya30:pareri:1')||[]
     history.forEach((value,i)=>{out['f-'+id+'-'+i]={tip:'feedback',value}})
     for(let d=0;d<30;d++){
@@ -122,6 +124,9 @@ const reports=(()=>{
         if(allowed.has(item.tip)&&Number.isInteger(item.value?.zi)&&item.value.zi>0)incoming[key]=item
       }catch{}
     }
+    if(online && typeof mayaWorld!=='undefined'){
+      mayaWorld.restore(Object.values(incoming).filter(r=>r.tip==='lume').map(r=>r.value))
+    }
     const games=Object.values(incoming).filter(r=>r.tip==='partida').map(r=>r.value)
     if(typeof playRoom!=='undefined')playRoom.restore(online?games:[],online)
     if($('album').open)opinions.count()
@@ -138,7 +143,7 @@ const reports=(()=>{
     return {versiune:3,exportat:new Date().toISOString(),sursa:connected?'Firebase și acest browser':'Date disponibile local',
       ...(includeMemory && typeof inkMemory!=='undefined'?{memoriaMirei:inkMemory.exportData()}:{}),
       raspunsuri:list('feedback').sort(byDate),rezultate:list('rezultat').sort((a,b)=>a.zi-b.zi),
-      partide:sessions,niveluri,subcompetente:coach?coach.profile(attempts):{},
+      lume:list('lume').sort(byDate).at(-1),partide:sessions,niveluri,subcompetente:coach?coach.profile(attempts):{},
       recapitulari:list('recapitulare').sort(byDate),
       testeFinalizate:list('test').sort(byDate),incercari:attempts,greseli:attempts.filter(a=>coach?coach.error(a):a.corect===false)}
   }
