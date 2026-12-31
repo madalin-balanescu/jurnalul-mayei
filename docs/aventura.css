@@ -618,3 +618,31 @@ button:focus-visible,select:focus-visible{outline:4px solid #1963bb;outline-offs
 }
 
 #mayaWorld .isBlock{line-height:1;min-height:0}
+
+.obsNotice{font-size:14px;margin-top:12px;color:#625374}
+#observationsPanel{background:#f7f5ff;font-size:16px;line-height:1.45;overflow-wrap:anywhere}
+#observationsPanel .row,#obsGate:not([hidden]),#obsGate label{flex-wrap:wrap}
+#obsGate:not([hidden]){display:flex;gap:12px}
+#obsGate input{width:9em;border:1px solid #aea4d3;border-radius:8px;padding:8px;font:inherit;letter-spacing:4px}
+#obsStatus{margin:16px 0}
+#obsTools button[aria-pressed=true]{background:#573aae;color:white}
+#obsResults h3{margin:22px 0 8px;font-size:19px;color:#48338a}
+#obsResults table{border-collapse:collapse;table-layout:fixed;width:100%;background:white}
+#obsResults th,#obsResults td{text-align:left;vertical-align:top;padding:9px;border-bottom:1px solid #e8e4f6;white-space:pre-line}
+#obsResults thead{background:#e8e2ff}
+#obsResults tbody td:first-of-type{color:#235e56}
+#obsResults details{background:white;border-radius:12px;padding:12px;margin:8px 0}
+#obsResults summary{cursor:pointer;color:#593bb3}
+#obsResults ol{padding-left:22px}
+#obsResults li{padding:4px}
+#obsResults .obsHint{margin-top:14px;padding:12px;background:#e4f6ef;color:#194e46;border-radius:12px}
+@media(max-width:560px){
+ #observationsPanel{font-size:14px;padding:10px}
+ #obsResults th,#obsResults td{padding:6px 4px}
+ #obsTools{gap:4px}
+ #obsTools button{padding:0 10px}
+}
+#obsResults .obsDay{display:grid;grid-template-columns:3em 1fr 6em;gap:6px;align-items:center;width:100%;margin-top:5px;text-align:right;font-size:15px;padding:4px 8px;box-shadow:none}
+.obsBar{display:flex;height:13px;border-radius:6px;overflow:hidden;background:#ece9f6}
+.obsBar span:first-child{background:#6545bb}
+.obsBar span:last-child{background:#19836f}

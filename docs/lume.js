@@ -56,7 +56,18 @@ const mayaWorld=(()=>{
     holder.innerHTML=islandArt.friend(id,colors[world.color],id===world.pet?world.hat:0)
     return holder
   }
-  function go(id){
+  const note=observations.note
+  const today=()=>observations.calendar(new Date())
+  const earlier=parts=>parts.find(p=>p.created && p.created<today())?.created
+  let resumeId
+  function go(id,automatic=false){
+    const q=current()
+    const guided=q && target()===id
+    observations.enter(locations[id],automatic?'Automat':guided?'Ghidat':'Liber',q?.id)
+    if(guided && q.id===resumeId){
+      note('Reiau aventura',q.step+1,q.id)
+      resumeId=null
+    }
     place=id
     if(id && !world.visits.includes(id)){world.visits.push(id);save()}
     render()
@@ -118,14 +129,16 @@ const mayaWorld=(()=>{
     for(const n of [5,10,20]){
       if(q && n<=q.step)continue
       action(n+' pași',()=>{
-        if(q){q.length=n;save();render();return}
+        if(q){note('Schimb durata',n,q.id);q.length=n;save();render();return}
         actions.replaceChildren()
         message.textContent='Ce fel de petrecere pregătim?'
         ;['Picnic cu flori','Balul stelelor'].forEach((label,i)=>action(label,()=>{
           world.theme=i
           world.quest={id:crypto.randomUUID(),length:n,step:0,start:new Date().toISOString(),tries:0}
+          note('Aventură',n,world.quest.id)
+          note('Temă',label,world.quest.id)
           save()
-          go(1)
+          go(1,true)
         },true))
       })
     }
@@ -139,17 +152,19 @@ const mayaWorld=(()=>{
     q.step++
     q.tries=0
     q.updated=new Date().toISOString()
+    note('Pas încheiat',q.step,q.id)
     world.stars++
     if(q.step===q.length){
+      note('Final',q.length,q.id)
       world.shows++
       world.lastShow=world.theme
       world.completed=[...(world.completed||[]),{id:q.id,start:q.start,end:q.updated,length:q.length}]
       save()
-      go(2)
+      go(2,true)
       return
     }
     save()
-    go(0)
+    go(0,true)
     message.textContent=(world.stars<=9?'Ai primit '+items[2+world.stars]+' pentru căsuță! ':'Încă o stea! ')+message.textContent
   }
   function check(task,value,expected){
@@ -157,6 +172,7 @@ const mayaWorld=(()=>{
     if(!q || target()!==place)return false
     const ok=value===expected
     q.tries++
+    note('Încercare',[q.step+1+'.'+(q.move||0),value,ok],q.id)
     reports.track(day,'Lumea Mayei',task,value,expected,ok,{aventura:q.id,loc:locations[place],numar:q.step+1,total:q.length,incercare:q.tries})
     if(!ok)save()
     return ok
@@ -164,13 +180,13 @@ const mayaWorld=(()=>{
   function companions(){
     message.textContent='Pe cine iei în aventură? Alege prietenul, fundița și un accesoriu.'
     for(let i=0;i<3;i++){
-      const choice=btn(stage,names[i],()=>{world.pet=i;save();render()},'isFriend')
+      const choice=btn(stage,names[i],()=>{note('Prieten',names[i]);world.pet=i;save();render()},'isFriend')
       pet(choice,i)
       choice.setAttribute('aria-pressed',String(i===world.pet))
     }
-    palette(world.color,i=>{world.color=i;save();render()})
+    palette(world.color,i=>{note('Fundiță',inkNames[i]);world.color=i;save();render()})
     ;['Fără pălărie','Coroană','Coif','Stea'].forEach((label,i)=>{
-      const el=action(label,()=>{world.hat=i;save();render()})
+      const el=action(label,()=>{note('Accesoriu',label);world.hat=i;save();render()})
       el.setAttribute('aria-pressed',String(i===world.hat))
     })
   }
@@ -217,15 +233,15 @@ const mayaWorld=(()=>{
       if(world.strokes.length>=100){message.textContent='Foaia este plină. Poți șterge ultima linie.';return}
       pointer=e.pointerId
       canvas.setPointerCapture(pointer)
-      stroke={ink,points:[]}
+      stroke={ink,points:[],created:today()}
       world.strokes.push(stroke)
       add(e)
     }
     canvas.onpointermove=add
-    canvas.onlostpointercapture=e=>{if(pointer===e.pointerId){stroke=null;save()}}
+    canvas.onlostpointercapture=e=>{if(stroke && pointer===e.pointerId){note('Desenez',inkNames[stroke.ink],earlier(world.strokes));stroke=null;save()}}
     message.textContent=task?'Citește invitația. Scrie numele sau desenează un cadou. Pe cine invităm?':'Desenează un tablou. Îl vei găsi în căsuța ta.'
     palette(ink,i=>{ink=i;render()})
-    action('Șterg o linie',()=>{world.strokes.pop();save();paint(canvas)})
+    action('Șterg o linie',()=>{const removed=world.strokes.pop();if(removed)note('Șterg linia','',removed.created);save();paint(canvas)})
     if(task){
       for(const name of ['Luma','Daria','Mura','Piu'])action(name,()=>{
         if(check(invitation,name,guest))next()
@@ -243,6 +259,7 @@ const mayaWorld=(()=>{
       message.textContent=task?'Pregătește exact '+n+' flori pentru masă. Atinge un ghiveci ca să plantezi, să uzi sau să culegi.':'Atinge pământul pentru a planta. Udă lăstarul, apoi culege floarea.'
       world.flowers.forEach((v,i)=>{
         const el=btn(row,['＋','🌱',['🌻','🌷','🌼','🌺','🌸'][i]][v],()=>{
+          note(['Plantez','Ud','Culeg'][v],i+1)
           world.flowers[i]=(v+1)%3
           save()
           update()
@@ -256,7 +273,7 @@ const mayaWorld=(()=>{
           next()
         }else message.textContent=count<n?'Mai ai de crescut '+(n-count)+' flori.':'Culege '+(count-n)+' flori și verifică din nou.'
       },true)
-      else action('Pun un buchet în casă',()=>{world.bouquet=count;save();go(2)})
+      else action('Pun un buchet în casă',()=>{note('Buchet',count);world.bouquet=count;save();go(2)})
     }
     update()
   }
@@ -274,13 +291,14 @@ const mayaWorld=(()=>{
       basket.textContent=chosen.length?chosen.map(i=>stock[i]).join(' ')+' · '+total()+' lei':'Coșul tău este gol'
       message.textContent='Ai '+budget+' lei de joacă. Alege două produse pentru '+(world.theme?'bal.':'picnic.')
       actions.replaceChildren()
-      if(chosen.length)action('Scot ultimul',()=>{chosen.pop();update()})
+      if(chosen.length)action('Scot ultimul',()=>{note('Scot din coș',food[chosen.pop()]);update()})
       if(chosen.length<2)return
       const question='Ai '+budget+' lei. Plătești '+total()+' lei. Ce rest primești?'
       message.textContent=question
       const rest=budget-total()
       const options=[rest,rest+1,rest>0?rest-1:rest+2].sort((a,b)=>a-b)
       for(const v of options)action(v+(v===1?' leu':' lei'),()=>{
+        if(!task)note('Rest liber',[v,rest,v===rest])
         const correct=task?check(question,v,rest):v===rest
         if(!correct){
           message.textContent='Numără de la '+total()+' până la '+budget+'. Câți lei ai adăugat?'
@@ -295,6 +313,7 @@ const mayaWorld=(()=>{
       const el=btn(tray,v,()=>{
         if(chosen.length===2)return
         if(total()+2+i>budget){message.textContent='Nu ajung banii. Încearcă un produs mai ieftin.';return}
+        note('Pun în coș',food[i])
         chosen.push(i)
         update()
       })
@@ -304,6 +323,7 @@ const mayaWorld=(()=>{
   }
   function room(){
     const task=target()===2
+    if(!task)observations.activity(building?'Construiesc':'Decorez')
     const party=world.shows && !current()
     const n=3+Math.floor((current()?.step||0)/5)
     stage.classList.toggle('isNight',!!(party?world.lastShow:world.theme))
@@ -336,7 +356,34 @@ const mayaWorld=(()=>{
     const showPlates=()=>plates.textContent='◉ '.repeat(world.plates||0)
     showPlates()
     message.textContent=task?'Vin '+(n-1)+' prieteni. Cu tine câți sunteți? Pune câte o farfurie pentru fiecare.':
-      party?'Ai pregătit petrecerea! Mută decorațiunile și dansează cu prietenii tăi.':'Alege un obiect și atinge camera. Trage obiectele ca să le muți. Atinge un obiect așezat pentru a-l scoate.'
+      party?'Ai pregătit petrecerea! Mută decorațiunile și dansează cu prietenii tăi.':'Alege un obiect și atinge camera. Trage obiectele ca să le muți. Pentru a scoate un obiect, apasă „Șterg”.'
+    let erasing=false
+    const removed=[]
+    const erase=action('Șterg',()=>{
+      erasing=!erasing
+      updateTools()
+    })
+    const undo=action('Pun la loc',()=>{
+      const {d,index}=removed.pop()
+      note('Pun la loc',items[d.id])
+      world.decor.splice(index,0,d)
+      const next=wall.querySelectorAll('.isToy')[index]
+      const el=furniture(d)
+      if(next)next.before(el)
+      updateTools()
+      save()
+    })
+    function updateTools(){
+      erase.textContent=erasing?'Gata cu ștersul':'Șterg'
+      erase.setAttribute('aria-pressed',String(erasing))
+      erase.classList.toggle('primary',erasing)
+      undo.hidden=!removed.length
+      undo.disabled=world.decor.length>=36
+      for(const pick of actions.querySelectorAll('.isPick')){
+        pick.setAttribute('aria-pressed',String(!erasing && pick.dataset.item===String(selected)))
+      }
+      message.textContent=erasing?'Atinge ce vrei să ștergi. La final, apasă „Gata cu ștersul”.':instructions
+    }
     function furniture(d){
       const el=element(wall,'button','isToy',items[d.id])
       if(d.id>=12)el.classList.add('isBlock')
@@ -344,6 +391,7 @@ const mayaWorld=(()=>{
       draw()
       let origin
       el.onpointerdown=e=>{
+        if(erasing || stale)return
         el.setPointerCapture(e.pointerId)
         origin=[e.clientX,e.clientY]
       }
@@ -356,27 +404,38 @@ const mayaWorld=(()=>{
         draw()
         origin.moved=true
       }
-      el.onlostpointercapture=()=>{if(origin?.moved)save()}
+      el.onlostpointercapture=()=>{
+        if(origin?.moved){note('Mut',items[d.id],d.created);save()}
+        origin=null
+      }
       el.onclick=e=>{
         e.stopPropagation()
-        if(origin?.moved)return
-        world.decor=world.decor.filter(v=>v!==d)
+        if(!erasing || stale)return
+        const index=world.decor.indexOf(d)
+        note('Șterg',items[d.id],d.created)
+        removed.push({d,index})
+        world.decor.splice(index,1)
         el.remove()
+        updateTools()
         save()
       }
+      return el
     }
     world.decor.forEach(furniture)
     wall.onclick=e=>{
-      if(world.decor.length>=36){message.textContent='Atinge un obiect pentru a face loc.';return}
+      if(erasing || stale)return
+      if(world.decor.length>=36){message.textContent='Apasă „Șterg” și atinge un obiect ca să faci loc.';return}
       const box=wall.getBoundingClientRect()
-      const d={id:selected,x:Math.min(95,Math.max(5,100*(e.clientX-box.left)/box.width)),y:Math.min(89,Math.max(11,100*(e.clientY-box.top)/box.height))}
+      const d={id:selected,created:today(),x:Math.min(95,Math.max(5,100*(e.clientX-box.left)/box.width)),y:Math.min(89,Math.max(11,100*(e.clientY-box.top)/box.height))}
+      note('Adaug',items[d.id],earlier(world.decor))
       world.decor.push(d)
       furniture(d)
+      updateTools()
       save()
     }
     if(task){
-      action('− 1',()=>{world.plates=Math.max(0,(world.plates||0)-1);showPlates();save()})
-      action('+ 1',()=>{world.plates=Math.min(9,(world.plates||0)+1);showPlates();save()})
+      action('− 1',()=>{world.plates=Math.max(0,(world.plates||0)-1);note('Farfurii',world.plates);showPlates();save()})
+      action('+ 1',()=>{world.plates=Math.min(9,(world.plates||0)+1);note('Farfurii',world.plates);showPlates();save()})
       action('Masa e gata',()=>{
         if(check((n-1)+' prieteni și Maya',world.plates||0,n))next()
         else message.textContent='Numără prietenii și adaugă o farfurie și pentru tine.'
@@ -384,18 +443,21 @@ const mayaWorld=(()=>{
     }else{
       action(building?'Decorez':'Construiesc',()=>{
         building=!building
+        note(building?'Construiesc':'Decorez')
         selected=building?12:0
         render()
       })
-      if(building)message.textContent='Alege o piesă și atinge camera. Trage piesele pentru a construi un castel.'
+      if(building)message.textContent='Alege o piesă și atinge camera. Trage piesele ca să le muți. Apasă „Șterg” ca să scoți o piesă.'
       items.forEach((v,i)=>{
         if(building?i<12:i>=Math.min(12,3+world.stars))return
-        const el=action(v,()=>{selected=i;render()})
+        const el=action(v,()=>{selected=i;erasing=false;updateTools()})
         el.className='isPick'
-        el.setAttribute('aria-pressed',String(i===selected))
+        el.dataset.item=i
       })
       if(party)action('Dansăm!',()=>family.classList.toggle('isDance'),true)
     }
+    const instructions=message.textContent
+    updateTools()
   }
   function theatre(){
     const task=target()===5
@@ -438,6 +500,7 @@ const mayaWorld=(()=>{
     pet(scene,2)
     message.textContent='Piu a uitat pașii și îi este rușine să urce pe scenă. Cum îl ajuți?'
     function support(dance){
+      note('Piu',dance?'Facem un pas împreună':'Îl ascult')
       actions.replaceChildren()
       pet(scene,world.pet===2?1:world.pet)
       if(dance)scene.classList.add('isDance')
@@ -447,10 +510,11 @@ const mayaWorld=(()=>{
     }
     action('Facem un pas împreună',()=>support(true))
     action('Îl ascult',()=>support(false))
-    action('Prefer să trec',task?next:()=>go(0))
+    action('Prefer să trec',()=>{note('Piu','Prefer să trec');if(task)next();else go(0)})
   }
   $('openIsland').onclick=()=>{
     load()
+    resumeId=current()?.id
     selected=0
     building=false
     go(0)

@@ -7,7 +7,7 @@ const reports=(()=>{
   const completedKey='maya30:final:1:'
   const sourceKey=prefix+'device'
   let incoming={},connected=false
-  const allowed=new Set(['lume','feedback','rezultat','incercare','test','partida','recapitulare'])
+  const allowed=new Set(['observatii','lume','feedback','rezultat','incercare','test','partida','recapitulare'])
   const read=k=>JSON.parse(localStorage.getItem(k)||'null')
   function source(){
     let id=localStorage.getItem(sourceKey)
@@ -80,7 +80,7 @@ const reports=(()=>{
       changed()
     }catch{statusMessage('Nu am putut salva progresul jocului. Verifică spațiul liber.',true)}
   }
-  function local(){
+  function local(includeObservations=false){
     const out={},id=source()
     const world=read('maya30:lume:1')
     if(world)out['w-'+id]={tip:'lume',value:world}
@@ -91,7 +91,12 @@ const reports=(()=>{
       if(value)out['r-'+id+'-'+d]={tip:'rezultat',value}
     }
     for(const k of Object.keys(localStorage)){
-      if(k.startsWith(reviewKey)){
+      if(includeObservations && typeof observations!=='undefined' && k.startsWith(observations.prefix)){
+        try{
+          const value=read(k)
+          if(observations.valid(value))out['o-'+id+'-'+k.slice(observations.prefix.length)]={tip:'observatii',value}
+        }catch{}
+      }else if(k.startsWith(reviewKey)){
         const value=read(k)
         if(value)out['c-'+k.slice(reviewKey.length)]={tip:'recapitulare',value}
       }else if(k.startsWith(playKey)){
@@ -109,7 +114,13 @@ const reports=(()=>{
   }
   function patch(snapshot){
     const diff={}
-    for(const [key,record] of Object.entries(local())){
+    for(const [key,record] of Object.entries(local(true))){
+      if(record.tip==='observatii' && snapshot[key]){
+        try{
+          const old=JSON.parse(snapshot[key].value).value
+          if(old.date>record.value.date || (old.date===record.value.date && old.events.length>record.value.events.length))continue
+        }catch{}
+      }
       const encoded=JSON.stringify(record)
       if(snapshot[key]?.value!==encoded)diff[key]=encoded
     }
@@ -124,12 +135,23 @@ const reports=(()=>{
         if(allowed.has(item.tip)&&Number.isInteger(item.value?.zi)&&item.value.zi>0)incoming[key]=item
       }catch{}
     }
+    if(typeof parentJournal!=='undefined')parentJournal.connection(online)
     if(online && typeof mayaWorld!=='undefined'){
       mayaWorld.restore(Object.values(incoming).filter(r=>r.tip==='lume').map(r=>r.value))
     }
     const games=Object.values(incoming).filter(r=>r.tip==='partida').map(r=>r.value)
     if(typeof playRoom!=='undefined')playRoom.restore(online?games:[],online)
     if($('album').open)opinions.count()
+  }
+  function observationReport(){
+    const records={...incoming}
+    for(const [key,row] of Object.entries(local(true))){
+      if(row.tip!=='observatii')continue
+      const old=records[key]?.value
+      if(!observations.valid(old)||old.date<row.value.date||
+        (old.date===row.value.date && old.events.length<=row.value.events.length))records[key]=row
+    }
+    return observations.analyse(Object.values(records).filter(r=>r.tip==='observatii').map(r=>r.value))
   }
   function exportData(includeMemory=true){
     const rows=Object.values({...incoming,...local()})
@@ -147,5 +169,5 @@ const reports=(()=>{
       recapitulari:list('recapitulare').sort(byDate),
       testeFinalizate:list('test').sort(byDate),incercari:attempts,greseli:attempts.filter(a=>coach?coach.error(a):a.corect===false)}
   }
-  return {patch,receive,reviewEvent,savePlay,track,finish,changed,exportData}
+  return {patch,receive,observationReport,reviewEvent,savePlay,track,finish,changed,exportData}
 })()

@@ -178,7 +178,7 @@ dialog::backdrop{background:#21174688}
 #artChoices label:has(:checked){border-color:#7951db}
 #artChoices canvas{grid-column:1/-1;width:100%;height:auto;max-height:140px;object-fit:contain}
 </style>
-<link rel="stylesheet" href="aventura.css?v=27">
+<link rel="stylesheet" href="aventura.css?v=29">
 <main>
 <header>
 <div class="row">
@@ -228,6 +228,7 @@ Albumul meu <span id="score">0</span></button>
 <div id="islandStage"></div>
 <p id="islandMessage" role="status"></p>
 <div id="islandActions"></div>
+<p class="obsNotice">Jurnalul îi arată părintelui tău ce alegi, ce încerci și cât te joci aici și în Jocuri.</p>
 </dialog>
 <dialog id="playRoom" aria-labelledby="playTitle">
 <div class="row"><button id="playBack">Jocuri</button><select id="playLength" aria-label="Cât joc acum?" hidden><option value="5">5 pași</option><option value="10">10 pași</option><option value="20" selected>20 de pași</option></select><button id="reviewMenu" hidden>Recapitulare</button><button id="playClose">Pauză</button></div>
@@ -455,6 +456,22 @@ Albumul meu <span id="score">0</span></button>
 <div id="revisionNotice" role="status"></div>
 <div id="revisionList"></div>
 </dialog>
+<dialog id="observationsPanel" aria-labelledby="obsTitle">
+<div class="row albumTop"><h2 id="obsTitle">Jurnal de observație</h2><button id="obsClose">Închide</button></div>
+<p id="obsStatus" role="status"></p>
+<form id="obsGate" hidden>
+<label>Codul părintelui <input type="password" id="obsCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="off"></label>
+<label id="obsRepeat">Repetă codul <input type="password" id="obsConfirm" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+<button class="primary" id="obsUnlock">Deschide</button>
+</form>
+<section id="obsView" hidden>
+<div class="row" id="obsTools">
+<button data-days="7">7 zile</button><button data-days="14">14 zile</button><button data-days="30">30 de zile</button>
+<button id="obsExport">Exportă observațiile</button>
+</div>
+<div id="obsResults"></div>
+</section>
+</dialog>
 <dialog id="album" aria-labelledby="albumTitle">
 <div class="row albumTop"><h2 id="albumTitle">Albumul meu</h2><button class="primary" id="closeAlbum" autofocus>Înapoi la jurnal</button></div>
 <div id="albumViews" class="row" role="group" aria-label="Secțiunile albumului">
@@ -463,6 +480,7 @@ Albumul meu <span id="score">0</span></button>
 </div>
 <div class="parentFeedback">
 <label id="memoryExportOption" hidden><input type="checkbox" id="includeMemory" checked><span id="memoryExportLabel">Include memoria Mirei</span></label>
+<button id="openObservations" aria-haspopup="dialog">Jurnal de observație · Părinte</button>
 <button id="opinionExport">Exportă raportul</button><small id="opinionExportStatus" role="status">Raport pentru părinți.</small></div>
 <section id="works">
 <p id="summary"></p>
@@ -1077,7 +1095,9 @@ async function refresh(){
 <script src="caiet.js?v=10"></script>
 <script src="mentor.js?v=24"></script>
 <script src="bani.js"></script>
-<script src="raport.js?v=27"></script>
+<script src="observatii.js?v=29"></script>
+<script src="raport.js?v=29"></script>
+<script src="parinte.js?v=29"></script>
 <script src="cifre.js"></script>
 <script src="recunoastere.js"></script>
 <script src="statistici.js?v=17"></script>
@@ -1087,9 +1107,9 @@ async function refresh(){
 <script src="pareri.js?v=24"></script>
 <script src="progres.js?v=26"></script>
 <script src="misiuni.js?v=26"></script>
-<script src="jocuri.js?v=27"></script>
+<script src="jocuri.js?v=29"></script>
 <script src="insula.js?v=27"></script>
-<script src="lume.js?v=27"></script>
+<script src="lume.js?v=29"></script>
 <script src="activitati.js?v=24"></script>
 <script>
 'use strict'

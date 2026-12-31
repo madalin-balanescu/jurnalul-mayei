@@ -18,7 +18,7 @@ assets={p.relative_to(docs).as_posix():data(p.relative_to(docs),'image/webp') fo
 assert len(assets)==120
 import json
 html=html.replace('<script src="exercitii.js"></script>', '<script>const resources='+json.dumps(assets)+'\n'+read('exercitii.js')+'</script>')
-for name in ['program.js','adaptare.js','aventura.js','caiet.js','mentor.js','bani.js','raport.js','cifre.js','recunoastere.js','statistici.js','memorie.js','liber.js','mira.js','pareri.js','progres.js','misiuni.js','jocuri.js','insula.js','lume.js','activitati.js']:
+for name in ['program.js','adaptare.js','aventura.js','caiet.js','mentor.js','bani.js','observatii.js','raport.js','parinte.js','cifre.js','recunoastere.js','statistici.js','memorie.js','liber.js','mira.js','pareri.js','progres.js','misiuni.js','jocuri.js','insula.js','lume.js','activitati.js']:
     source=read(name)
     if name=='liber.js':
         assets={p.name:b64encode(p.read_bytes()).decode() for p in (docs/'ocr').iterdir() if p.suffix!='.txt'}

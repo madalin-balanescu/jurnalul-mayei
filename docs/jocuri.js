@@ -195,6 +195,7 @@ const playRoom=(()=>{
     saveProgress()
   }
   function menu(){
+    observations.endGame()
     if(room.open && !$('playRound').hidden)pause()
     finishReview()
     const data=reports.exportData(false)
@@ -295,6 +296,7 @@ const playRoom=(()=>{
       }
       saveProgress()
     }
+    if(i!==3)observations.play(games[i][0],!!progress.reluari?.length,progress.partida)
     if(level>=4)level=0
     show(false)
     draw()
@@ -960,6 +962,10 @@ const playRoom=(()=>{
     lengthChoice.disabled=true
     $('playMeter').value=progress.index-(lengthChoice.hidden?0:segmentStart)
     const done=progress.index===progress.total
+    if(done && !reviewItems && mode!==3){
+      observations.note('Joc terminat',games[mode][0],progress.partida)
+      observations.endGame()
+    }
     if(mode===7){
       hint.textContent=done?'Ai găsit toate perechile!':'Ai găsit perechea!'
     }else if(!gameCoach.calm(mode))hint.textContent=done?'Ai terminat toate cele '+progress.total+' provocări!':progress.index%5===0?'Ai rezolvat încă 5! Poți lua o pauză sau poți continua.':'Ai reușit!'

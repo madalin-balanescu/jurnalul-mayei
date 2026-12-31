@@ -1,0 +1,50 @@
+const assert=require('node:assert/strict')
+const puppeteer=require('../proba3d/node_modules/puppeteer-core')
+const {pathToFileURL}=require('node:url')
+const {resolve}=require('node:path')
+
+async function test(){
+  const browser=await puppeteer.launch({executablePath:process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true})
+  try{
+    const page=await browser.newPage()
+    await page.setViewport({width:1024,height:768,hasTouch:true})
+    await page.goto(pathToFileURL(resolve(__dirname,'../Jurnalul-Mayei-Interactiv.html')).href)
+    const enter=async()=>{
+      await page.tap('#openIsland')
+      await page.tap('.isPin:nth-of-type(2)')
+    }
+    const action=async label=>{
+      const button=await page.evaluateHandle(text=>Array.from(document.querySelectorAll('#islandActions button')).find(el=>el.textContent===text),label)
+      await button.tap()
+    }
+    const decor=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('maya30:lume:1')).decor)
+    await enter()
+    await action('Construiesc')
+    const wall=await (await page.$('.isWall')).boundingBox()
+    const place=x=>page.touchscreen.tap(wall.x+wall.width*x,wall.y+wall.height/2)
+    await place(.3)
+    await place(.7)
+    const original=await decor()
+    assert.deepEqual(original.map(d=>d.id),[12,12])
+    await place(.3)
+    assert.deepEqual(await decor(),original)
+    await action('Șterg')
+    await place(.5)
+    await place(.3)
+    assert.deepEqual(await decor(),original.slice(1))
+    await action('Pun la loc')
+    assert.deepEqual(await decor(),original)
+    await action('Gata cu ștersul')
+    await action('Decorez')
+    await place(.5)
+    await action('Șterg')
+    await place(.5)
+    await place(.7)
+    await page.reload()
+    await enter()
+    assert.deepEqual(await decor(),original.slice(0,1))
+    assert.equal(await page.$$eval('.isToy',els=>els.length),1)
+    console.log('Căsuța a păstrat doar primul cub.')
+  }finally{await browser.close()}
+}
+test().catch(error=>{console.error(error);process.exitCode=1})
